@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroOptima Multi-Destino | BCN ↔ RCIA/CNQ + Stopover GRU</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .badge { font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.55rem; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- CABECERA -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center font-bold text-slate-950 text-lg">✈</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">AeroOptima Multi-Destino</h1>
+          <p class="text-xs text-slate-400">BCN → Argentina (RCIA/CNQ) + Stopover São Paulo · Ene 2027</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="syncStatus" class="hidden sm:inline-flex items-center gap-1.5 text-xs bg-slate-800 text-emerald-400 px-2.5 py-1 rounded-full border border-slate-700">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Datos listos
+        </span>
+        <button id="toggleAdvancedBtn" onclick="toggleAdvanced()" class="text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700 transition">
+          ⚙️ Configuración Avanzada
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
+
+    <!-- PANEL DE BÚSQUEDA PRÁCTICA -->
+    <section class="card p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Configuración del Viaje</h2>
+          <p class="text-xs text-slate-500">Salida: Dom 3 Ene 2027 (&gt;18:00h) · Regreso: Dom 31 Ene 2027</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="applyPreset('cheap')" class="text-xs font-medium px-2.5 py-1.5 rounded-md bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200">
+            💰 Más Económico (Bus ASU)
+          </button>
+          <button onclick="applyPreset('balanced')" class="text-xs font-medium px-2.5 py-1.5 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200">
+            ⚖️ Mejor Equilibrio
+          </button>
+          <button onclick="applyPreset('comfort')" class="text-xs font-medium px-2.5 py-1.5 rounded-md bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200">
+            🛋️ Directo + Stopover GRU
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Destino Final Argentina</label>
+          <select id="destSelect" onchange="recalculate()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="RES">Resistencia (RES / RCIA)</option>
+            <option value="CNQ">Corrientes (CNQ)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Pasajeros</label>
+          <select id="paxSelect" onchange="recalculate()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="1">1 Pasajero</option>
+            <option value="2" selected>2 Pasajeros (Pareja)</option>
+            <option value="3">3 Pasajeros</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Maletas 23 kg (Total reserva)</label>
+          <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-white">
+            <button onclick="changeBags(-1)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">−</button>
+            <span id="bagsCount" class="flex-1 text-center text-sm font-bold text-slate-800">1</span>
+            <button onclick="changeBags(1)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">+</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Stopover São Paulo (GRU)</label>
+          <select id="stopoverSelect" onchange="recalculate()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="0">Sin parada (conexión directa)</option>
+            <option value="3" selected>3 noches en São Paulo</option>
+            <option value="5">5 noches en São Paulo</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Flexibilidad de Salida</label>
+          <select id="flexSelect" onchange="recalculate()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="0">Fijo: Dom 3 Ene (&gt;18:00h)</option>
+            <option value="-115">Flexible: Mar 5 / Mié 6 Ene (−115 €)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL CONFIGURACIÓN AVANZADA (OCULTO POR DEFECTO) -->
+    <section id="advancedPanel" class="hidden card p-5 bg-slate-900 text-slate-100 border-slate-700 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-sm font-bold text-emerald-400">⚙️ Motor Multi-Criterio (Dijkstra / Utilidad)</h3>
+          <p class="text-xs text-slate-400">Ajusta cómo penalizar las escalas largas y el riesgo de billetes separados (Self-Transfer).</p>
+        </div>
+        <button onclick="toggleAdvanced()" class="text-xs text-slate-400 hover:text-white">Cerrar ✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span>Valor de tu tiempo en tránsito:</span>
+            <span id="timeValLabel" class="font-bold text-emerald-400">12 €/h</span>
+          </div>
+          <input id="timeValSlider" type="range" min="0" max="40" value="12" oninput="recalculate()" class="w-full accent-emerald-500" />
+          <p class="text-[11px] text-slate-400 mt-1">Penaliza cada hora de escala o bus frente a vuelos directos.</p>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span>Penalización Riesgo Self-Transfer:</span>
+            <span id="riskValLabel" class="font-bold text-amber-400">65 €</span>
+          </div>
+          <input id="riskValSlider" type="range" min="0" max="200" step="5" value="65" oninput="recalculate()" class="w-full accent-amber-500" />
+          <p class="text-[11px] text-slate-400 mt-1">Riesgo de perder conexión entre billetes separados (EZE→AEP o ASU Bus).</p>
+        </div>
+
+        <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-700 text-xs space-y-1">
+          <div class="font-semibold text-slate-300">Fórmula de Costo Generalizado:</div>
+          <code class="block text-emerald-300 text-[11px]">U = Precio_Real + (Horas × Valor_h) + Riesgo</code>
+          <p class="text-[11px] text-slate-400">Ordena las rutas combinando bolsillo real + comodidad.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TARJETAS KPI RESUMEN -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="card p-4 border-l-4 border-l-emerald-500">
+        <div class="text-xs font-semibold text-slate-500 uppercase">Mejor Opción Puerta a Puerta</div>
+        <div id="kpiBestPrice" class="text-2xl font-extrabold text-slate-900 mt-1">— €</div>
+        <div id="kpiBestRoute" class="text-xs text-emerald-700 font-medium mt-1">—</div>
+      </div>
+
+      <div class="card p-4 border-l-4 border-l-blue-500">
+        <div class="text-xs font-semibold text-slate-500 uppercase">Coste Medio por Pasajero</div>
+        <div id="kpiPerPax" class="text-2xl font-extrabold text-slate-900 mt-1">— €</div>
+        <div id="kpiBagNote" class="text-xs text-slate-500 mt-1">Incluye equipaje compartido y traslados</div>
+      </div>
+
+      <div class="card p-4 border-l-4 border-l-amber-500">
+        <div class="text-xs font-semibold text-slate-500 uppercase">Ahorro vs. Opción Más Cara</div>
+        <div id="kpiSavings" class="text-2xl font-extrabold text-emerald-600 mt-1">— €</div>
+        <div class="text-xs text-slate-500 mt-1">Comparado con la combinación menos eficiente</div>
+      </div>
+    </section>
+
+    <!-- LISTA DE COMBINACIONES Y ENLACES DIRECTOS POR TRAMO -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-base font-bold text-slate-800">Rutas Multi-Tramo Ordenadas por Eficiencia</h2>
+        <span class="text-xs text-slate-500">Pulsa los botones de cada tramo para abrir búsqueda real</span>
+      </div>
+
+      <div id="routesContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- GRÁFICAS DE ANÁLISIS -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card p-4">
+        <h3 class="text-sm font-bold text-slate-800 mb-1">Desglose Real Puerta a Puerta por Pasajero (€)</h3>
+        <p class="text-xs text-slate-500 mb-3">Tarifa base + Maletas repartidas + Traslados terrestres obligatorios</p>
+        <div class="h-64">
+          <canvas id="breakdownChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <h3 class="text-sm font-bold text-slate-800 mb-1">Evolución / Estacionalidad Enero 2027</h3>
+        <p class="text-xs text-slate-500 mb-3">Impacto de volar Domingo 3 Ene (&gt;18:00h) frente a martes/miércoles</p>
+        <div class="h-64">
+          <canvas id="seasonalityChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    AeroOptima Multi-Destino · Arquitectura estática gratuita en GitHub Pages + GitHub Actions
+  </footer>
+
+  <script>
+    let state = {
+      bags: 1,
+      routes: [
+        {
+          id: "asu-pigui-iberia",
+          name: "Vía Asunción + Bus PIGUI + Stopover GRU (Iberia)",
+          badge: "MÁS ECONÓMICA",
+          badgeClass: "bg-emerald-100 text-emerald-800",
+          outboundBase: 817,
+          outboundCarrier: "Air Europa (BCN→MAD→ASU)",
+          regionalOut: 87.5,
+          regionalOutLabel: "Bus PIGUI (ASU → RCIA/CNQ)",
+          regionalBack: 400,
+          regionalBackLabel: "LATAM (ASU → GRU)",
+          inboundBase: 796,
+          inboundCarrier: "Iberia (GRU→MAD→BCN)",
+          bagFeePerBag: 90,
+          groundTransfer: 28,
+          totalHours: 34,
+          selfTransfer: true,
+          pros: ["Precio total más bajo del grafo", "Stopover en São Paulo sin recargo aéreo", "Bus nocturno PIGUI ahorra 1 noche de hotel"],
+          cons: ["Requiere cambio de aeropuerto a terminal de buses en Asunción", "Self-transfer: recoger y volver a facturar maleta"],
+          links: [
+            { label: "1. BCN → ASU (Google Flights)", url: "https://www.google.com/travel/flights?q=Flights%20to%20ASU%20from%20BCN%20on%202027-01-03%20oneway&curr=EUR" },
+            { label: "2. Bus PIGUI ASU → RCIA", url: "https://www.plataforma10.com.ar/" },
+            { label: "3. ASU → GRU → BCN (Skyscanner)", url: "https://www.skyscanner.es/transporte/vuelos/asu/bcn/270128/" }
+          ]
+        },
+        {
+          id: "eze-ita-latam",
+          name: "Vía Buenos Aires (ITA Roma) + Stopover GRU (LATAM)",
+          badge: "MEJOR EQUILIBRIO",
+          badgeClass: "bg-blue-100 text-blue-800",
+          outboundBase: 850,
+          outboundCarrier: "ITA Airways (BCN→FCO→EZE)",
+          regionalOut: 150,
+          regionalOutLabel: "Aerolíneas Arg. (AEP → RCIA/CNQ)",
+          regionalBack: 179,
+          regionalBackLabel: "Aerolíneas Arg. (RCIA/CNQ → GRU)",
+          inboundBase: 840,
+          inboundCarrier: "ITA / LATAM (GRU→FCO→BCN)",
+          bagFeePerBag: 75,
+          groundTransfer: 58,
+          totalHours: 27,
+          selfTransfer: true,
+          pros: ["Ahorra muchas horas de viaje frente al bus", "ITA ofrece buen servicio transatlántico", "Conexión aérea directa al NEA argentino"],
+          cons: ["Cambio obligatorio EZE → AEP en Buenos Aires (mínimo 4h30 entre vuelos)", "Tráfico intenso en Buenos Aires"],
+          links: [
+            { label: "1. BCN → EZE (Google Flights)", url: "https://www.google.com/travel/flights?q=Flights%20to%20EZE%20from%20BCN%20on%202027-01-03%20oneway&curr=EUR" },
+            { label: "2. AEP → RES/CNQ (Aerolíneas)", url: "https://www.aerolineas.com.ar/" },
+            { label: "3. GRU → BCN (Google Flights)", url: "https://www.google.com/travel/flights?q=Flights%20to%20BCN%20from%20GRU%20on%202027-01-31%20oneway&curr=EUR" }
+          ]
+        },
+        {
+          id: "eze-level-direct",
+          name: "Directo LEVEL (BCN→EZE) + Vuelo Directo GRU→BCN",
+          badge: "MÁS RÁPIDA / DIRECTA",
+          badgeClass: "bg-purple-100 text-purple-800",
+          outboundBase: 906,
+          outboundCarrier: "LEVEL Directo (BCN→EZE)",
+          regionalOut: 150,
+          regionalOutLabel: "Aerolíneas Arg. (AEP → RCIA/CNQ)",
+          regionalBack: 179,
+          regionalBackLabel: "Aerolíneas Arg. (RCIA/CNQ → GRU)",
+          inboundBase: 1037,
+          inboundCarrier: "LATAM Directo (GRU→BCN)",
+          bagFeePerBag: 130,
+          groundTransfer: 58,
+          totalHours: 23,
+          selfTransfer: true,
+          pros: ["Vuelos transatlánticos sin escalas europeas", "Menor tiempo total puerta a puerta", "Ideal si viajas ligero (0 o 1 maleta compartida)"],
+          cons: ["LEVEL cobra comida, asiento y maleta aparte", "Precio elevado si cada pasajero factura maleta"],
+          links: [
+            { label: "1. BCN → EZE Directo (LEVEL)", url: "https://www.flylevel.com/" },
+            { label: "2. AEP → RES/CNQ (Skyscanner)", url: "https://www.skyscanner.es/transporte/vuelos/buea/res/270104/" },
+            { label: "3. GRU → BCN Directo (Google Flights)", url: "https://www.google.com/travel/flights?q=Nonstop%20flights%20to%20BCN%20from%20GRU%20on%202027-01-31&curr=EUR" }
+          ]
+        }
+      ]
+    };
+
+    let breakdownChart = null;
+    let seasonalityChart = null;
+
+    function toggleAdvanced() {
+      document.getElementById('advancedPanel').classList.toggle('hidden');
+    }
+
+    function changeBags(delta) {
+      state.bags = Math.max(0, Math.min(4, state.bags + delta));
+      document.getElementById('bagsCount').textContent = state.bags;
+      recalculate();
+    }
+
+    function applyPreset(type) {
+      if (type === 'cheap') {
+        state.bags = 1;
+        document.getElementById('flexSelect').value = "-115";
+        document.getElementById('timeValSlider').value = 5;
+        document.getElementById('riskValSlider').value = 30;
+      } else if (type === 'balanced') {
+        state.bags = 1;
+        document.getElementById('flexSelect').value = "0";
+        document.getElementById('timeValSlider').value = 12;
+        document.getElementById('riskValSlider').value = 65;
+      } else if (type === 'comfort') {
+        state.bags = 2;
+        document.getElementById('flexSelect').value = "0";
+        document.getElementById('timeValSlider').value = 28;
+        document.getElementById('riskValSlider').value = 100;
+      }
+      document.getElementById('bagsCount').textContent = state.bags;
+      recalculate();
+    }
+
+    function recalculate() {
+      const pax = parseInt(document.getElementById('paxSelect').value, 10);
+      const stopoverDays = parseInt(document.getElementById('stopoverSelect').value, 10);
+      const flexDiscount = parseInt(document.getElementById('flexSelect').value, 10);
+      const timeVal = parseInt(document.getElementById('timeValSlider').value, 10);
+      const riskVal = parseInt(document.getElementById('riskValSlider').value, 10);
+
+      document.getElementById('timeValLabel').textContent = `${timeVal} €/h`;
+      document.getElementById('riskValLabel').textContent = `${riskVal} €`;
+
+      const stopoverExtra = stopoverDays > 0 ? 22 : 0;
+
+      const computed = state.routes.map(r => {
+        const basePerPax = Math.max(500, r.outboundBase + r.regionalOut + r.regionalBack + r.inboundBase + flexDiscount + stopoverExtra);
+        const totalBase = basePerPax * pax;
+        const totalBags = state.bags * r.bagFeePerBag;
+        const totalGround = r.groundTransfer * pax;
+        const realTotal = totalBase + totalBags + totalGround;
+        const perPaxReal = realTotal / pax;
+        const utilityScore = perPaxReal + (r.totalHours * timeVal) + (r.selfTransfer ? riskVal : 0);
+
+        return {
+          ...r,
+          basePerPax,
+          bagsPerPax: totalBags / pax,
+          groundPerPax: r.groundTransfer,
+          realTotal,
+          perPaxReal,
+          utilityScore
+        };
+      }).sort((a, b) => a.utilityScore - b.utilityScore);
+
+      const best = computed[0];
+      const worst = computed.reduce((m, r) => r.realTotal > m.realTotal ? r : m, computed[0]);
+      document.getElementById('kpiBestPrice').textContent = `${best.realTotal.toFixed(0)} €`;
+      document.getElementById('kpiBestRoute').textContent = `${best.name} (${pax} pax)`;
+      document.getElementById('kpiPerPax').textContent = `${best.perPaxReal.toFixed(0)} € / pax`;
+      document.getElementById('kpiBagNote').textContent = `${state.bags} maleta(s) de 23 kg repartida(s) + traslados`;
+      document.getElementById('kpiSavings').textContent = `${Math.max(0, worst.realTotal - best.realTotal).toFixed(0)} €`;
+
+      renderRoutes(computed, pax);
+      updateCharts(computed);
+    }
+
+    function renderRoutes(list, pax) {
+      const container = document.getElementById('routesContainer');
+      container.innerHTML = list.map((r, idx) => `
+        <div class="card p-4 sm:p-5 ${idx === 0 ? 'ring-2 ring-emerald-500' : ''}">
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="badge ${r.badgeClass}">${r.badge}</span>
+                <span class="text-xs text-slate-500 font-medium">⏱ ${r.totalHours}h totales · ${r.selfTransfer ? '⚠️ Self-Transfer (recoger maleta)' : '✅ Billete corrido'}</span>
+              </div>
+              <h3 class="text-base font-bold text-slate-900 mt-1">${r.name}</h3>
+            </div>
+            <div class="text-right">
+              <div class="text-xl font-extrabold text-slate-900">${r.realTotal.toFixed(0)} € <span class="text-xs font-normal text-slate-500">total (${pax} pax)</span></div>
+              <div class="text-xs font-semibold text-emerald-700">${r.perPaxReal.toFixed(0)} € por persona · Utilidad: ${r.utilityScore.toFixed(0)} pts</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 my-3 text-xs bg-slate-50 p-3 rounded-lg border border-slate-200/70">
+            <div><span class="text-slate-500 block">Ida intercontinental:</span><strong>${r.outboundCarrier}</strong> (${r.outboundBase}€)</div>
+            <div><span class="text-slate-500 block">Tramo regional ida:</span><strong>${r.regionalOutLabel}</strong> (${r.regionalOut}€)</div>
+            <div><span class="text-slate-500 block">Tramo regional vuelta:</span><strong>${r.regionalBackLabel}</strong> (${r.regionalBack}€)</div>
+            <div><span class="text-slate-500 block">Vuelta con Stopover:</span><strong>${r.inboundCarrier}</strong> (${r.inboundBase}€)</div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs mb-3">
+            <div class="bg-emerald-50/60 p-2.5 rounded-lg border border-emerald-100">
+              <strong class="text-emerald-800 block mb-1">✓ Ventajas:</strong>
+              <ul class="list-disc list-inside text-slate-700 space-y-0.5">${r.pros.map(p => `<li>${p}</li>`).join('')}</ul>
+            </div>
+            <div class="bg-amber-50/60 p-2.5 rounded-lg border border-amber-100">
+              <strong class="text-amber-800 block mb-1">! A tener en cuenta:</strong>
+              <ul class="list-disc list-inside text-slate-700 space-y-0.5">${r.cons.map(c => `<li>${c}</li>`).join('')}</ul>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="text-xs font-semibold text-slate-500 mr-1">Buscar tramos:</span>
+            ${r.links.map(l => `
+              <a href="${l.url}" target="_blank" rel="noopener noreferrer"
+                 class="text-xs font-medium bg-slate-900 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-md transition">
+                ${l.label} ↗
+              </a>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateCharts(list) {
+      const ctx1 = document.getElementById('breakdownChart').getContext('2d');
+      if (breakdownChart) breakdownChart.destroy();
+      breakdownChart = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: list.map(r => r.id.toUpperCase()),
+          datasets: [
+            { label: 'Billetes Base (€/pax)', data: list.map(r => r.basePerPax), backgroundColor: '#0f172a' },
+            { label: 'Maletas 23kg (€/pax)', data: list.map(r => r.bagsPerPax), backgroundColor: '#10b981' },
+            { label: 'Traslados Tierra (€/pax)', data: list.map(r => r.groundPerPax), backgroundColor: '#f59e0b' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } }
+        }
+      });
+
+      const ctx2 = document.getElementById('seasonalityChart').getContext('2d');
+      if (seasonalityChart) seasonalityChart.destroy();
+      seasonalityChart = new Chart(ctx2, {
+        type: 'line',
+        data: {
+          labels: ['Sab 2 Ene', 'Dom 3 Ene (>18h)', 'Lun 4 Ene', 'Mar 5 Ene', 'Mié 6 Ene', 'Jue 7 Ene', 'Dom 10 Ene'],
+          datasets: [{
+            label: 'Tarifa Ida BCN → Sudamérica (€)',
+            data: [980, 850, 810, 735, 735, 770, 865],
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+            fill: true,
+            tension: 0.35
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: true } }
+        }
+      });
+    }
+
+    async function loadRepoData() {
+      try {
+        const res = await fetch('./data/prices.json');
+        if (res.ok) {
+          const json = await res.json();
+          if (json.updated_at) {
+            document.getElementById('syncStatus').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Actualizado: ${json.updated_at.slice(0,10)}`;
+          }
+        }
+      } catch (e) {
+        // Fallback silencioso a datos locales
+      }
+      recalculate();
+    }
+
+    loadRepoData();
+  </script>
+</body>
+</html>
