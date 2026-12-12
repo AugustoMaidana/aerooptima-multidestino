@@ -3,57 +3,85 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AeroOptima | BCN ↔ Argentina + Stopover São Paulo</title>
+  <title>AeroOptima | BCN ⇄ Argentina + Stopover São Paulo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2310b981'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle'%3E%E2%9C%88%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f1f5f9; color: #0f172a; }
-    .card { background:#fff; border:1px solid #e2e8f0; border-radius:1rem; box-shadow:0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.04); }
-    .hero { background: radial-gradient(1200px 400px at 80% -20%, #10b98133, transparent), linear-gradient(135deg,#0f172a,#1e293b); }
-    .chip { font-size:.7rem; font-weight:700; padding:.15rem .6rem; border-radius:9999px; letter-spacing:.02em; }
-    .price-input { width:5.5rem; text-align:right; border:1px solid #cbd5e1; border-radius:.5rem; padding:.25rem .4rem; font-weight:700; font-size:.85rem; background:#f8fafc; }
+    html { scroll-behavior: smooth; }
+    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background:#f1f5f9; color:#0f172a; }
+    .card { background:#fff; border:1px solid #e2e8f0; border-radius:1rem; box-shadow:0 1px 2px rgba(15,23,42,.04), 0 6px 20px rgba(15,23,42,.05); }
+    .hero { background: radial-gradient(900px 380px at 85% -10%, rgba(16,185,129,.28), transparent), radial-gradient(700px 300px at 0% 110%, rgba(59,130,246,.2), transparent), linear-gradient(135deg,#0b1220,#1e293b); }
+    .chip { font-size:.68rem; font-weight:800; padding:.18rem .6rem; border-radius:9999px; letter-spacing:.03em; white-space:nowrap; }
+    .price-input { width:5.5rem; text-align:right; border:1px solid #cbd5e1; border-radius:.55rem; padding:.3rem .45rem; font-weight:800; font-size:.9rem; background:#f8fafc; }
     .price-input:focus { outline:2px solid #10b981; background:#fff; }
     .price-input.edited { border-color:#10b981; background:#ecfdf5; }
     details > summary { cursor:pointer; list-style:none; }
     details > summary::-webkit-details-marker { display:none; }
-    .toast { position:fixed; bottom:1.25rem; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:.6rem 1rem; border-radius:.75rem; font-size:.85rem; opacity:0; pointer-events:none; transition:opacity .2s; z-index:50; }
+    details[open] .chev { transform:rotate(90deg); }
+    .chev { display:inline-block; transition:transform .15s; }
+    .toast { position:fixed; bottom:1.25rem; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:.6rem 1rem; border-radius:.75rem; font-size:.85rem; opacity:0; pointer-events:none; transition:opacity .2s; z-index:60; }
     .toast.show { opacity:1; }
+    /* Ayudas (?) con tooltip */
+    .help { position:relative; display:inline-grid; place-items:center; width:1.05rem; height:1.05rem; border-radius:9999px; background:#e2e8f0; color:#475569; font-size:.68rem; font-weight:800; cursor:help; vertical-align:middle; margin-left:.25rem; }
+    .help:hover, .help:focus { background:#10b981; color:#fff; outline:none; }
+    .help::after { content:attr(data-tip); position:absolute; z-index:50; left:50%; bottom:calc(100% + 8px); transform:translateX(-50%); width:max-content; max-width:15rem; background:#0f172a; color:#f8fafc; padding:.55rem .7rem; border-radius:.65rem; font-size:.72rem; font-weight:500; line-height:1.4; white-space:normal; text-align:left; opacity:0; pointer-events:none; transition:opacity .15s; box-shadow:0 8px 24px rgba(0,0,0,.25); text-transform:none; letter-spacing:0; }
+    .help:hover::after, .help:focus::after { opacity:1; }
+    .help.l::after { left:auto; right:-.4rem; transform:none; }
+    .help.r::after { left:-.4rem; transform:none; }
+    .help.dark { background:rgba(255,255,255,.18); color:#e2e8f0; }
+    .step-dot { width:.7rem; height:.7rem; border-radius:9999px; background:#10b981; box-shadow:0 0 0 4px rgba(16,185,129,.2); }
+    .kpi { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); border-radius:1rem; backdrop-filter: blur(6px); }
+    .bar-bg { background:#e2e8f0; border-radius:9999px; height:.45rem; overflow:hidden; }
+    .bar-fg { background:linear-gradient(90deg,#10b981,#34d399); height:100%; border-radius:9999px; transition:width .3s; }
+    .leg-line { position:relative; }
+    @media (prefers-reduced-motion: reduce) { * { transition:none !important; scroll-behavior:auto !important; } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-<!-- HERO -->
+<!-- ================= HERO ================= -->
 <header class="hero text-white">
-  <div class="max-w-6xl mx-auto px-4 pt-5 pb-7">
+  <div class="max-w-6xl mx-auto px-4 pt-5 pb-8">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 grid place-items-center text-xl font-black">✈</div>
+        <div class="w-11 h-11 rounded-2xl bg-emerald-500 text-slate-950 grid place-items-center text-2xl font-black shadow-lg shadow-emerald-500/30">✈</div>
         <div>
-          <h1 class="text-lg font-extrabold leading-tight">AeroOptima</h1>
-          <p class="text-xs text-slate-400">Barcelona ⇄ Argentina · Stopover São Paulo · Enero 2027</p>
+          <h1 class="text-xl font-extrabold leading-tight tracking-tight">AeroOptima</h1>
+          <p class="text-xs text-slate-400">Compara el precio <b class="text-slate-200">real</b> de tu viaje · Barcelona ⇄ Argentina · Enero 2027</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <span id="syncStatus" class="text-xs bg-white/10 text-emerald-300 px-3 py-1.5 rounded-full">Precios de referencia</span>
-        <button onclick="toggleAdvanced()" class="text-xs font-semibold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition">⚙️ Avanzado</button>
+        <span id="syncStatus" class="text-xs bg-white/10 text-emerald-300 px-3 py-1.5 rounded-full" title="Estado del monitor automático de precios">📡 Precios de referencia</span>
+        <button onclick="toggleHelp()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition" title="Cómo funciona esta página">❓ Ayuda</button>
+        <button onclick="toggleAdvanced()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition" title="Ajustes para expertos">⚙️ Avanzado</button>
       </div>
     </div>
 
-    <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
-      <div class="bg-white/10 rounded-2xl p-4 backdrop-blur">
-        <div class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">Mejor opción (total reserva)</div>
+    <!-- Trayecto de un vistazo -->
+    <div class="mt-6 kpi px-4 py-3 overflow-x-auto">
+      <div id="tripStrip" class="flex items-center gap-2 text-xs sm:text-sm min-w-max"></div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="kpi p-4">
+        <div class="text-[11px] uppercase tracking-wider text-slate-300 font-bold">🏆 Mejor opción · total reserva
+          <span class="help dark" tabindex="0" data-tip="Precio real de la ruta recomendada para todos los pasajeros: billetes + maletas + traslados en tierra.">?</span></div>
         <div id="kpiBestPrice" class="text-3xl font-black mt-1">— €</div>
         <div id="kpiBestRoute" class="text-xs text-emerald-300 mt-1 truncate">—</div>
       </div>
-      <div class="bg-white/10 rounded-2xl p-4">
-        <div class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">Por persona</div>
+      <div class="kpi p-4">
+        <div class="text-[11px] uppercase tracking-wider text-slate-300 font-bold">👤 Por persona
+          <span class="help dark" tabindex="0" data-tip="El total de la mejor opción dividido entre los pasajeros. Las maletas se reparten entre todos.">?</span></div>
         <div id="kpiPerPax" class="text-3xl font-black mt-1">— €</div>
         <div id="kpiBagNote" class="text-xs text-slate-300 mt-1">—</div>
       </div>
-      <div class="bg-white/10 rounded-2xl p-4">
-        <div class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">Ahorras vs. la más cara</div>
+      <div class="kpi p-4">
+        <div class="text-[11px] uppercase tracking-wider text-slate-300 font-bold">💶 Ahorras vs. la más cara
+          <span class="help dark l" tabindex="0" data-tip="Diferencia de precio total entre la ruta más cara y la recomendada.">?</span></div>
         <div id="kpiSavings" class="text-3xl font-black mt-1 text-emerald-300">— €</div>
-        <div class="text-xs text-slate-300 mt-1">Precio real: billetes + maletas + traslados</div>
+        <div class="text-xs text-slate-300 mt-1">Billetes + maletas + traslados</div>
       </div>
     </div>
   </div>
@@ -61,200 +89,289 @@
 
 <main class="max-w-6xl w-full mx-auto px-4 -mt-4 pb-10 space-y-6 flex-1">
 
-  <!-- CONTROLES -->
+  <!-- ================= AYUDA / GLOSARIO ================= -->
+  <section id="helpPanel" class="card p-5 hidden border-emerald-300">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h2 class="text-base font-extrabold">👋 Cómo usar AeroOptima en 3 pasos</h2>
+        <p class="text-xs text-slate-500">Esta página suma el coste <b>real</b> de cada forma de ir y volver, no solo el precio del vuelo.</p>
+      </div>
+      <button onclick="toggleHelp(false)" class="text-xs font-bold text-slate-500 hover:text-slate-900">Entendido ✕</button>
+    </div>
+    <div class="grid md:grid-cols-3 gap-3 mt-4 text-sm">
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="text-2xl">①</div><b>Configura tu viaje</b><p class="text-xs text-slate-600 mt-1">Elige destino, pasajeros, maletas y noches en São Paulo. Los presets de arriba lo hacen en un clic.</p></div>
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="text-2xl">②</div><b>Mira las rutas</b><p class="text-xs text-slate-600 mt-1">Están ordenadas de mejor a peor. La ★ es la recomendada. Cada ruta se compone de 4 tramos.</p></div>
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="text-2xl">③</div><b>Pon el precio real</b><p class="text-xs text-slate-600 mt-1">Pulsa <b>Buscar ↗</b> en un tramo, mira el precio y escríbelo en la casilla verde. Todo se recalcula y se guarda en tu navegador.</p></div>
+    </div>
+    <h3 class="text-sm font-extrabold mt-5">📖 Glosario rápido</h3>
+    <dl class="grid md:grid-cols-2 gap-x-6 gap-y-2 mt-2 text-xs text-slate-700">
+      <div><dt class="font-bold">🔗 Billetes separados (self-transfer)</dt><dd>Compras cada tramo por separado. Si un vuelo se retrasa y pierdes el siguiente, nadie te lo cubre. Hay que recoger la maleta y volver a facturarla.</dd></div>
+      <div><dt class="font-bold">🏙️ Stopover</dt><dd>Parada voluntaria de varios días en São Paulo al volver. Es una forma de conocer otra ciudad por el precio de unas tasas.</dd></div>
+      <div><dt class="font-bold">⏱️ Margen de conexión</dt><dd>Horas entre el aterrizaje de un vuelo y el despegue del siguiente. Con billetes separados conviene dejar 4,5 h o más.</dd></div>
+      <div><dt class="font-bold">🧳 Maleta de 23 kg</dt><dd>En tarifas básicas se cobra aparte (ida y vuelta). Una maleta compartida entre dos personas ahorra mucho.</dd></div>
+      <div><dt class="font-bold">📉 Percentil 20 (P20)</dt><dd>Precio por debajo del cual está el 20 % de las mediciones. Si el precio actual lo iguala, es buen momento para comprar.</dd></div>
+      <div><dt class="font-bold">💶 Precio real</dt><dd>Billetes + maletas + traslados en tierra (taxi, bus). Es lo que de verdad pagas puerta a puerta.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ================= CONTROLES ================= -->
   <section class="card p-4 sm:p-5">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
       <div>
-        <h2 class="text-sm font-extrabold text-slate-800">Tu viaje</h2>
+        <h2 class="text-sm font-extrabold text-slate-800">🧭 Tu viaje</h2>
         <p class="text-xs text-slate-500">Ida Dom 3 Ene 2027 (&gt;18:00h) · Vuelta Dom 31 Ene 2027</p>
       </div>
-      <div class="flex flex-wrap gap-1.5" id="presetBar">
-        <button data-p="cheap" onclick="applyPreset('cheap')" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200">💰 Más barato</button>
-        <button data-p="balanced" onclick="applyPreset('balanced')" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200">⚖️ Equilibrado</button>
-        <button data-p="comfort" onclick="applyPreset('comfort')" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200">🛋️ Cómodo</button>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-[11px] font-bold text-slate-400 uppercase mr-1">Atajos
+          <span class="help" tabindex="0" data-tip="Configuraciones listas para usar: cambian las maletas, la flexibilidad de salida y los ajustes avanzados de una vez.">?</span></span>
+        <button data-p="cheap" onclick="applyPreset('cheap')" class="preset text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200">💰 Más barato</button>
+        <button data-p="balanced" onclick="applyPreset('balanced')" class="preset text-xs font-bold px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200">⚖️ Equilibrado</button>
+        <button data-p="comfort" onclick="applyPreset('comfort')" class="preset text-xs font-bold px-3 py-1.5 rounded-full bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200">🛋️ Cómodo</button>
       </div>
     </div>
 
     <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-      <label class="block"><span class="text-[11px] font-bold text-slate-500 uppercase">Destino</span>
+      <label class="block"><span class="text-[11px] font-bold text-slate-500 uppercase">📍 Destino
+        <span class="help" tabindex="0" data-tip="Ciudad argentina final. Cambia los aeropuertos de los vuelos regionales y los enlaces de búsqueda.">?</span></span>
         <select id="destSelect" onchange="recalculate()" class="mt-1 w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white">
           <option value="RES">Resistencia (RES)</option>
           <option value="CNQ">Corrientes (CNQ)</option>
         </select></label>
-      <label class="block"><span class="text-[11px] font-bold text-slate-500 uppercase">Pasajeros</span>
+      <label class="block"><span class="text-[11px] font-bold text-slate-500 uppercase">👥 Pasajeros
+        <span class="help" tabindex="0" data-tip="Número de personas que viajan juntas. Los billetes se multiplican; las maletas son un total de la reserva.">?</span></span>
         <select id="paxSelect" onchange="recalculate()" class="mt-1 w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white">
           <option value="1">1 persona</option><option value="2" selected>2 personas</option><option value="3">3 personas</option><option value="4">4 personas</option>
         </select></label>
       <div>
-        <span class="text-[11px] font-bold text-slate-500 uppercase">Maletas 23 kg (reserva)</span>
+        <span class="text-[11px] font-bold text-slate-500 uppercase">🧳 Maletas 23 kg
+          <span class="help" tabindex="0" data-tip="Total de maletas facturadas de toda la reserva (no por persona). Cada maleta se cobra en la ida y en la vuelta.">?</span></span>
         <div class="mt-1 flex items-center border border-slate-300 rounded-lg overflow-hidden bg-white">
-          <button onclick="changeBags(-1)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 font-bold">−</button>
+          <button onclick="changeBags(-1)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 font-bold" aria-label="Menos maletas">−</button>
           <span id="bagsCount" class="flex-1 text-center text-sm font-bold">1</span>
-          <button onclick="changeBags(1)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 font-bold">+</button>
+          <button onclick="changeBags(1)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 font-bold" aria-label="Más maletas">+</button>
         </div>
       </div>
-      <label class="block"><span class="text-[11px] font-bold text-slate-500 uppercase">Stopover São Paulo</span>
+      <label class="block"><span class="text-[11px] font-bold text-slate-500 uppercase">🏙️ Stopover São Paulo
+        <span class="help" tabindex="0" data-tip="Noches que pasas en São Paulo (GRU) al volver. Adelanta el vuelo regional y suma unas tasas de unos 22 €.">?</span></span>
         <select id="stopoverSelect" onchange="recalculate()" class="mt-1 w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white">
           <option value="0">Sin parada</option><option value="3" selected>3 noches</option><option value="5">5 noches</option>
         </select></label>
-      <label class="block"><span class="text-[11px] font-bold text-slate-500 uppercase">Salida</span>
+      <label class="block"><span class="text-[11px] font-bold text-slate-500 uppercase">📅 Salida
+        <span class="help l" tabindex="0" data-tip="Volar martes o miércoles suele ser más barato que el domingo. La opción flexible resta unos 115 € por persona (orientativo).">?</span></span>
         <select id="flexSelect" onchange="recalculate()" class="mt-1 w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white">
           <option value="0">Dom 3 Ene (&gt;18h)</option>
-          <option value="-115">Flexible Mar/Mié (−115 €)</option>
+          <option value="-115">Flexible Mar 5 / Mié 6 (−115 €)</option>
         </select></label>
     </div>
 
-    <p class="mt-3 text-xs text-slate-500 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-      💡 Los precios son <b>de referencia</b>. Abre cada tramo con los botones, mira el precio real y <b>escríbelo en la casilla verde</b>: todo se recalcula y se guarda en tu navegador.
+    <p class="mt-3 text-xs text-slate-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+      💡 Los precios iniciales son <b>de referencia</b>. Pulsa <b>Buscar ↗</b> en cada tramo, mira el precio real y <b>escríbelo en la casilla verde</b>: todo se recalcula y se guarda en tu navegador.
     </p>
   </section>
 
-  <!-- AVANZADO -->
+  <!-- ================= AVANZADO ================= -->
   <section id="advancedPanel" class="hidden card p-5 bg-slate-900 text-slate-100 border-slate-700">
     <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-      <h3 class="text-sm font-bold text-emerald-400">⚙️ Ajuste fino del ranking</h3>
+      <div>
+        <h3 class="text-sm font-bold text-emerald-400">⚙️ Ajuste fino del ranking</h3>
+        <p class="text-xs text-slate-400">No cambia los precios: solo decide qué ruta se considera "la mejor".</p>
+      </div>
       <button onclick="toggleAdvanced()" class="text-xs text-slate-400 hover:text-white">Cerrar ✕</button>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
       <div>
-        <div class="flex justify-between text-xs mb-1"><span>Valor de tu tiempo</span><b id="timeValLabel" class="text-emerald-400">12 €/h</b></div>
+        <div class="flex justify-between text-xs mb-1"><span>⏳ Valor de tu tiempo
+          <span class="help dark" tabindex="0" data-tip="Cuánto pagarías por ahorrar una hora de viaje. Más alto = premia las rutas rápidas aunque cuesten más.">?</span></span><b id="timeValLabel" class="text-emerald-400">12 €/h</b></div>
         <input id="timeValSlider" type="range" min="0" max="40" value="12" oninput="recalculate()" class="w-full accent-emerald-500" />
       </div>
       <div>
-        <div class="flex justify-between text-xs mb-1"><span>Penalización por billetes separados</span><b id="riskValLabel" class="text-amber-400">65 €</b></div>
+        <div class="flex justify-between text-xs mb-1"><span>⚠️ Penalización billetes separados
+          <span class="help dark" tabindex="0" data-tip="Coste que le pones al riesgo de perder una conexión sin protección. Más alto = penaliza más las rutas con self-transfer.">?</span></span><b id="riskValLabel" class="text-amber-400">65 €</b></div>
         <input id="riskValSlider" type="range" min="0" max="200" step="5" value="65" oninput="recalculate()" class="w-full accent-amber-500" />
       </div>
       <div>
-        <div class="flex justify-between text-xs mb-1"><span>Margen mínimo entre vuelos</span><b id="mctLabel" class="text-rose-400">4,5 h</b></div>
+        <div class="flex justify-between text-xs mb-1"><span>🕒 Margen mínimo entre vuelos
+          <span class="help dark l" tabindex="0" data-tip="Si el margen previsto de una ruta es menor que este valor, se marca con una alerta roja.">?</span></span><b id="mctLabel" class="text-rose-400">4,5 h</b></div>
         <input id="mctSlider" type="range" min="2" max="8" step="0.5" value="4.5" oninput="recalculate()" class="w-full accent-rose-500" />
       </div>
     </div>
-    <code class="block mt-4 text-[11px] text-emerald-300">Puntuación = Precio real por persona + (Horas × Valor/h) + Penalización. Menor = mejor.</code>
+    <code class="block mt-4 text-[11px] text-emerald-300">Puntuación = Precio real por persona + (Horas × Valor/h) + Penalización · menor = mejor</code>
   </section>
 
-  <!-- RUTAS -->
-  <section class="space-y-3">
+  <!-- ================= RUTAS ================= -->
+  <section class="space-y-3" id="rutas">
     <div class="flex flex-wrap items-end justify-between gap-2">
-      <h2 class="text-base font-extrabold text-slate-800">Rutas ordenadas de mejor a peor</h2>
-      <div class="flex gap-2">
-        <button onclick="resetPrices()" class="text-xs font-semibold text-slate-600 hover:text-slate-900 underline">Restablecer precios</button>
-        <button onclick="copySummary()" class="text-xs font-semibold bg-slate-900 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg transition">📋 Copiar resumen</button>
+      <div>
+        <h2 class="text-base font-extrabold text-slate-800">🗺️ Rutas, de mejor a peor
+          <span class="help" tabindex="0" data-tip="Ordenadas por puntuación: precio real + valor de tu tiempo + riesgo. La primera es la recomendada.">?</span></h2>
+        <p class="text-xs text-slate-500">Cada ruta tiene 4 tramos. Compra cada uno por separado y verifica antes de pagar.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="resetPrices()" class="text-xs font-semibold text-slate-600 hover:text-slate-900 underline" title="Borra todos los precios que hayas escrito">↺ Restablecer precios</button>
+        <button onclick="copySummary()" class="text-xs font-bold bg-slate-900 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg transition" title="Copia un resumen para pegarlo en un mensaje">📋 Copiar resumen</button>
       </div>
     </div>
     <div id="routesContainer" class="space-y-4"></div>
   </section>
 
-  <!-- MONITOR -->
+  <!-- ================= MONITOR ================= -->
   <section id="monitorSection" class="hidden card p-4 sm:p-5">
-    <h3 class="text-sm font-extrabold text-slate-800">📉 Monitor automático (GitHub Actions)</h3>
-    <p class="text-xs text-slate-500 mb-2">Último precio registrado vs. umbral de compra (percentil 20). Son precios en caché: verifícalos antes de comprar.</p>
-    <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 mb-3">
-      <input id="useMonitorChk" type="checkbox" onchange="toggleMonitor(this.checked)" class="accent-emerald-600" />
-      Usar estos precios como valores iniciales de los tramos (tus ediciones manuales tienen prioridad)
+    <h3 class="text-sm font-extrabold text-slate-800">📡 Monitor automático de precios
+      <span class="help" tabindex="0" data-tip="Cada día, GitHub consulta el mejor precio visto para estos tramos y te avisa por Telegram cuando baja. Son precios en caché de Aviasales.">?</span></h3>
+    <p class="text-xs text-slate-500 mb-2">Último precio registrado frente al umbral de compra (percentil 20). Son precios en caché: verifícalos antes de comprar.</p>
+    <label class="flex items-start gap-2 text-xs font-semibold text-slate-700 mb-3">
+      <input id="useMonitorChk" type="checkbox" onchange="toggleMonitor(this.checked)" class="accent-emerald-600 mt-0.5" />
+      <span>Usar estos precios como valores iniciales de los tramos <span class="font-normal text-slate-500">(tus ediciones manuales tienen prioridad)</span></span>
     </label>
     <div id="monitorList" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
   </section>
 
-  <!-- GRÁFICAS -->
+  <!-- ================= GRÁFICAS ================= -->
   <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
     <div class="card p-4">
-      <h3 class="text-sm font-extrabold text-slate-800">¿En qué se va el dinero? (€ por persona)</h3>
-      <p class="text-xs text-slate-500 mb-3">Billetes + maletas + traslados</p>
+      <h3 class="text-sm font-extrabold text-slate-800">💶 ¿En qué se va el dinero? <span class="font-normal text-slate-500">(€ por persona)</span></h3>
+      <p class="text-xs text-slate-500 mb-3">Cada barra es una ruta: <b class="text-slate-700">negro</b> billetes, <b class="text-emerald-600">verde</b> maletas, <b class="text-amber-600">naranja</b> traslados en tierra.</p>
       <div class="h-64"><canvas id="breakdownChart"></canvas></div>
     </div>
     <div class="card p-4">
-      <h3 class="text-sm font-extrabold text-slate-800">Día de salida (valores orientativos)</h3>
-      <p class="text-xs text-slate-500 mb-3">Típicamente martes/miércoles son más baratos que domingo</p>
+      <h3 class="text-sm font-extrabold text-slate-800">📅 Qué día salir <span class="font-normal text-slate-500">(valores orientativos)</span></h3>
+      <p class="text-xs text-slate-500 mb-3">Forma típica de la curva: martes y miércoles suelen ser más baratos que el domingo. No son datos reales.</p>
       <div class="h-64"><canvas id="seasonalityChart"></canvas></div>
     </div>
   </section>
 </main>
 
-<footer class="text-center text-xs text-slate-500 py-5">AeroOptima · hecho con GitHub Pages + Actions · los precios son estimaciones, verifica antes de comprar</footer>
-<div id="toast" class="toast"></div>
+<footer class="text-center text-xs text-slate-500 py-6 px-4">
+  AeroOptima · hecho con GitHub Pages + Actions · los precios son estimaciones: <b>verifica siempre en la web de la aerolínea antes de comprar</b>.
+</footer>
+<div id="toast" class="toast" role="status"></div>
 
 <script>
-const LS_KEY = 'aerooptima.v32';
-const saved = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
-const state = { bags: saved.bags ?? 1, prices: saved.prices || {}, useMonitor: saved.useMonitor ?? true, monitor: {} };
+const LS_KEY = 'aerooptima.v4';
+const saved = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('aerooptima.v32') || '{}');
+const state = { bags: saved.bags ?? 1, prices: saved.prices || {}, useMonitor: saved.useMonitor ?? true, helpSeen: saved.helpSeen ?? false, monitor: {} };
 
-const gf = (from, to, date) => `https://www.google.com/travel/flights?q=Flights%20from%20${from}%20to%20${to}%20on%20${date}%20oneway&curr=EUR`;
-const sky = (from, to, ymd) => `https://www.skyscanner.es/transporte/vuelos/${from.toLowerCase()}/${to.toLowerCase()}/${ymd}/`;
+const pad = n => String(n).padStart(2, '0');
+const isoOf = d => `2027-01-${pad(d)}`;
+const ymdOf = d => `2701${pad(d)}`;
+const DOW = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const labelOf = d => `${DOW[new Date(Date.UTC(2027, 0, d)).getUTCDay()]} ${d} Ene`;
+const gf = (from, to, d) => `https://www.google.com/travel/flights?q=Flights%20from%20${from}%20to%20${to}%20on%20${isoOf(d)}%20oneway&curr=EUR`;
+const sky = (from, to, d) => `https://www.skyscanner.es/transporte/vuelos/${from.toLowerCase()}/${to.toLowerCase()}/${ymdOf(d)}/`;
 
-// dest = RES | CNQ
+// Cada tramo: icon, mon (clave del monitor), link(dest, dia)
 const ROUTES = [
   {
-    id: 'asu', name: 'Vía Asunción + Bus PIGUI', badge: 'MÁS ECONÓMICA', badgeClass: 'bg-emerald-100 text-emerald-800',
-    bagFee: 90, ground: 28, hours: 34, connectionH: 5,
+    id: 'asu', short: 'Asunción + bus', icon: '🚌', name: 'Vía Asunción + Bus PIGUI', badge: 'MÁS ECONÓMICA', badgeClass: 'bg-emerald-100 text-emerald-800',
+    bagFee: 90, ground: 28, hours: 34, connectionH: 5, selfTransfer: true,
     legs: [
-      { key: 'out', mon: 'BCN-ASU', label: 'Ida BCN → ASU',        carrier: 'Air Europa (vía MAD)', price: 817,  link: d => gf('BCN','ASU','2027-01-03') },
-      { key: 'regO', label: 'ASU → destino',        carrier: 'Bus PIGUI',            price: 87.5, link: d => 'https://www.plataforma10.com.ar/' },
-      { key: 'regB', label: 'Destino → ASU → GRU',  carrier: 'LATAM',                price: 400,  link: d => sky('ASU','GRU','270128') },
-      { key: 'in', mon: 'GRU-BCN', label: 'Vuelta GRU → BCN',     carrier: 'Iberia (vía MAD)',     price: 796,  link: d => gf('GRU','BCN','2027-01-31') }
+      { key: 'out',  icon: '✈️', mon: 'BCN-ASU', label: 'Ida BCN → ASU',       carrier: 'Air Europa (vía MAD)', price: 817,  link: (d, day) => gf('BCN','ASU',day) },
+      { key: 'regO', icon: '🚌', label: 'ASU → destino',                       carrier: 'Bus PIGUI',            price: 87.5, link: () => 'https://www.plataforma10.com.ar/' },
+      { key: 'regB', icon: '✈️', label: 'Destino → ASU → GRU',                 carrier: 'LATAM',                price: 400,  link: (d, day) => sky('ASU','GRU',day) },
+      { key: 'in',   icon: '✈️', mon: 'GRU-BCN', label: 'Vuelta GRU → BCN',    carrier: 'Iberia (vía MAD)',     price: 796,  link: (d, day) => gf('GRU','BCN',day) }
     ],
     pros: ['Precio total más bajo', 'Stopover en São Paulo sin recargo aéreo', 'Bus nocturno: ahorras una noche de hotel'],
     cons: ['Hay que pasar del aeropuerto a la terminal de buses de Asunción', 'Billetes separados: recoger y volver a facturar la maleta'],
-    checklist: ['Pasar migración en ASU y recoger la maleta', 'Ir a la terminal de buses (≈14 € en taxi)', 'Reservar el bus con margen de 4–5 h sobre el aterrizaje', 'Comprobar si necesitas visado/tasas para Paraguay y Brasil']
+    checklist: ['Pasar migración en ASU y recoger la maleta', 'Ir a la terminal de buses (≈14 € en taxi)', 'Reservar el bus con 4–5 h de margen sobre el aterrizaje', 'Comprobar visado/tasas de Paraguay y Brasil']
   },
   {
-    id: 'ita', name: 'Vía Buenos Aires (ITA) + vuelo regional', badge: 'EQUILIBRADA', badgeClass: 'bg-blue-100 text-blue-800',
-    bagFee: 75, ground: 58, hours: 27, connectionH: 4.5,
+    id: 'ita', short: 'Buenos Aires (ITA)', icon: '✈️', name: 'Vía Buenos Aires (ITA) + vuelo regional', badge: 'EQUILIBRADA', badgeClass: 'bg-blue-100 text-blue-800',
+    bagFee: 75, ground: 58, hours: 27, connectionH: 4.5, selfTransfer: true,
     legs: [
-      { key: 'out', mon: 'BCN-EZE', label: 'Ida BCN → EZE',        carrier: 'ITA Airways (vía FCO)', price: 850,  link: d => gf('BCN','EZE','2027-01-03') },
-      { key: 'regO', label: 'AEP → destino',        carrier: 'Aerolíneas Argentinas', price: 150,  link: d => sky('AEP', d, '270104') },
-      { key: 'regB', label: 'Destino → GRU',        carrier: 'Aerolíneas Argentinas', price: 179,  link: d => sky(d,'GRU','270128') },
-      { key: 'in', mon: 'GRU-BCN', label: 'Vuelta GRU → BCN',     carrier: 'ITA / LATAM (vía FCO)', price: 840,  link: d => gf('GRU','BCN','2027-01-31') }
+      { key: 'out',  icon: '✈️', mon: 'BCN-EZE', label: 'Ida BCN → EZE',       carrier: 'ITA Airways (vía FCO)', price: 850, link: (d, day) => gf('BCN','EZE',day) },
+      { key: 'regO', icon: '🛫', label: 'AEP → destino',                       carrier: 'Aerolíneas Argentinas', price: 150, link: (d, day) => sky('AEP', d, day) },
+      { key: 'regB', icon: '🛫', label: 'Destino → GRU',                       carrier: 'Aerolíneas Argentinas', price: 179, link: (d, day) => sky(d,'GRU',day) },
+      { key: 'in',   icon: '✈️', mon: 'GRU-BCN', label: 'Vuelta GRU → BCN',    carrier: 'ITA / LATAM (vía FCO)', price: 840, link: (d, day) => gf('GRU','BCN',day) }
     ],
     pros: ['Muchas menos horas que el bus', 'Buen servicio transatlántico', 'Vuelo directo al nordeste argentino'],
     cons: ['Cambio obligatorio EZE → AEP en Buenos Aires', 'Tráfico intenso: deja margen amplio entre vuelos'],
     checklist: ['Migración en EZE, recoger maleta y volver a facturar', 'Traslado EZE → AEP (≈38 €, 1–1,5 h)', 'Dejar al menos 4h30 entre aterrizaje y salida doméstica', 'Valorar seguro de viaje por billetes separados']
   },
   {
-    id: 'level', name: 'LEVEL directo + vuelo directo de vuelta', badge: 'MÁS RÁPIDA', badgeClass: 'bg-purple-100 text-purple-800',
-    bagFee: 130, ground: 58, hours: 23, connectionH: 4.5,
+    id: 'level', short: 'LEVEL directo', icon: '⚡', name: 'LEVEL directo + vuelo directo de vuelta', badge: 'MÁS RÁPIDA', badgeClass: 'bg-purple-100 text-purple-800',
+    bagFee: 130, ground: 58, hours: 23, connectionH: 4.5, selfTransfer: true,
     legs: [
-      { key: 'out', mon: 'BCN-EZE', label: 'Ida BCN → EZE',        carrier: 'LEVEL directo',          price: 906,  link: d => gf('BCN','EZE','2027-01-03') },
-      { key: 'regO', label: 'AEP → destino',        carrier: 'Aerolíneas Argentinas',  price: 150,  link: d => sky('AEP', d, '270104') },
-      { key: 'regB', label: 'Destino → GRU',        carrier: 'Aerolíneas Argentinas',  price: 179,  link: d => sky(d,'GRU','270128') },
-      { key: 'in', mon: 'GRU-BCN', label: 'Vuelta GRU → BCN',     carrier: 'LATAM directo',          price: 1037, link: d => gf('GRU','BCN','2027-01-31') }
+      { key: 'out',  icon: '✈️', mon: 'BCN-EZE', label: 'Ida BCN → EZE',       carrier: 'LEVEL directo',         price: 906,  link: (d, day) => gf('BCN','EZE',day) },
+      { key: 'regO', icon: '🛫', label: 'AEP → destino',                       carrier: 'Aerolíneas Argentinas', price: 150,  link: (d, day) => sky('AEP', d, day) },
+      { key: 'regB', icon: '🛫', label: 'Destino → GRU',                       carrier: 'Aerolíneas Argentinas', price: 179,  link: (d, day) => sky(d,'GRU',day) },
+      { key: 'in',   icon: '✈️', mon: 'GRU-BCN', label: 'Vuelta GRU → BCN',    carrier: 'LATAM directo',         price: 1037, link: (d, day) => gf('GRU','BCN',day) }
     ],
     pros: ['Sin escalas europeas', 'Menor tiempo puerta a puerta', 'Ideal si viajas ligero'],
     cons: ['LEVEL cobra maleta, comida y asiento aparte', 'Caro si cada pasajero factura maleta'],
-    checklist: ['Añadir la maleta al reservar (más caro en el aeropuerto)', 'Traslado EZE → AEP (≈38 €)', 'Dejar al menos 4h30 entre aterrizaje y salida doméstica']
+    checklist: ['Añadir la maleta al reservar (más cara en el aeropuerto)', 'Traslado EZE → AEP (≈38 €)', 'Dejar al menos 4h30 entre aterrizaje y salida doméstica']
   }
 ];
 
-let breakdownChart, seasonalityChart;
+let breakdownChart, seasonalityChart, lastComputed = [], lastPax = 2;
 const $ = id => document.getElementById(id);
 const eur = n => Math.round(n).toLocaleString('es-ES') + ' €';
-const monitorPrice = l => (state.useMonitor && l.mon && state.monitor[l.mon] != null) ? state.monitor[l.mon] : null;
-const priceOf = (r, l) => state.prices[`${r.id}.${l.key}`] ?? monitorPrice(l) ?? l.price;
+const num = n => String(n).replace('.', ',');
+const help = (t, cls = '') => `<span class="help ${cls}" tabindex="0" data-tip="${t}">?</span>`;
 
-function persist() { localStorage.setItem(LS_KEY, JSON.stringify({ bags: state.bags, prices: state.prices, useMonitor: state.useMonitor })); }
+// Días de cada tramo según flexibilidad y noches de stopover
+function daysFor(flex, nights) {
+  const out = flex < 0 ? 5 : 3;
+  return { out, regO: out + 1, regB: 31 - nights, in: 31 };
+}
+function monitorPrice(l, day) {
+  if (!state.useMonitor || !l.mon) return null;
+  const m = state.monitor[l.mon];
+  if (!m || m.price == null) return null;
+  if (m.day != null && m.day !== day) return null; // el precio del monitor es de otro día
+  return m.price;
+}
+let ctxDays = daysFor(0, 3);
+const priceOf = (r, l) => state.prices[`${r.id}.${l.key}`] ?? monitorPrice(l, ctxDays[l.key]) ?? l.price;
+
+function persist() { localStorage.setItem(LS_KEY, JSON.stringify({ bags: state.bags, prices: state.prices, useMonitor: state.useMonitor, helpSeen: state.helpSeen })); }
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); }
 function toggleAdvanced() { $('advancedPanel').classList.toggle('hidden'); }
+function toggleHelp(force) {
+  const p = $('helpPanel');
+  const show = force === undefined ? p.classList.contains('hidden') : force;
+  p.classList.toggle('hidden', !show);
+  if (show) p.scrollIntoView({ behavior: 'smooth', block: 'center' }); else { state.helpSeen = true; persist(); }
+}
 function changeBags(d) { state.bags = Math.max(0, Math.min(6, state.bags + d)); $('bagsCount').textContent = state.bags; persist(); recalculate(); }
 function setPrice(rid, key, val) {
   const v = parseFloat(val);
   if (isNaN(v) || v < 0) delete state.prices[`${rid}.${key}`]; else state.prices[`${rid}.${key}`] = v;
   persist(); recalculate();
 }
+function clearPrice(rid, key) { delete state.prices[`${rid}.${key}`]; persist(); recalculate(); }
 function toggleMonitor(v) { state.useMonitor = v; persist(); recalculate(); }
 function resetPrices() { state.prices = {}; persist(); recalculate(); toast('Precios restablecidos'); }
 
 function applyPreset(t) {
   const P = { cheap: [1, -115, 5, 30], balanced: [1, 0, 12, 65], comfort: [2, 0, 28, 100] }[t];
   state.bags = P[0]; $('flexSelect').value = P[1]; $('timeValSlider').value = P[2]; $('riskValSlider').value = P[3];
-  $('bagsCount').textContent = state.bags; persist(); recalculate();
+  $('bagsCount').textContent = state.bags;
+  document.querySelectorAll('.preset').forEach(b => b.classList.toggle('ring-2', b.dataset.p === t));
+  document.querySelectorAll('.preset').forEach(b => b.classList.toggle('ring-slate-400', b.dataset.p === t));
+  persist(); recalculate(); toast('Atajo aplicado');
 }
 
-let lastComputed = [], lastPax = 2;
+function renderTrip(dest, nights, flex) {
+  const d = daysFor(flex, nights);
+  const city = dest === 'RES' ? 'Resistencia' : 'Corrientes';
+  const node = (ico, t, s) => `<div class="flex items-center gap-2 bg-white/10 rounded-xl px-3 py-1.5"><span class="text-lg">${ico}</span><div><div class="font-bold leading-tight">${t}</div><div class="text-[11px] text-slate-300 leading-tight">${s}</div></div></div>`;
+  const arrow = '<span class="text-emerald-400 font-black">➜</span>';
+  $('tripStrip').innerHTML = [
+    node('🏠', 'Barcelona', labelOf(d.out)),
+    node('🌎', 'Asunción / Buenos Aires', 'llegada'),
+    node('📍', city, labelOf(d.regO)),
+    node('🏙️', 'São Paulo', nights > 0 ? `${nights} noches · desde ${labelOf(d.regB)}` : `paso el ${labelOf(d.regB)}`),
+    node('🏠', 'Barcelona', labelOf(d.in))
+  ].join(arrow);
+}
+
 function recalculate() {
   const pax = +$('paxSelect').value, flex = +$('flexSelect').value, stop = +$('stopoverSelect').value;
   const tv = +$('timeValSlider').value, rv = +$('riskValSlider').value, mct = +$('mctSlider').value;
-  $('timeValLabel').textContent = `${tv} €/h`; $('riskValLabel').textContent = `${rv} €`;
-  $('mctLabel').textContent = `${String(mct).replace('.', ',')} h`;
+  $('timeValLabel').textContent = `${tv} €/h`; $('riskValLabel').textContent = `${rv} €`; $('mctLabel').textContent = `${num(mct)} h`;
   const dest = $('destSelect').value;
+  ctxDays = daysFor(flex, stop);
+  renderTrip(dest, stop, flex);
 
   const list = ROUTES.map(r => {
     const tickets = r.legs.reduce((s, l) => s + priceOf(r, l), 0) + flex + (stop > 0 ? 22 : 0);
@@ -262,7 +379,7 @@ function recalculate() {
     const total = tickets * pax + bagsTotal + r.ground * pax;
     const perPax = total / pax;
     return { ...r, dest, tickets, bagsPerPax: bagsTotal / pax, groundPerPax: r.ground, total, perPax,
-             score: perPax + r.hours * tv + rv, risky: r.connectionH < mct };
+             score: perPax + r.hours * tv + (r.selfTransfer ? rv : 0), risky: r.connectionH < mct };
   }).sort((a, b) => a.score - b.score);
 
   const best = list[0], worst = list.reduce((m, r) => r.total > m.total ? r : m, list[0]);
@@ -276,59 +393,85 @@ function recalculate() {
   renderCharts(list);
 }
 
+function whyBest(list) {
+  const r = list[0], minTotal = Math.min(...list.map(x => x.total)), minH = Math.min(...list.map(x => x.hours));
+  const parts = [];
+  if (r.total === minTotal) parts.push('es la más barata');
+  if (r.hours === minH) parts.push('es la más rápida');
+  if (!parts.length) parts.push('ofrece el mejor equilibrio entre precio, tiempo y riesgo con tu configuración');
+  return 'Recomendada porque ' + parts.join(' y ') + '.';
+}
+
 function renderRoutes(list, pax, stop) {
+  const minScore = list[0].score;
   $('routesContainer').innerHTML = list.map((r, i) => `
   <article class="card overflow-hidden ${i === 0 ? 'ring-2 ring-emerald-500' : ''}">
+    ${i === 0 ? `<div class="bg-emerald-600 text-white text-xs font-bold px-4 py-1.5">★ ${whyBest(list)}</div>` : ''}
     <div class="p-4 sm:p-5">
       <div class="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            ${i === 0 ? '<span class="chip bg-emerald-600 text-white">★ RECOMENDADA</span>' : ''}
-            <span class="chip ${r.badgeClass}">${r.badge}</span>
-            <span class="text-xs text-slate-500">⏱ ${r.hours} h · ${stop > 0 ? stop + ' noches en São Paulo' : 'sin parada'}</span>
+        <div class="flex gap-3">
+          <div class="w-11 h-11 shrink-0 rounded-xl bg-slate-100 grid place-items-center text-2xl">${r.icon}</div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="chip ${r.badgeClass}">${r.badge}</span>
+              <span class="text-xs text-slate-500">⏱ ${r.hours} h en total</span>
+              <span class="text-xs text-slate-500">${stop > 0 ? '🏙️ ' + stop + ' noches en São Paulo' : '🏙️ sin parada'}</span>
+              ${r.selfTransfer ? `<span class="text-xs text-amber-700 font-semibold">🔗 billetes separados ${help('Compras cada tramo por separado: si un vuelo se retrasa y pierdes el siguiente, no hay protección. Recoge y vuelve a facturar la maleta.', 'l')}</span>` : ''}
+            </div>
+            <h3 class="text-base font-extrabold mt-1">${r.name}</h3>
           </div>
-          <h3 class="text-base font-extrabold mt-1.5">${r.name}</h3>
         </div>
         <div class="text-right">
-          <div class="text-2xl font-black">${eur(r.total)}</div>
-          <div class="text-xs font-semibold text-emerald-700">${eur(r.perPax)} / persona · ${pax} pers.</div>
+          <div class="text-2xl font-black leading-none">${eur(r.total)}</div>
+          <div class="text-xs text-slate-500 mt-1">total · ${pax} pers.</div>
+          <div class="text-xs font-bold text-emerald-700">${eur(r.perPax)} / persona</div>
         </div>
       </div>
 
-      ${r.risky ? `<div class="mt-3 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">🚨 Margen de conexión de ${String(r.connectionH).replace('.', ',')} h: por debajo de tu mínimo. Si el vuelo se retrasa pierdes el siguiente billete.</div>` : ''}
+      <div class="mt-3 flex items-center gap-2 text-[11px] text-slate-500">
+        <span class="font-semibold whitespace-nowrap">Eficiencia ${help('Compara la puntuación de esta ruta con la mejor. 100 % = la recomendada. Menor % = peor valor.')}</span>
+        <div class="bar-bg flex-1"><div class="bar-fg" style="width:${Math.max(8, Math.round(minScore / r.score * 100))}%"></div></div>
+        <b class="text-slate-700">${Math.round(minScore / r.score * 100)} %</b>
+      </div>
+
+      ${r.risky ? `<div class="mt-3 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">🚨 Margen de conexión de ${num(r.connectionH)} h: menor que tu mínimo. Si el vuelo se retrasa pierdes el siguiente billete.</div>` : ''}
 
       <div class="mt-4 grid gap-2">
-        ${r.legs.map(l => {
+        ${r.legs.map((l, n) => {
+          const day = ctxDays[l.key];
           const edited = state.prices[`${r.id}.${l.key}`] !== undefined;
-          const fromMonitor = !edited && monitorPrice(l) !== null;
+          const fromMon = !edited && monitorPrice(l, day) !== null;
           return `
           <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            <div class="w-6 h-6 rounded-full bg-slate-900 text-white text-[11px] font-bold grid place-items-center">${n + 1}</div>
+            <div class="text-xl">${l.icon}</div>
             <div class="flex-1 min-w-[9rem]">
-              <div class="text-sm font-bold">${l.label}</div>
-              <div class="text-xs text-slate-500">${l.carrier}${fromMonitor ? ' · <span class="text-emerald-700 font-semibold">📡 mínimo de mercado (monitor, cualquier aerolínea)</span>' : ''}</div>
+              <div class="text-sm font-bold">${l.label} <span class="text-xs font-semibold text-slate-400">· ${labelOf(day)}</span></div>
+              <div class="text-xs text-slate-500">${l.carrier}${fromMon ? ' · <span class="text-emerald-700 font-semibold">📡 mínimo de mercado (monitor)</span>' : ''}${edited ? ' · <span class="text-emerald-700 font-semibold">✏️ tu precio</span>' : ''}</div>
             </div>
             <div class="flex items-center gap-1 text-sm">
               <input type="number" min="0" step="1" value="${priceOf(r, l)}" class="price-input ${edited ? 'edited' : ''}"
-                     onchange="setPrice('${r.id}','${l.key}',this.value)" aria-label="Precio ${l.label}" /> <span class="text-slate-500">€</span>
+                     onchange="setPrice('${r.id}','${l.key}',this.value)" aria-label="Precio ${l.label}" title="Escribe aquí el precio real que veas" /> <span class="text-slate-500">€</span>
+              ${edited ? `<button onclick="clearPrice('${r.id}','${l.key}')" class="text-slate-400 hover:text-slate-800 text-sm px-1" title="Volver al precio de referencia">↺</button>` : ''}
             </div>
-            <a href="${l.link(r.dest)}" target="_blank" rel="noopener noreferrer"
-               class="text-xs font-bold bg-slate-900 hover:bg-emerald-600 text-white px-3 py-2 rounded-lg transition">Buscar ↗</a>
+            <a href="${l.link(r.dest, day)}" target="_blank" rel="noopener noreferrer"
+               class="text-xs font-bold bg-slate-900 hover:bg-emerald-600 text-white px-3 py-2 rounded-lg transition" title="Abre la búsqueda de este tramo en otra pestaña">Buscar ↗</a>
           </div>`;
         }).join('')}
       </div>
 
       <div class="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
-        <div class="bg-slate-50 rounded-lg p-2"><div class="text-slate-500">Billetes</div><b>${eur(r.tickets)}</b></div>
-        <div class="bg-slate-50 rounded-lg p-2"><div class="text-slate-500">Maletas</div><b>${eur(r.bagsPerPax)}</b></div>
-        <div class="bg-slate-50 rounded-lg p-2"><div class="text-slate-500">Traslados</div><b>${eur(r.groundPerPax)}</b></div>
+        <div class="bg-slate-50 rounded-lg p-2"><div class="text-slate-500">✈️ Billetes</div><b>${eur(r.tickets)}</b></div>
+        <div class="bg-slate-50 rounded-lg p-2"><div class="text-slate-500">🧳 Maletas ${help('Coste de las maletas de 23 kg repartido por persona (ida y vuelta).')}</div><b>${eur(r.bagsPerPax)}</b></div>
+        <div class="bg-slate-50 rounded-lg p-2"><div class="text-slate-500">🚕 Traslados ${help('Taxi o bus obligatorio entre aeropuertos o terminales (EZE → AEP, ASU → terminal de buses, etc.).', 'l')}</div><b>${eur(r.groundPerPax)}</b></div>
       </div>
-      <div class="text-[11px] text-slate-400 mt-1 text-right">por persona</div>
+      <div class="text-[11px] text-slate-400 mt-1 text-right">importes por persona</div>
 
       <details class="mt-2">
-        <summary class="text-xs font-bold text-slate-600 hover:text-slate-900">▸ Ventajas, inconvenientes y checklist</summary>
+        <summary class="text-xs font-bold text-slate-600 hover:text-slate-900"><span class="chev">▸</span> Ventajas, inconvenientes y checklist</summary>
         <div class="grid md:grid-cols-3 gap-3 mt-3 text-xs">
           <div class="bg-emerald-50 border border-emerald-100 rounded-lg p-3"><b class="text-emerald-800">✓ Ventajas</b><ul class="list-disc list-inside mt-1 space-y-0.5">${r.pros.map(x => `<li>${x}</li>`).join('')}</ul></div>
-          <div class="bg-amber-50 border border-amber-100 rounded-lg p-3"><b class="text-amber-800">! Ojo</b><ul class="list-disc list-inside mt-1 space-y-0.5">${r.cons.map(x => `<li>${x}</li>`).join('')}</ul></div>
+          <div class="bg-amber-50 border border-amber-100 rounded-lg p-3"><b class="text-amber-800">! Ojo con</b><ul class="list-disc list-inside mt-1 space-y-0.5">${r.cons.map(x => `<li>${x}</li>`).join('')}</ul></div>
           <div class="bg-blue-50 border border-blue-100 rounded-lg p-3"><b class="text-blue-800">☑ Checklist en escala</b><ul class="mt-1 space-y-0.5">${r.checklist.map(x => `<li>☐ ${x}</li>`).join('')}</ul></div>
         </div>
       </details>
@@ -340,11 +483,11 @@ function renderCharts(list) {
   if (breakdownChart) breakdownChart.destroy();
   breakdownChart = new Chart($('breakdownChart'), {
     type: 'bar',
-    data: { labels: list.map(r => r.name.split(' (')[0].slice(0, 28)),
+    data: { labels: list.map(r => r.short),
       datasets: [
-        { label: 'Billetes', data: list.map(r => r.tickets), backgroundColor: '#0f172a', borderRadius: 4 },
-        { label: 'Maletas', data: list.map(r => r.bagsPerPax), backgroundColor: '#10b981', borderRadius: 4 },
-        { label: 'Traslados', data: list.map(r => r.groundPerPax), backgroundColor: '#f59e0b', borderRadius: 4 } ] },
+        { label: 'Billetes', data: list.map(r => Math.round(r.tickets)), backgroundColor: '#0f172a', borderRadius: 4 },
+        { label: 'Maletas', data: list.map(r => Math.round(r.bagsPerPax)), backgroundColor: '#10b981', borderRadius: 4 },
+        { label: 'Traslados', data: list.map(r => Math.round(r.groundPerPax)), backgroundColor: '#f59e0b', borderRadius: 4 } ] },
     options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
   });
   if (!seasonalityChart) {
@@ -359,8 +502,7 @@ function renderCharts(list) {
 }
 
 function copySummary() {
-  const dest = $('destSelect').value;
-  const txt = [`AeroOptima · BCN ⇄ ${dest} · ${lastPax} pers. · ${state.bags} maleta(s)`, '']
+  const txt = [`AeroOptima · BCN ⇄ ${$('destSelect').value} · ${lastPax} pers. · ${state.bags} maleta(s)`, '']
     .concat(lastComputed.map((r, i) => `${i + 1}. ${r.name}: ${eur(r.total)} (${eur(r.perPax)}/pers., ${r.hours} h)`)).join('\n');
   navigator.clipboard.writeText(txt).then(() => toast('Resumen copiado'), () => toast('No se pudo copiar'));
 }
@@ -368,25 +510,25 @@ function copySummary() {
 async function loadRepoData() {
   try {
     const res = await fetch('./data/prices.json', { cache: 'no-store' });
-    if (res.ok) {
-      const j = await res.json();
-      if (j.updated_at) $('syncStatus').textContent = 'Monitor: ' + j.updated_at.slice(0, 10);
-      if (j.routes && j.routes.length) {
-        j.routes.forEach(x => { if (x.price_eur != null) state.monitor[x.id] = x.price_eur; });
-        $('monitorSection').classList.remove('hidden');
-        $('useMonitorChk').checked = state.useMonitor;
-        $('monitorList').innerHTML = j.routes.map(x => {
-          const buy = x.p20_eur != null && x.price_eur <= x.p20_eur;
-          const note = x.p20_eur == null
-            ? `Recopilando datos (${x.samples || 1}/5) para el umbral`
-            : (buy ? '✅ Zona de compra' : 'Umbral P20: ' + eur(x.p20_eur));
-          return `<div class="rounded-xl border ${buy ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 bg-slate-50'} p-3">
-            <div class="text-xs font-bold">${x.label}</div>
-            <div class="text-xl font-black mt-1">${eur(x.price_eur)}</div>
-            <div class="text-xs ${buy ? 'text-emerald-700 font-bold' : 'text-slate-500'}">${note}</div></div>`;
-        }).join('');
-        recalculate();
-      }
+    if (!res.ok) return;
+    const j = await res.json();
+    if (j.updated_at) $('syncStatus').textContent = '📡 Monitor: ' + j.updated_at.slice(0, 10);
+    if (j.routes && j.routes.length) {
+      j.routes.forEach(x => {
+        if (x.price_eur != null) state.monitor[x.id] = { price: x.price_eur, day: x.date ? parseInt(x.date.slice(8, 10), 10) : null };
+      });
+      $('monitorSection').classList.remove('hidden');
+      $('useMonitorChk').checked = state.useMonitor;
+      $('monitorList').innerHTML = j.routes.map(x => {
+        const buy = x.p20_eur != null && x.price_eur <= x.p20_eur;
+        const note = x.p20_eur == null ? `⏳ Recopilando datos (${x.samples || 1}/5) para el umbral`
+          : (buy ? '✅ Zona de compra' : '🎯 Umbral P20: ' + eur(x.p20_eur));
+        return `<div class="rounded-xl border ${buy ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 bg-slate-50'} p-3">
+          <div class="text-xs font-bold">${x.label}${x.date ? ' · ' + x.date : ''}</div>
+          <div class="text-xl font-black mt-1">${eur(x.price_eur)}</div>
+          <div class="text-xs ${buy ? 'text-emerald-700 font-bold' : 'text-slate-500'}">${note}</div></div>`;
+      }).join('');
+      recalculate();
     }
   } catch (e) { /* sin datos del monitor: se usan precios de referencia */ }
 }
@@ -394,6 +536,7 @@ async function loadRepoData() {
 $('bagsCount').textContent = state.bags;
 recalculate();
 loadRepoData();
+if (!state.helpSeen) $('helpPanel').classList.remove('hidden');
 </script>
 </body>
 </html>
