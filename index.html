@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>(function(){try{var t=localStorage.getItem('aerooptima.theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='dark')document.documentElement.classList.add('dark')}catch(e){}})()</script>
-  <title>AeroOptima | BCN ⇄ Argentina + Stopover São Paulo</title>
+  <title>AeroOptima | Planificador de viajes con escalas y stopovers</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2310b981'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle'%3E%E2%9C%88%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -94,11 +94,33 @@
     .tbl th { background:#f8fafc; font-weight:800; color:#475569; }
     pre.code { background:#0f172a; color:#d1fae5; border-radius:.75rem; padding:.75rem 1rem; font-size:.72rem; overflow:auto; line-height:1.5; }
     @media (prefers-reduced-motion: reduce) { .arc-fly { animation:none; } }
+    .fld { width:100%; border:1px solid #cbd5e1; border-radius:.6rem; padding:.45rem .6rem; font-size:.85rem; background:#f8fafc; color:inherit; }
+    .fld:focus { outline:2px solid #10b981; background:#fff; }
+    .fld.sm { padding:.3rem .45rem; font-size:.8rem; }
+    .lbl { font-size:.68rem; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:#64748b; display:block; margin-bottom:.2rem; }
+    .btn { font-size:.75rem; font-weight:800; padding:.4rem .75rem; border-radius:.6rem; border:1px solid #cbd5e1; background:transparent; }
+    .btn:hover { border-color:#10b981; color:#047857; }
+    .btn.pri { background:#10b981; color:#fff; border-color:#10b981; }
+    .btn.pri:hover { background:#059669; color:#fff; }
+    .btn.del:hover { border-color:#f43f5e; color:#e11d48; }
+    .stp { display:inline-flex; align-items:center; border:1px solid #cbd5e1; border-radius:.6rem; overflow:hidden; }
+    .stp button { width:2rem; height:2rem; font-weight:900; font-size:1rem; }
+    .stp button:hover { background:#10b98122; }
+    .stp span { min-width:2rem; text-align:center; font-weight:900; }
+    .rail { border-left:3px solid #cbd5e1; margin-left:.6rem; padding-left:1rem; }
+    .alt-tab { border:2px solid transparent; border-radius:.8rem; padding:.4rem .8rem; font-size:.8rem; font-weight:800; background:#f1f5f9; white-space:nowrap; }
+    .alt-tab.on { background:#fff; }
+    html.dark .fld { background:#15213a; color:#e2e8f0; border-color:#2a3a5e; }
+    html.dark .fld:focus { background:#0b1428; }
+    html.dark .btn, html.dark .stp { border-color:#2a3a5e; color:#cbd5e1; }
+    html.dark .alt-tab { background:#15213a; color:#cbd5e1; }
+    html.dark .alt-tab.on { background:#101a2f; }
+    html.dark .rail { border-color:#2a3a5e; }
+    html.dark .lbl { color:#93a1ba; }
+    html.dark input[type=date], html.dark input[type=text], html.dark textarea { background-color:#15213a; color:#e2e8f0; border-color:#2a3a5e; color-scheme:dark; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-
-<!-- ================= HERO ================= -->
 <header class="hero text-white">
   <div class="max-w-6xl mx-auto px-4 pt-5 pb-8">
     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -106,958 +128,694 @@
         <div class="w-11 h-11 rounded-2xl bg-emerald-500 text-slate-950 grid place-items-center text-2xl font-black shadow-lg shadow-emerald-500/30">✈</div>
         <div>
           <h1 class="text-xl font-extrabold leading-tight tracking-tight">AeroOptima</h1>
-          <p class="text-xs text-slate-400">Compara el precio <b class="text-slate-200">real</b> de tu viaje · Barcelona ⇄ Argentina · Enero 2027</p>
+          <p class="text-xs text-slate-400">Planificador de viajes: compara el precio <b class="text-slate-200">real</b> con escalas, stopovers, pasajeros y maletas</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <span id="syncStatus" class="text-xs bg-white/10 text-emerald-300 px-3 py-1.5 rounded-full" title="Estado del monitor automático de precios">📡 Precios de referencia</span>
-        <button id="themeBtn" onclick="toggleTheme()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition" title="Cambiar entre modo claro y oscuro">🌙</button>
-        <button onclick="toggleHelp()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition" title="Cómo funciona esta página">❓ Ayuda</button>
-        <button onclick="toggleAdvanced()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition" title="Ajustes para expertos">⚙️ Avanzado</button>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="syncStatus" class="text-xs bg-white/10 text-emerald-300 px-3 py-1.5 rounded-full" title="Estado del monitor automático de precios">📡 Precios manuales</span>
+        <button onclick="shareLink()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition" title="Copia un enlace con tu viaje completo">🔗 Compartir</button>
+        <button id="themeBtn" onclick="toggleTheme()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition" title="Modo claro / oscuro">🌙</button>
+        <button onclick="toggleHelp()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition">❓ Ayuda</button>
+        <button onclick="toggleAdvanced()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition">⚙️ Avanzado</button>
       </div>
     </div>
-
-    <!-- Trayecto de un vistazo -->
-    <div class="mt-6 kpi px-4 py-3 overflow-x-auto">
-      <div id="tripStrip" class="flex items-center gap-2 text-xs sm:text-sm min-w-max"></div>
-    </div>
-
-    <!-- KPIs -->
+    <div class="mt-6 kpi px-4 py-3 overflow-x-auto"><div id="tripStrip" class="flex items-center gap-2 text-xs sm:text-sm min-w-max"></div></div>
     <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-      <div class="kpi p-4">
-        <div class="text-[11px] uppercase tracking-wider text-slate-300 font-bold">🏆 Mejor opción · total reserva
-          <span class="help dark" tabindex="0" data-tip="Precio real de la ruta recomendada para todos los pasajeros: billetes + maletas + traslados en tierra.">?</span></div>
-        <div id="kpiBestPrice" class="text-3xl font-black mt-1">— €</div>
-        <div id="kpiBestRoute" class="text-xs text-emerald-300 mt-1 truncate">—</div>
-      </div>
-      <div class="kpi p-4">
-        <div class="text-[11px] uppercase tracking-wider text-slate-300 font-bold">👤 Por persona
-          <span class="help dark" tabindex="0" data-tip="El total de la mejor opción dividido entre los pasajeros. Las maletas se reparten entre todos.">?</span></div>
-        <div id="kpiPerPax" class="text-3xl font-black mt-1">— €</div>
-        <div id="kpiBagNote" class="text-xs text-slate-300 mt-1">—</div>
-      </div>
-      <div class="kpi p-4">
-        <div class="text-[11px] uppercase tracking-wider text-slate-300 font-bold">💶 Ahorras vs. la más cara
-          <span class="help dark l" tabindex="0" data-tip="Diferencia de precio total entre la ruta más cara y la recomendada.">?</span></div>
-        <div id="kpiSavings" class="text-3xl font-black mt-1 text-emerald-300">— €</div>
-        <div class="text-xs text-slate-300 mt-1">Billetes + maletas + traslados</div>
-      </div>
+      <div class="kpi p-4"><div class="text-[11px] uppercase tracking-wider text-slate-300 font-bold">🏆 Mejor opción · total
+        <span class="help dark" tabindex="0" data-tip="Precio real de la alternativa recomendada para todos los pasajeros: billetes + maletas + traslados + stopovers.">?</span></div>
+        <div id="kpiBestPrice" class="text-3xl font-black mt-1">— €</div><div id="kpiBestRoute" class="text-xs text-emerald-300 mt-1 truncate">—</div></div>
+      <div class="kpi p-4"><div class="text-[11px] uppercase tracking-wider text-slate-300 font-bold">👤 Por persona
+        <span class="help dark" tabindex="0" data-tip="Total dividido entre los pasajeros. Las maletas y el hotel se reparten entre todos.">?</span></div>
+        <div id="kpiPerPax" class="text-3xl font-black mt-1">— €</div><div id="kpiBagNote" class="text-xs text-slate-300 mt-1">—</div></div>
+      <div class="kpi p-4"><div class="text-[11px] uppercase tracking-wider text-slate-300 font-bold">💶 Ahorras vs. la más cara</div>
+        <div id="kpiSave" class="text-3xl font-black mt-1">— €</div><div id="kpiSaveNote" class="text-xs text-slate-300 mt-1">—</div></div>
     </div>
   </div>
 </header>
 
-<main class="max-w-6xl w-full mx-auto px-4 -mt-4 pb-10 space-y-6 flex-1">
+<main class="max-w-6xl mx-auto w-full px-4 -mt-4 pb-16 space-y-6">
 
-  <!-- ================= AYUDA / GLOSARIO ================= -->
-  <section id="helpPanel" class="card p-5 hidden border-emerald-300">
-    <div class="flex items-start justify-between gap-3">
-      <div>
-        <h2 class="text-base font-extrabold">👋 Cómo usar AeroOptima en 3 pasos</h2>
-        <p class="text-xs text-slate-500">Esta página suma el coste <b>real</b> de cada forma de ir y volver, no solo el precio del vuelo.</p>
-      </div>
-      <button onclick="toggleHelp(false)" class="text-xs font-bold text-slate-500 hover:text-slate-900">Entendido ✕</button>
-    </div>
-    <div class="grid md:grid-cols-3 gap-3 mt-4 text-sm">
-      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="text-2xl">①</div><b>Configura tu viaje</b><p class="text-xs text-slate-600 mt-1">Elige destino, pasajeros, maletas y noches en São Paulo. Los presets de arriba lo hacen en un clic.</p></div>
-      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="text-2xl">②</div><b>Mira las rutas</b><p class="text-xs text-slate-600 mt-1">Están ordenadas de mejor a peor. La ★ es la recomendada. Cada ruta se compone de 4 tramos.</p></div>
-      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="text-2xl">③</div><b>Pon el precio real</b><p class="text-xs text-slate-600 mt-1">Pulsa <b>Buscar ↗</b> en un tramo, mira el precio y escríbelo en la casilla verde. Todo se recalcula y se guarda en tu navegador.</p></div>
-    </div>
-    <h3 class="text-sm font-extrabold mt-5">📖 Glosario rápido</h3>
-    <dl class="grid md:grid-cols-2 gap-x-6 gap-y-2 mt-2 text-xs text-slate-700">
-      <div><dt class="font-bold">🔗 Billetes separados (self-transfer)</dt><dd>Compras cada tramo por separado. Si un vuelo se retrasa y pierdes el siguiente, nadie te lo cubre. Hay que recoger la maleta y volver a facturarla.</dd></div>
-      <div><dt class="font-bold">🏙️ Stopover</dt><dd>Parada voluntaria de varios días en São Paulo al volver. Es una forma de conocer otra ciudad por el precio de unas tasas.</dd></div>
-      <div><dt class="font-bold">⏱️ Margen de conexión</dt><dd>Horas entre el aterrizaje de un vuelo y el despegue del siguiente. Con billetes separados conviene dejar 4,5 h o más.</dd></div>
-      <div><dt class="font-bold">🧳 Maleta de 23 kg</dt><dd>En tarifas básicas se cobra aparte (ida y vuelta). Una maleta compartida entre dos personas ahorra mucho.</dd></div>
-      <div><dt class="font-bold">📉 Percentil 20 (P20)</dt><dd>Precio por debajo del cual está el 20 % de las mediciones. Si el precio actual lo iguala, es buen momento para comprar.</dd></div>
-      <div><dt class="font-bold">💶 Precio real</dt><dd>Billetes + maletas + traslados en tierra (taxi, bus). Es lo que de verdad pagas puerta a puerta.</dd></div>
-    </dl>
-  </section>
+<section id="helpPanel" class="card p-5 hidden border-emerald-300">
+  <div class="flex justify-between items-start"><h2 class="font-extrabold text-lg">❓ Cómo funciona</h2><button class="btn" onclick="toggleHelp(false)">Cerrar</button></div>
+  <ol class="mt-3 text-sm text-slate-600 space-y-1.5 list-decimal pl-5">
+    <li><b>Define el viaje</b>: origen, destino, fechas, pasajeros y maletas. Escribe una ciudad o código IATA (BCN, MAD, EZE…) o elige de la lista.</li>
+    <li><b>Crea alternativas</b>: cada pestaña es una forma de llegar (directo, con <b>conexión</b> o con <b>stopover</b>). Añade tantas como quieras.</li>
+    <li>Una <b>conexión</b> es una escala corta (el mismo día). Un <b>stopover</b> es una parada voluntaria de varios días (ciudad + nº de noches) que puede abaratar el viaje.</li>
+    <li>Rellena el <b>precio de cada tramo</b> (por persona). Si el monitor tiene ese vuelo, se rellena solo.</li>
+    <li>Las tarjetas ordenan las alternativas por <b>coste real</b>: billetes + maletas + traslados + hotel + valor de tu tiempo + riesgo de billetes separados.</li>
+  </ol>
+  <div class="mt-3 grid sm:grid-cols-2 gap-2 text-xs text-slate-600">
+    <div class="rounded-lg bg-slate-50 p-3"><b>Valor del tiempo (€/h)</b>: cuánto «cuesta» cada hora de viaje. Alto → prefiere rutas rápidas.</div>
+    <div class="rounded-lg bg-slate-50 p-3"><b>Riesgo billetes separados</b>: penalización si pierdes un vuelo porque el anterior se retrasó y son reservas distintas.</div>
+    <div class="rounded-lg bg-slate-50 p-3"><b>Margen mínimo (h)</b>: tiempo mínimo recomendado entre dos tramos con billetes separados.</div>
+    <div class="rounded-lg bg-slate-50 p-3"><b>Precios</b>: son referencias; confirma siempre en Google Flights / Skyscanner antes de comprar.</div>
+  </div>
+</section>
 
-  <!-- ================= CONTROLES ================= -->
-  <section class="card p-4 sm:p-5">
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-      <div>
-        <h2 class="text-sm font-extrabold text-slate-800">🧭 Tu viaje</h2>
-        <p class="text-xs text-slate-500">Ida Dom 3 Ene 2027 (&gt;18:00h) · Vuelta Dom 31 Ene 2027</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-1.5">
-        <span class="text-[11px] font-bold text-slate-400 uppercase mr-1">Atajos
-          <span class="help" tabindex="0" data-tip="Configuraciones listas para usar: cambian las maletas, la flexibilidad de salida y los ajustes avanzados de una vez.">?</span></span>
-        <button data-p="cheap" onclick="applyPreset('cheap')" class="preset text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200">💰 Más barato</button>
-        <button data-p="balanced" onclick="applyPreset('balanced')" class="preset text-xs font-bold px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200">⚖️ Equilibrado</button>
-        <button data-p="comfort" onclick="applyPreset('comfort')" class="preset text-xs font-bold px-3 py-1.5 rounded-full bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200">🛋️ Cómodo</button>
-      </div>
+<!-- VIAJE -->
+<section class="card p-5">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="font-extrabold text-lg">🧭 Tu viaje</h2>
+    <div class="flex flex-wrap gap-2 items-center">
+      <span class="text-xs text-slate-500">Plantillas:</span>
+      <button class="btn" onclick="loadPreset('arg')" title="Ejemplo: Barcelona ⇄ Resistencia con stopover en São Paulo">Ejemplo Argentina</button>
+      <button class="btn" onclick="loadPreset('blank')" title="Empieza un viaje en blanco">＋ Nuevo viaje</button>
     </div>
+  </div>
+  <datalist id="placeList"></datalist>
+  <div class="mt-4 grid grid-cols-1 md:grid-cols-4 gap-3">
+    <div><label class="lbl" for="fOrigin">🛫 Origen</label><input id="fOrigin" class="fld" list="placeList" placeholder="Ciudad o código (BCN)" onchange="setTrip('origin',this)"></div>
+    <div><label class="lbl" for="fDest">🛬 Destino</label><input id="fDest" class="fld" list="placeList" placeholder="Ciudad o código (RES)" onchange="setTrip('dest',this)"></div>
+    <div><label class="lbl" for="fOut">📅 Salida</label><input id="fOut" type="date" class="fld" onchange="setTrip('dateOut',this)"></div>
+    <div><label class="lbl" for="fBack">📅 Regreso <label class="normal-case font-semibold"><input id="fRound" type="checkbox" onchange="setTrip('round',this)"> ida y vuelta</label></label><input id="fBack" type="date" class="fld" onchange="setTrip('dateBack',this)"></div>
+  </div>
+  <div class="mt-4 flex flex-wrap items-end gap-5">
+    <div><span class="lbl">👥 Pasajeros</span><div class="stp"><button onclick="step('pax',-1)" aria-label="Menos pasajeros">−</button><span id="paxN">2</span><button onclick="step('pax',1)" aria-label="Más pasajeros">+</button></div></div>
+    <div><span class="lbl">🧳 Maletas facturadas <span class="help l" tabindex="0" data-tip="Total de maletas de todo el grupo. Cada tramo cobra su tarifa por maleta (editable en «más detalles»).">?</span></span><div class="stp"><button onclick="step('bags',-1)" aria-label="Menos maletas">−</button><span id="bagsN">1</span><button onclick="step('bags',1)" aria-label="Más maletas">+</button></div></div>
+    <div class="flex-1 min-w-[16rem]"><span class="lbl">🎯 Prioridad <span class="help" tabindex="0" data-tip="Ajusta cuánto valoras tu tiempo y la seguridad. Cambia el orden de las alternativas.">?</span></span>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn" data-p="cheap" onclick="preset('cheap')">💸 Lo más barato</button>
+        <button class="btn" data-p="balanced" onclick="preset('balanced')">⚖️ Equilibrado</button>
+        <button class="btn" data-p="comfort" onclick="preset('comfort')">🛋️ Comodidad</button>
+      </div></div>
+  </div>
+  <details class="mt-4"><summary class="text-xs font-bold text-slate-500"><span class="chev">▶</span> Más opciones (regreso desde otra ciudad / open-jaw)</summary>
+    <div class="mt-3 grid sm:grid-cols-2 gap-3">
+      <div><label class="lbl" for="fRetFrom">Regreso sale de <span class="help r" tabindex="0" data-tip="Si vuelves desde una ciudad distinta al destino (open-jaw). Vacío = el destino.">?</span></label><input id="fRetFrom" class="fld" list="placeList" placeholder="(igual que destino)" onchange="setTrip('retFrom',this)"></div>
+      <div><label class="lbl" for="fRetTo">Regreso llega a</label><input id="fRetTo" class="fld" list="placeList" placeholder="(igual que origen)" onchange="setTrip('retTo',this)"></div>
+    </div></details>
+</section>
 
-    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-      <label class="block"><span class="text-[11px] font-bold text-slate-500 uppercase">📍 Destino
-        <span class="help" tabindex="0" data-tip="Ciudad argentina final. Cambia los aeropuertos de los vuelos regionales y los enlaces de búsqueda.">?</span></span>
-        <select id="destSelect" onchange="recalculate()" class="mt-1 w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white">
-          <option value="RES">Resistencia (RES)</option>
-          <option value="CNQ">Corrientes (CNQ)</option>
-        </select></label>
-      <label class="block"><span class="text-[11px] font-bold text-slate-500 uppercase">👥 Pasajeros
-        <span class="help" tabindex="0" data-tip="Número de personas que viajan juntas. Los billetes se multiplican; las maletas son un total de la reserva.">?</span></span>
-        <select id="paxSelect" onchange="recalculate()" class="mt-1 w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white">
-          <option value="1">1 persona</option><option value="2" selected>2 personas</option><option value="3">3 personas</option><option value="4">4 personas</option>
-        </select></label>
-      <div>
-        <span class="text-[11px] font-bold text-slate-500 uppercase">🧳 Maletas 23 kg
-          <span class="help" tabindex="0" data-tip="Total de maletas facturadas de toda la reserva (no por persona). Cada maleta se cobra en la ida y en la vuelta.">?</span></span>
-        <div class="mt-1 flex items-center border border-slate-300 rounded-lg overflow-hidden bg-white">
-          <button onclick="changeBags(-1)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 font-bold" aria-label="Menos maletas">−</button>
-          <span id="bagsCount" class="flex-1 text-center text-sm font-bold">1</span>
-          <button onclick="changeBags(1)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 font-bold" aria-label="Más maletas">+</button>
-        </div>
-      </div>
-      <label class="block"><span class="text-[11px] font-bold text-slate-500 uppercase">🏙️ Stopover São Paulo
-        <span class="help" tabindex="0" data-tip="Noches que pasas en São Paulo (GRU) al volver. Adelanta el vuelo regional y suma unas tasas de unos 22 €.">?</span></span>
-        <select id="stopoverSelect" onchange="recalculate()" class="mt-1 w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white">
-          <option value="0">Sin parada</option><option value="3" selected>3 noches</option><option value="5">5 noches</option>
-        </select></label>
-      <label class="block"><span class="text-[11px] font-bold text-slate-500 uppercase">📅 Salida
-        <span class="help l" tabindex="0" data-tip="Volar martes o miércoles suele ser más barato que el domingo. La opción flexible resta unos 115 € por persona (orientativo).">?</span></span>
-        <select id="flexSelect" onchange="recalculate()" class="mt-1 w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white">
-          <option value="0">Dom 3 Ene (&gt;18h)</option>
-          <option value="-115">Flexible Mar 5 / Mié 6 (−115 €)</option>
-        </select></label>
+<!-- ALTERNATIVAS -->
+<section class="card p-5">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="font-extrabold text-lg">🛤️ Alternativas de ruta <span class="help r" tabindex="0" data-tip="Cada alternativa es una forma completa de hacer el viaje. Añade escalas o stopovers y pon los precios de cada tramo.">?</span></h2>
+    <div class="flex flex-wrap gap-2">
+      <button class="btn pri" onclick="addAlt('direct')">＋ Directo</button>
+      <button class="btn pri" onclick="addAlt('conn')">＋ Con conexión</button>
+      <button class="btn pri" onclick="addAlt('stop')">＋ Con stopover</button>
     </div>
+  </div>
+  <div id="altTabs" class="mt-4 flex gap-2 overflow-x-auto pb-1"></div>
+  <div id="editor" class="mt-4"></div>
+</section>
 
-    <p class="mt-3 text-xs text-slate-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-      💡 Los precios iniciales son <b>de referencia</b>. Pulsa <b>Buscar ↗</b> en cada tramo, mira el precio real y <b>escríbelo en la casilla verde</b>: todo se recalcula y se guarda en tu navegador.
-    </p>
-  </section>
+<!-- COMPARACIÓN -->
+<section>
+  <div class="flex items-center justify-between mb-3"><h2 class="font-extrabold text-lg">🏁 Comparativa <span class="help r" tabindex="0" data-tip="Ordenadas de mejor a peor puntuación. La puntuación son «euros equivalentes»: dinero + tiempo + riesgo.">?</span></h2>
+    <button class="btn" onclick="copySummary()">📋 Copiar resumen</button></div>
+  <div id="cards" class="space-y-4"></div>
+</section>
 
-  <!-- ================= LABORATORIO AVANZADO ================= -->
-  <section id="advancedPanel" class="hidden card p-4 sm:p-5">
-    <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-3 mb-3">
-      <div>
-        <h3 class="text-base font-extrabold">🔬 Laboratorio avanzado</h3>
-        <p class="text-xs text-slate-500">Para investigar cómo se decide la mejor ruta. Los cambios se reflejan en toda la página.</p>
-      </div>
-      <button onclick="toggleAdvanced()" class="text-xs font-bold text-slate-500 hover:text-slate-900">Cerrar ✕</button>
-    </div>
-    <div class="flex gap-1.5 overflow-x-auto pb-2" id="advTabs">
-      <button class="tab-btn on" data-tab="ajustes" onclick="showTab('ajustes')">🎚️ Ajustes</button>
-      <button class="tab-btn" data-tab="grafo" onclick="showTab('grafo')">🕸️ Grafo y Dijkstra</button>
-      <button class="tab-btn" data-tab="percentiles" onclick="showTab('percentiles')">📈 Percentiles e historial</button>
-      <button class="tab-btn" data-tab="desglose" onclick="showTab('desglose')">🧾 Puerta a puerta</button>
-      <button class="tab-btn" data-tab="datos" onclick="showTab('datos')">🔌 Datos y API</button>
-    </div>
+<!-- GRÁFICAS -->
+<section class="grid md:grid-cols-2 gap-4">
+  <div class="card p-5"><h3 class="font-extrabold">📊 ¿En qué se va el dinero?</h3><div class="mt-3 h-64"><canvas id="chBreak"></canvas></div></div>
+  <div class="card p-5"><h3 class="font-extrabold">⏱️ Precio vs. horas de viaje <span class="help l" tabindex="0" data-tip="Abajo-izquierda es lo ideal: barato y rápido.">?</span></h3><div class="mt-3 h-64"><canvas id="chScatter"></canvas></div></div>
+</section>
 
-    <!-- AJUSTES -->
-    <div class="adv-tab mt-3" data-tab="ajustes">
-      <p class="text-xs text-slate-500 mb-3">No cambian los precios: solo deciden qué ruta se considera «la mejor».</p>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div>
-          <div class="flex justify-between text-xs mb-1"><span class="font-bold">⏳ Valor de tu tiempo
-            <span class="help" tabindex="0" data-tip="Cuánto pagarías por ahorrar una hora de viaje. Más alto = premia las rutas rápidas aunque cuesten más.">?</span></span><b id="timeValLabel" class="text-emerald-600">12 €/h</b></div>
-          <input id="timeValSlider" type="range" min="0" max="40" value="12" oninput="recalculate()" class="w-full accent-emerald-500" />
-        </div>
-        <div>
-          <div class="flex justify-between text-xs mb-1"><span class="font-bold">⚠️ Penalización billetes separados
-            <span class="help" tabindex="0" data-tip="Coste que le pones al riesgo de perder una conexión sin protección. Más alto = penaliza más las rutas con self-transfer.">?</span></span><b id="riskValLabel" class="text-amber-600">65 €</b></div>
-          <input id="riskValSlider" type="range" min="0" max="200" step="5" value="65" oninput="recalculate()" class="w-full accent-amber-500" />
-        </div>
-        <div>
-          <div class="flex justify-between text-xs mb-1"><span class="font-bold">🕒 Margen mínimo entre vuelos
-            <span class="help l" tabindex="0" data-tip="Si el margen previsto de una ruta es menor que este valor, se marca con una alerta roja.">?</span></span><b id="mctLabel" class="text-rose-600">4,5 h</b></div>
-          <input id="mctSlider" type="range" min="2" max="8" step="0.5" value="4.5" oninput="recalculate()" class="w-full accent-rose-500" />
-        </div>
-      </div>
-      <pre class="code mt-4">Puntuación = Precio real por persona + (Horas × Valor/h) + Penalización · menor = mejor</pre>
+<!-- MAPA -->
+<section id="mapa" class="card p-5">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="font-extrabold text-lg">🌍 Mapa de tus rutas <span class="help r" tabindex="0" data-tip="Arrastra el globo para girarlo. Los anillos naranjas son stopovers.">?</span></h2>
+    <div class="flex flex-wrap gap-1.5">
+      <button id="btnGlobe" class="map-btn on" onclick="setMapMode('globe')">🌐 Globo</button>
+      <button id="btnFlat" class="map-btn" onclick="setMapMode('flat')">🗺️ Plano</button>
+      <span class="w-2"></span>
+      <button class="map-btn" onclick="setView('auto')">Centrar</button>
+      <button class="map-btn" onclick="setView('europa')">Europa</button>
+      <button class="map-btn" onclick="setView('americas')">Américas</button>
+      <button class="map-btn" onclick="setView('asia')">Asia-Pacífico</button>
+      <button class="map-btn" onclick="setView('africa')">África</button>
     </div>
+  </div>
+  <div id="globeLegend" class="mt-3 flex flex-wrap gap-2"></div>
+  <div id="globeBox" class="mt-3 rounded-xl overflow-hidden border border-slate-200"></div>
+</section>
 
-    <!-- GRAFO -->
-    <div class="adv-tab mt-3 hidden" data-tab="grafo">
-      <p class="text-xs text-slate-600">Cada ciudad es un <b>nodo</b> y cada vuelo o bus es una <b>arista</b> con su coste en «euros equivalentes»: precio + maleta + traslado + (horas × valor/h) + riesgo. El algoritmo de <b>Dijkstra</b> encuentra el camino de menor coste total. Puedes mezclar tramos libremente, no solo los 3 paquetes de las tarjetas.</p>
-      <div class="mt-3 rounded-xl border border-slate-200 overflow-x-auto"><svg id="graphSvg" viewBox="0 0 920 390" class="w-full min-w-[640px] h-auto"></svg></div>
-      <div id="graphSummary" class="mt-3 text-sm"></div>
-      <div class="grid lg:grid-cols-2 gap-4 mt-4">
-        <div>
-          <h4 class="text-xs font-extrabold uppercase text-slate-500 mb-1">🧮 Traza de relajación de nodos</h4>
-          <div class="overflow-auto max-h-80 rounded-lg border border-slate-200"><table class="tbl w-full" id="traceTable"></table></div>
-        </div>
-        <div>
-          <h4 class="text-xs font-extrabold uppercase text-slate-500 mb-1">🏁 Mejores combinaciones libres</h4>
-          <div class="overflow-auto max-h-80 rounded-lg border border-slate-200"><table class="tbl w-full" id="comboTable"></table></div>
-        </div>
-      </div>
-    </div>
+<!-- MONITOR -->
+<section id="monitorSection" class="card p-5 hidden">
+  <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-extrabold text-lg">📡 Monitor automático de precios</h2>
+    <label class="text-xs font-bold flex items-center gap-2"><input id="useMonitorChk" type="checkbox" onchange="toggleMonitor(this.checked)"> Usar sus precios en los tramos coincidentes</label></div>
+  <div id="monitorList" class="mt-3 grid sm:grid-cols-3 gap-3"></div>
+</section>
 
-    <!-- PERCENTILES -->
-    <div class="adv-tab mt-3 hidden" data-tab="percentiles">
-      <div class="flex flex-wrap items-center gap-3 mb-2">
-        <label class="text-xs font-bold">Ruta
-          <select id="pctRoute" onchange="PCT.route=this.value;PCT.today=null;renderPercentiles()" class="ml-1 text-sm border border-slate-300 rounded-lg px-2 py-1 bg-white">
-            <option value="BCN-ASU">BCN → ASU (ida)</option><option value="BCN-EZE">BCN → EZE (ida)</option><option value="GRU-BCN">GRU → BCN (vuelta)</option>
-          </select></label>
-        <label class="text-xs font-semibold flex items-center gap-1"><input type="checkbox" id="pctSim" onchange="PCT.forceSim=this.checked;PCT.today=null;renderPercentiles()" class="accent-emerald-600" /> Forzar simulación</label>
-        <span id="pctSource" class="chip bg-slate-100 text-slate-600"></span>
-      </div>
-      <p class="text-xs text-slate-600">Los <b>percentiles</b> dicen cuántas mediciones están por debajo de un precio. <b>P20</b> es el umbral de compra: solo el 20 % de los días fue más barato. P50 es la mediana; P80, un precio caro.</p>
-      <div class="grid lg:grid-cols-3 gap-4 mt-3">
-        <div class="lg:col-span-2"><div class="h-72"><canvas id="pctChart"></canvas></div></div>
-        <div><div class="h-72"><canvas id="histChart"></canvas></div></div>
-      </div>
-      <div class="grid lg:grid-cols-2 gap-4 mt-4">
-        <div class="rounded-xl border border-slate-200 p-3">
-          <h4 class="text-xs font-extrabold uppercase text-slate-500">🎯 ¿Es buen precio el de hoy?</h4>
-          <div class="flex items-center gap-3 mt-2">
-            <input id="todaySlider" type="range" class="flex-1 accent-emerald-500" oninput="PCT.today=+this.value;renderPercentiles(true)" />
-            <b id="todayVal" class="text-lg"></b>
-          </div>
-          <div id="todayVerdict" class="text-sm mt-1"></div>
-          <h4 class="text-xs font-extrabold uppercase text-slate-500 mt-3">📲 Así sería el aviso de Telegram</h4>
-          <pre class="code" id="tgPreview"></pre>
-        </div>
-        <div class="rounded-xl border border-slate-200 p-3">
-          <h4 class="text-xs font-extrabold uppercase text-slate-500">🗄️ Cómo se calcula (SQL equivalente)</h4>
-<pre class="code mt-2">SELECT route_id,
-  percentile_cont(0.10) WITHIN GROUP (ORDER BY price_eur) AS p10,
-  percentile_cont(0.20) WITHIN GROUP (ORDER BY price_eur) AS p20,
-  percentile_cont(0.50) WITHIN GROUP (ORDER BY price_eur) AS p50,
-  percentile_cont(0.80) WITHIN GROUP (ORDER BY price_eur) AS p80
-FROM snapshots
-GROUP BY route_id;</pre>
-          <p class="text-[11px] text-slate-500 mt-2">SQLite no trae <code>percentile_cont</code>: <code>tracker.py</code> hace el mismo cálculo en Python con interpolación lineal. Con menos de 5 mediciones esta pestaña usa una <b>simulación ilustrativa</b> de 180 días para que puedas entender el método.</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- DESGLOSE -->
-    <div class="adv-tab mt-3 hidden" data-tab="desglose">
-      <p class="text-xs text-slate-600">Cada ruta separada en sus componentes (importes <b>por persona</b>, salvo el total de la reserva). Así ves qué parte es el «gancho» del billete y cuánto añaden maletas, traslados y tasas.</p>
-      <div class="overflow-x-auto mt-3 rounded-lg border border-slate-200"><table class="tbl w-full" id="breakTable"></table></div>
-    </div>
-
-    <!-- DATOS -->
-    <div class="adv-tab mt-3 hidden" data-tab="datos">
-      <p class="text-xs text-slate-600">Lo que el monitor automático ha guardado (<code>data/prices.json</code>) y la consulta que hace a la API de precios.</p>
-      <div class="grid lg:grid-cols-2 gap-4 mt-3">
-        <div><h4 class="text-xs font-extrabold uppercase text-slate-500 mb-1">📄 data/prices.json</h4><pre class="code max-h-96" id="dataJson"></pre></div>
-        <div><h4 class="text-xs font-extrabold uppercase text-slate-500 mb-1">🔌 Consulta a Travelpayouts</h4>
-<pre class="code">GET https://api.travelpayouts.com/aviasales/v3/prices_for_dates
-    ?origin=BCN&amp;destination=ASU
-    &amp;departure_date=2027-01-03
-    &amp;one_way=true&amp;currency=eur
-    &amp;sorting=price&amp;limit=10
-Header: X-Access-Token: ••••••••
-
-→ { "data": [ { "price": 462, "airline": "..." }, ... ] }
-El monitor se queda con el precio mínimo.</pre>
-          <p class="text-[11px] text-slate-500 mt-2">Son precios en caché de Aviasales (lo que otros usuarios vieron en las últimas horas): úsalos como orientación y verifica siempre en la web de la aerolínea.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= MAPA ================= -->
-  <section class="card p-4 sm:p-5" id="mapa">
-    <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
-      <div>
-        <h2 class="text-base font-extrabold">🌍 Mapa de vuelos y alternativas
-          <span class="help" tabindex="0" data-tip="Cada línea es un tramo de una ruta. La recomendada (★) va destacada y las alternativas, más tenues. Pasa el ratón por una línea para ver aerolínea y precio.">?</span></h2>
-        <p class="text-xs text-slate-500">Arrastra el globo para girarlo. Línea discontinua = bus. El círculo ámbar marca el stopover.</p>
-      </div>
-      <div class="flex flex-wrap gap-1.5 items-center">
-        <button id="btnGlobe" class="map-btn on" onclick="setMapMode('globe')">🌐 Globo</button>
-        <button id="btnFlat" class="map-btn" onclick="setMapMode('flat')">🗺️ Plano</button>
-        <span class="text-slate-300">|</span>
-        <button class="map-btn" onclick="setView('atlantico')">Atlántico</button>
-        <button class="map-btn" onclick="setView('europa')">🇪🇺 Europa</button>
-        <button class="map-btn" onclick="setView('sudamerica')">🌎 Sudamérica</button>
-      </div>
-    </div>
-    <div id="globeBox" class="rounded-xl overflow-hidden border border-slate-200"></div>
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-xs">
-      <div id="globeLegend" class="flex flex-wrap gap-2"></div>
-      <label class="flex items-center gap-1 font-semibold"><input type="checkbox" id="chkAlt" checked onchange="GLOBE.showAlt=this.checked;renderGlobe()" class="accent-emerald-600" /> Mostrar alternativas</label>
-      <label class="flex items-center gap-1 font-semibold"><input type="checkbox" id="chkOpt" onchange="GLOBE.showOpt=this.checked;renderGlobe()" class="accent-amber-500" /> Resaltar la combinación óptima del grafo
-        <span class="help" tabindex="0" data-tip="Dibuja en ámbar el camino que encuentra Dijkstra mezclando tramos libremente (ver Avanzado → Grafo y Dijkstra).">?</span></label>
-    </div>
-  </section>
-
-  <!-- ================= RUTAS ================= -->
-  <section class="space-y-3" id="rutas">
-    <div class="flex flex-wrap items-end justify-between gap-2">
-      <div>
-        <h2 class="text-base font-extrabold text-slate-800">🗺️ Rutas, de mejor a peor
-          <span class="help" tabindex="0" data-tip="Ordenadas por puntuación: precio real + valor de tu tiempo + riesgo. La primera es la recomendada.">?</span></h2>
-        <p class="text-xs text-slate-500">Cada ruta tiene 4 tramos. Compra cada uno por separado y verifica antes de pagar.</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <button onclick="resetPrices()" class="text-xs font-semibold text-slate-600 hover:text-slate-900 underline" title="Borra todos los precios que hayas escrito">↺ Restablecer precios</button>
-        <button onclick="copySummary()" class="text-xs font-bold bg-slate-900 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg transition" title="Copia un resumen para pegarlo en un mensaje">📋 Copiar resumen</button>
-      </div>
-    </div>
-    <div id="routesContainer" class="space-y-4"></div>
-  </section>
-
-  <!-- ================= MONITOR ================= -->
-  <section id="monitorSection" class="hidden card p-4 sm:p-5">
-    <h3 class="text-sm font-extrabold text-slate-800">📡 Monitor automático de precios
-      <span class="help" tabindex="0" data-tip="Cada día, GitHub consulta el mejor precio visto para estos tramos y te avisa por Telegram cuando baja. Son precios en caché de Aviasales.">?</span></h3>
-    <p class="text-xs text-slate-500 mb-2">Último precio registrado frente al umbral de compra (percentil 20). Son precios en caché: verifícalos antes de comprar.</p>
-    <label class="flex items-start gap-2 text-xs font-semibold text-slate-700 mb-3">
-      <input id="useMonitorChk" type="checkbox" onchange="toggleMonitor(this.checked)" class="accent-emerald-600 mt-0.5" />
-      <span>Usar estos precios como valores iniciales de los tramos <span class="font-normal text-slate-500">(tus ediciones manuales tienen prioridad)</span></span>
-    </label>
-    <div id="monitorList" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
-  </section>
-
-  <!-- ================= GRÁFICAS ================= -->
-  <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    <div class="card p-4">
-      <h3 class="text-sm font-extrabold text-slate-800">💶 ¿En qué se va el dinero? <span class="font-normal text-slate-500">(€ por persona)</span></h3>
-      <p class="text-xs text-slate-500 mb-3">Cada barra es una ruta: <b class="text-slate-700">negro</b> billetes, <b class="text-emerald-600">verde</b> maletas, <b class="text-amber-600">naranja</b> traslados en tierra.</p>
-      <div class="h-64"><canvas id="breakdownChart"></canvas></div>
-    </div>
-    <div class="card p-4">
-      <h3 class="text-sm font-extrabold text-slate-800">📅 Qué día salir <span class="font-normal text-slate-500">(valores orientativos)</span></h3>
-      <p class="text-xs text-slate-500 mb-3">Forma típica de la curva: martes y miércoles suelen ser más baratos que el domingo. No son datos reales.</p>
-      <div class="h-64"><canvas id="seasonalityChart"></canvas></div>
-    </div>
-  </section>
+<!-- LABORATORIO -->
+<section id="advancedPanel" class="card p-5 hidden">
+  <h2 class="font-extrabold text-lg">🔬 Laboratorio avanzado</h2>
+  <div class="mt-3 flex gap-1.5 overflow-x-auto" id="advTabs">
+    <button class="tab-btn on" data-t="ajustes" onclick="showTab('ajustes')">🎚️ Ajustes</button>
+    <button class="tab-btn" data-t="grafo" onclick="showTab('grafo')">🕸️ Grafo y Dijkstra</button>
+    <button class="tab-btn" data-t="percentiles" onclick="showTab('percentiles')">📈 Percentiles</button>
+    <button class="tab-btn" data-t="desglose" onclick="showTab('desglose')">🧾 Desglose</button>
+    <button class="tab-btn" data-t="datos" onclick="showTab('datos')">🧩 Datos y monitor</button>
+  </div>
+  <div id="tab-ajustes" class="mt-4 grid sm:grid-cols-3 gap-4 text-sm">
+    <div><label class="lbl">Valor del tiempo: <b id="tvV">12</b> €/h <span class="help r" tabindex="0" data-tip="Cuánto vale para ti una hora de viaje.">?</span></label><input id="tvR" type="range" min="0" max="60" step="1" class="w-full" oninput="setAdv('tv',this.value)"></div>
+    <div><label class="lbl">Penalización riesgo: <b id="rvV">65</b> € <span class="help r" tabindex="0" data-tip="Se suma por cada conexión con billetes separados y sin noche de margen.">?</span></label><input id="rvR" type="range" min="0" max="300" step="5" class="w-full" oninput="setAdv('rv',this.value)"></div>
+    <div><label class="lbl">Margen mínimo: <b id="mctV">4,5</b> h <span class="help l" tabindex="0" data-tip="Avisa si la espera entre tramos con billetes separados es menor.">?</span></label><input id="mctR" type="range" min="1" max="12" step="0.5" class="w-full" oninput="setAdv('mct',this.value)"></div>
+  </div>
+  <div id="tab-grafo" class="mt-4 hidden">
+    <p class="text-xs text-slate-500">Todos los tramos de todas tus alternativas forman un grafo. Dijkstra busca el camino más barato, <b>incluso mezclando tramos de alternativas distintas</b>.</p>
+    <div class="mt-2 overflow-x-auto"><svg id="graphSvg" class="w-full" style="min-width:640px"></svg></div>
+    <div id="graphSummary" class="mt-2 text-sm"></div>
+    <details class="mt-3"><summary class="text-xs font-bold"><span class="chev">▶</span> Traza paso a paso</summary><div class="overflow-x-auto"><table id="traceTable" class="tbl mt-2"></table></div></details>
+    <div class="mt-3 overflow-x-auto"><table id="comboTable" class="tbl"></table></div>
+  </div>
+  <div id="tab-percentiles" class="mt-4 hidden">
+    <div class="flex flex-wrap items-center gap-3"><label class="lbl m-0">Tramo</label><select id="pctSel" class="fld sm" style="width:auto" onchange="PCT.leg=this.value;renderPercentiles()"></select></div>
+    <div class="mt-3 h-64"><canvas id="chPct"></canvas></div>
+    <div id="pctInfo" class="mt-3 text-sm"></div>
+  </div>
+  <div id="tab-desglose" class="mt-4 hidden overflow-x-auto"><table id="breakTable" class="tbl"></table></div>
+  <div id="tab-datos" class="mt-4 hidden text-sm space-y-3">
+    <p>Para que el <b>monitor diario</b> vigile los vuelos de tu viaje, copia este JSON en un archivo <code>monitor_routes.json</code> en la raíz del repositorio (GitHub → Add file → Create new file). El monitor lo leerá en su próxima ejecución.</p>
+    <button class="btn pri" onclick="copyMonitor()">📋 Copiar monitor_routes.json</button>
+    <pre id="monitorJson" class="code"></pre>
+    <div class="flex flex-wrap gap-2"><button class="btn" onclick="exportTrip()">⬇️ Exportar viaje (JSON)</button><button class="btn del" onclick="resetAll()">🗑️ Borrar todo y empezar de cero</button></div>
+  </div>
+</section>
 </main>
-
-<footer class="text-center text-xs text-slate-500 py-6 px-4">
-  AeroOptima · hecho con GitHub Pages + Actions · los precios son estimaciones: <b>verifica siempre en la web de la aerolínea antes de comprar</b>.
-</footer>
-<div id="toast" class="toast" role="status"></div>
-
+<footer class="text-center text-xs text-slate-400 pb-8 px-4">AeroOptima · Los precios son orientativos (caché de Aviasales/Travelpayouts o manuales). Verifica siempre antes de comprar.</footer>
+<div id="toast" class="toast"></div>
 <script>
-const LS_KEY = 'aerooptima.v4';
-const saved = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('aerooptima.v32') || '{}');
-const state = { bags: saved.bags ?? 1, prices: saved.prices || {}, useMonitor: saved.useMonitor ?? true, helpSeen: saved.helpSeen ?? false, monitor: {}, history: {}, monitorRaw: null };
-
+/* ===== Aeropuertos / ciudades: código|ciudad|país|lat|lon ===== */
+const AP_RAW = `BCN|Barcelona|España|41.30|2.08;MAD|Madrid|España|40.47|-3.56;VLC|Valencia|España|39.49|-0.48;AGP|Málaga|España|36.67|-4.50;SVQ|Sevilla|España|37.42|-5.90;BIO|Bilbao|España|43.30|-2.91;PMI|Palma de Mallorca|España|39.55|2.74;LPA|Gran Canaria|España|27.93|-15.39;TFN|Tenerife Norte|España|28.48|-16.34;IBZ|Ibiza|España|38.87|1.37;LIS|Lisboa|Portugal|38.77|-9.13;OPO|Oporto|Portugal|41.24|-8.68;LHR|Londres Heathrow|Reino Unido|51.47|-0.45;LGW|Londres Gatwick|Reino Unido|51.15|-0.18;MAN|Mánchester|Reino Unido|53.35|-2.27;EDI|Edimburgo|Reino Unido|55.95|-3.37;DUB|Dublín|Irlanda|53.43|-6.25;CDG|París|Francia|49.01|2.55;ORY|París Orly|Francia|48.72|2.38;NCE|Niza|Francia|43.66|7.22;LYS|Lyon|Francia|45.73|5.08;AMS|Ámsterdam|Países Bajos|52.31|4.76;BRU|Bruselas|Bélgica|50.90|4.48;FRA|Fráncfort|Alemania|50.03|8.57;MUC|Múnich|Alemania|48.35|11.79;BER|Berlín|Alemania|52.36|13.50;HAM|Hamburgo|Alemania|53.63|9.99;ZRH|Zúrich|Suiza|47.46|8.55;GVA|Ginebra|Suiza|46.24|6.11;VIE|Viena|Austria|48.11|16.57;PRG|Praga|Chequia|50.10|14.26;WAW|Varsovia|Polonia|52.17|20.97;BUD|Budapest|Hungría|47.44|19.26;FCO|Roma|Italia|41.80|12.24;MXP|Milán Malpensa|Italia|45.63|8.72;VCE|Venecia|Italia|45.51|12.35;NAP|Nápoles|Italia|40.89|14.29;ATH|Atenas|Grecia|37.94|23.94;IST|Estambul|Turquía|41.26|28.74;CPH|Copenhague|Dinamarca|55.62|12.66;ARN|Estocolmo|Suecia|59.65|17.92;OSL|Oslo|Noruega|60.19|11.10;HEL|Helsinki|Finlandia|60.32|24.96;KEF|Reikiavik|Islandia|63.99|-22.61;SVO|Moscú|Rusia|55.97|37.41;DXB|Dubái|EAU|25.25|55.36;AUH|Abu Dabi|EAU|24.43|54.65;DOH|Doha|Catar|25.27|51.61;TLV|Tel Aviv|Israel|32.01|34.88;CAI|El Cairo|Egipto|30.12|31.41;CMN|Casablanca|Marruecos|33.37|-7.59;RAK|Marrakech|Marruecos|31.61|-8.04;ALG|Argel|Argelia|36.69|3.22;TUN|Túnez|Túnez|36.85|10.23;DKR|Dakar|Senegal|14.74|-17.49;ACC|Acra|Ghana|5.61|-0.17;LOS|Lagos|Nigeria|6.58|3.32;ADD|Adís Abeba|Etiopía|8.98|38.80;NBO|Nairobi|Kenia|-1.32|36.93;DAR|Dar es Salaam|Tanzania|-6.88|39.20;JNB|Johannesburgo|Sudáfrica|-26.14|28.25;CPT|Ciudad del Cabo|Sudáfrica|-33.97|18.60;LAD|Luanda|Angola|-8.86|13.23;DEL|Delhi|India|28.56|77.10;BOM|Bombay|India|19.09|72.87;BLR|Bangalore|India|13.20|77.71;CMB|Colombo|Sri Lanka|7.18|79.88;BKK|Bangkok|Tailandia|13.69|100.75;HKT|Phuket|Tailandia|8.11|98.32;SIN|Singapur|Singapur|1.36|103.99;KUL|Kuala Lumpur|Malasia|2.75|101.71;CGK|Yakarta|Indonesia|-6.13|106.66;DPS|Bali|Indonesia|-8.75|115.17;MNL|Manila|Filipinas|14.51|121.02;SGN|Ho Chi Minh|Vietnam|10.82|106.65;HAN|Hanói|Vietnam|21.22|105.81;HKG|Hong Kong|China|22.31|113.91;PEK|Pekín|China|40.08|116.58;PVG|Shanghái|China|31.14|121.81;CAN|Cantón|China|23.39|113.30;TPE|Taipéi|Taiwán|25.08|121.23;ICN|Seúl|Corea del Sur|37.46|126.44;NRT|Tokio Narita|Japón|35.77|140.39;HND|Tokio Haneda|Japón|35.55|139.78;KIX|Osaka|Japón|34.43|135.24;SYD|Sídney|Australia|-33.95|151.18;MEL|Melbourne|Australia|-37.67|144.84;BNE|Brisbane|Australia|-27.38|153.12;PER|Perth|Australia|-31.94|115.97;AKL|Auckland|Nueva Zelanda|-37.01|174.79;NAN|Nadi|Fiyi|-17.76|177.44;PPT|Papeete|Polinesia Francesa|-17.56|-149.61;HNL|Honolulu|EE. UU.|21.32|-157.92;JFK|Nueva York JFK|EE. UU.|40.64|-73.78;EWR|Nueva York Newark|EE. UU.|40.69|-74.17;BOS|Boston|EE. UU.|42.36|-71.01;IAD|Washington|EE. UU.|38.95|-77.46;ATL|Atlanta|EE. UU.|33.64|-84.43;MIA|Miami|EE. UU.|25.80|-80.29;MCO|Orlando|EE. UU.|28.43|-81.31;ORD|Chicago|EE. UU.|41.98|-87.90;DFW|Dallas|EE. UU.|32.90|-97.04;IAH|Houston|EE. UU.|29.98|-95.34;DEN|Denver|EE. UU.|39.86|-104.67;LAS|Las Vegas|EE. UU.|36.08|-115.15;LAX|Los Ángeles|EE. UU.|33.94|-118.41;SFO|San Francisco|EE. UU.|37.62|-122.38;SEA|Seattle|EE. UU.|47.45|-122.31;YYZ|Toronto|Canadá|43.68|-79.63;YUL|Montreal|Canadá|45.47|-73.74;YVR|Vancouver|Canadá|49.19|-123.18;MEX|Ciudad de México|México|19.44|-99.07;CUN|Cancún|México|21.04|-86.87;GDL|Guadalajara|México|20.52|-103.31;HAV|La Habana|Cuba|22.99|-82.41;SJU|San Juan|Puerto Rico|18.44|-66.00;SDQ|Santo Domingo|Rep. Dominicana|18.43|-69.67;PUJ|Punta Cana|Rep. Dominicana|18.57|-68.36;PTY|Panamá|Panamá|9.07|-79.38;SJO|San José|Costa Rica|9.99|-84.21;GUA|Guatemala|Guatemala|14.58|-90.53;BOG|Bogotá|Colombia|4.70|-74.15;MDE|Medellín|Colombia|6.16|-75.42;CTG|Cartagena|Colombia|10.44|-75.51;UIO|Quito|Ecuador|-0.14|-78.49;GYE|Guayaquil|Ecuador|-2.16|-79.88;LIM|Lima|Perú|-12.02|-77.11;CUZ|Cusco|Perú|-13.54|-71.94;LPB|La Paz|Bolivia|-16.51|-68.19;VVI|Santa Cruz (Bolivia)|Bolivia|-17.64|-63.14;CCS|Caracas|Venezuela|10.60|-66.99;SCL|Santiago de Chile|Chile|-33.39|-70.79;PUQ|Punta Arenas|Chile|-53.00|-70.85;ASU|Asunción|Paraguay|-25.24|-57.52;MVD|Montevideo|Uruguay|-34.84|-56.03;EZE|Buenos Aires Ezeiza|Argentina|-34.82|-58.54;AEP|Buenos Aires Aeroparque|Argentina|-34.56|-58.42;COR|Córdoba|Argentina|-31.32|-64.21;MDZ|Mendoza|Argentina|-32.83|-68.80;ROS|Rosario|Argentina|-32.90|-60.78;IGR|Iguazú|Argentina|-25.74|-54.47;RES|Resistencia|Argentina|-27.45|-59.06;CNQ|Corrientes|Argentina|-27.45|-58.76;SLA|Salta|Argentina|-24.86|-65.49;TUC|Tucumán|Argentina|-26.84|-65.10;BRC|Bariloche|Argentina|-41.15|-71.16;USH|Ushuaia|Argentina|-54.84|-68.31;FTE|El Calafate|Argentina|-50.28|-72.05;GRU|São Paulo Guarulhos|Brasil|-23.43|-46.47;CGH|São Paulo Congonhas|Brasil|-23.63|-46.66;GIG|Río de Janeiro|Brasil|-22.81|-43.25;BSB|Brasilia|Brasil|-15.87|-47.92;SSA|Salvador de Bahía|Brasil|-12.91|-38.33;REC|Recife|Brasil|-8.13|-34.92;FOR|Fortaleza|Brasil|-3.78|-38.53;POA|Porto Alegre|Brasil|-29.99|-51.17;FLN|Florianópolis|Brasil|-27.67|-48.55;CWB|Curitiba|Brasil|-25.53|-49.18;IGU|Foz do Iguaçu|Brasil|-25.60|-54.49;MAO|Manaos|Brasil|-3.04|-60.05`;
+const AP = {}; AP_RAW.split(';').forEach(s => { const [c, n, p, la, lo] = s.split('|'); AP[c] = { code: c, city: n, country: p, c: [+lo, +la] }; });
+const PLACES = Object.values(AP);
 const pad = n => String(n).padStart(2, '0');
-const isoOf = d => `2027-01-${pad(d)}`;
-const ymdOf = d => `2701${pad(d)}`;
-const DOW = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
-const labelOf = d => `${DOW[new Date(Date.UTC(2027, 0, d)).getUTCDay()]} ${d} Ene`;
-const gf = (from, to, d) => `https://www.google.com/travel/flights?q=Flights%20from%20${from}%20to%20${to}%20on%20${isoOf(d)}%20oneway&curr=EUR`;
-const sky = (from, to, d) => `https://www.skyscanner.es/transporte/vuelos/${from.toLowerCase()}/${to.toLowerCase()}/${ymdOf(d)}/`;
-
-// Cada tramo: icon, mon (clave del monitor), link(dest, dia)
-const ROUTES = [
-  {
-    id: 'asu', short: 'Asunción + bus', icon: '🚌', name: 'Vía Asunción + Bus PIGUI', badge: 'MÁS ECONÓMICA', badgeClass: 'bg-emerald-100 text-emerald-800',
-    bagFee: 90, ground: 28, hours: 34, connectionH: 5, selfTransfer: true,
-    legs: [
-      { key: 'out',  icon: '✈️', mon: 'BCN-ASU', label: 'Ida BCN → ASU',       carrier: 'Air Europa (vía MAD)', price: 817,  link: (d, day) => gf('BCN','ASU',day) },
-      { key: 'regO', icon: '🚌', label: 'ASU → destino',                       carrier: 'Bus PIGUI',            price: 87.5, link: () => 'https://www.plataforma10.com.ar/' },
-      { key: 'regB', icon: '✈️', label: 'Destino → ASU → GRU',                 carrier: 'LATAM',                price: 400,  link: (d, day) => sky('ASU','GRU',day) },
-      { key: 'in',   icon: '✈️', mon: 'GRU-BCN', label: 'Vuelta GRU → BCN',    carrier: 'Iberia (vía MAD)',     price: 796,  link: (d, day) => gf('GRU','BCN',day) }
-    ],
-    pros: ['Precio total más bajo', 'Stopover en São Paulo sin recargo aéreo', 'Bus nocturno: ahorras una noche de hotel'],
-    cons: ['Hay que pasar del aeropuerto a la terminal de buses de Asunción', 'Billetes separados: recoger y volver a facturar la maleta'],
-    checklist: ['Pasar migración en ASU y recoger la maleta', 'Ir a la terminal de buses (≈14 € en taxi)', 'Reservar el bus con 4–5 h de margen sobre el aterrizaje', 'Comprobar visado/tasas de Paraguay y Brasil']
-  },
-  {
-    id: 'ita', short: 'Buenos Aires (ITA)', icon: '✈️', name: 'Vía Buenos Aires (ITA) + vuelo regional', badge: 'EQUILIBRADA', badgeClass: 'bg-blue-100 text-blue-800',
-    bagFee: 75, ground: 58, hours: 27, connectionH: 4.5, selfTransfer: true,
-    legs: [
-      { key: 'out',  icon: '✈️', mon: 'BCN-EZE', label: 'Ida BCN → EZE',       carrier: 'ITA Airways (vía FCO)', price: 850, link: (d, day) => gf('BCN','EZE',day) },
-      { key: 'regO', icon: '🛫', label: 'AEP → destino',                       carrier: 'Aerolíneas Argentinas', price: 150, link: (d, day) => sky('AEP', d, day) },
-      { key: 'regB', icon: '🛫', label: 'Destino → GRU',                       carrier: 'Aerolíneas Argentinas', price: 179, link: (d, day) => sky(d,'GRU',day) },
-      { key: 'in',   icon: '✈️', mon: 'GRU-BCN', label: 'Vuelta GRU → BCN',    carrier: 'ITA / LATAM (vía FCO)', price: 840, link: (d, day) => gf('GRU','BCN',day) }
-    ],
-    pros: ['Muchas menos horas que el bus', 'Buen servicio transatlántico', 'Vuelo directo al nordeste argentino'],
-    cons: ['Cambio obligatorio EZE → AEP en Buenos Aires', 'Tráfico intenso: deja margen amplio entre vuelos'],
-    checklist: ['Migración en EZE, recoger maleta y volver a facturar', 'Traslado EZE → AEP (≈38 €, 1–1,5 h)', 'Dejar al menos 4h30 entre aterrizaje y salida doméstica', 'Valorar seguro de viaje por billetes separados']
-  },
-  {
-    id: 'level', short: 'LEVEL directo', icon: '⚡', name: 'LEVEL directo + vuelo directo de vuelta', badge: 'MÁS RÁPIDA', badgeClass: 'bg-purple-100 text-purple-800',
-    bagFee: 130, ground: 58, hours: 23, connectionH: 4.5, selfTransfer: true,
-    legs: [
-      { key: 'out',  icon: '✈️', mon: 'BCN-EZE', label: 'Ida BCN → EZE',       carrier: 'LEVEL directo',         price: 906,  link: (d, day) => gf('BCN','EZE',day) },
-      { key: 'regO', icon: '🛫', label: 'AEP → destino',                       carrier: 'Aerolíneas Argentinas', price: 150,  link: (d, day) => sky('AEP', d, day) },
-      { key: 'regB', icon: '🛫', label: 'Destino → GRU',                       carrier: 'Aerolíneas Argentinas', price: 179,  link: (d, day) => sky(d,'GRU',day) },
-      { key: 'in',   icon: '✈️', mon: 'GRU-BCN', label: 'Vuelta GRU → BCN',    carrier: 'LATAM directo',         price: 1037, link: (d, day) => gf('GRU','BCN',day) }
-    ],
-    pros: ['Sin escalas europeas', 'Menor tiempo puerta a puerta', 'Ideal si viajas ligero'],
-    cons: ['LEVEL cobra maleta, comida y asiento aparte', 'Caro si cada pasajero factura maleta'],
-    checklist: ['Añadir la maleta al reservar (más cara en el aeropuerto)', 'Traslado EZE → AEP (≈38 €)', 'Dejar al menos 4h30 entre aterrizaje y salida doméstica']
-  }
-];
-
-let breakdownChart, seasonalityChart, lastComputed = [], lastPax = 2;
 const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const eur = n => Math.round(n).toLocaleString('es-ES') + ' €';
-const num = n => String(n).replace('.', ',');
-const help = (t, cls = '') => `<span class="help ${cls}" tabindex="0" data-tip="${t}">?</span>`;
+const num = n => String(Math.round(n * 10) / 10).replace('.', ',');
+const help = (t, cls = '') => `<span class="help ${cls}" tabindex="0" data-tip="${esc(t)}">?</span>`;
+const DOW = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'], MON = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const fmtDate = iso => { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '—'; const d = new Date(iso + 'T00:00:00Z'); return `${DOW[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+const nm = c => AP[c] ? AP[c].city : (c || '¿?');
+const placeLabel = c => AP[c] ? `${AP[c].code} · ${AP[c].city}, ${AP[c].country}` : (c || '');
+const MODES = { flight: ['✈️', 'Vuelo'], bus: ['🚌', 'Bus'], train: ['🚆', 'Tren'], ferry: ['⛴️', 'Barco'] };
+const COLORS = ['#10b981', '#3b82f6', '#a855f7', '#f59e0b', '#ef4444', '#06b6d4', '#ec4899', '#84cc16'];
+const uid = () => Math.random().toString(36).slice(2, 8);
 
-// Días de cada tramo según flexibilidad y noches de stopover
-function daysFor(flex, nights) {
-  const out = flex < 0 ? 5 : 3;
-  return { out, regO: out + 1, regB: 31 - nights, in: 31 };
+function resolvePlace(txt) {
+  const t = String(txt || '').trim(); if (!t) return '';
+  const m = t.match(/^([A-Za-z]{3})\b/); if (m && AP[m[1].toUpperCase()]) return m[1].toUpperCase();
+  const l = t.toLowerCase();
+  const hit = PLACES.find(p => p.city.toLowerCase() === l) || PLACES.find(p => p.city.toLowerCase().startsWith(l) && l.length >= 3);
+  return hit ? hit.code : t.slice(0, 40);
 }
-function monitorPrice(l, day) {
-  if (!state.useMonitor || !l.mon) return null;
-  const m = state.monitor[l.mon];
-  if (!m || m.price == null) return null;
-  if (m.day != null && m.day !== day) return null; // el precio del monitor es de otro día
-  return m.price;
+$('placeList').innerHTML = PLACES.map(p => `<option value="${esc(placeLabel(p.code))}"></option>`).join('');
+
+/* ===== Modelo ===== */
+const LS_KEY = 'aerooptima.v6';
+const leg = (o) => Object.assign({ mode: 'flight', carrier: '', via: '', price: 250, hours: 8, wait: 0, bagFee: 0, ground: 0, sep: false, dayOffset: 0, notes: '', edited: false }, o);
+const stp = (o) => Object.assign({ city: '', kind: 'conn', nights: 0, fee: 0, hotel: 0 }, o);
+function presetArg() {
+  const day = 'Enero 2027';
+  return {
+    trip: { origin: 'BCN', dest: 'RES', dateOut: '2027-01-03', dateBack: '2027-01-31', round: true, retFrom: '', retTo: '', pax: 2, bags: 1 },
+    its: [
+      { id: uid(), name: 'Asunción + bus', ida: { stops: [stp({ city: 'ASU' })], legs: [leg({ carrier: 'Air Europa', via: 'MAD', price: 462, hours: 16, bagFee: 45 }), leg({ mode: 'bus', carrier: 'PIGUI', price: 28, hours: 6, wait: 3, ground: 14, sep: true, notes: 'Bus nocturno Asunción–Resistencia' })] },
+        vuelta: { stops: [stp({ city: 'ASU' }), stp({ city: 'GRU', kind: 'stop', nights: 3, fee: 22, hotel: 60 })], legs: [leg({ mode: 'bus', carrier: 'PIGUI', price: 28, hours: 6, ground: 14 }), leg({ carrier: 'LATAM', price: 150, hours: 3, wait: 4, bagFee: 45, sep: true }), leg({ carrier: 'Iberia', via: 'MAD', price: 351, hours: 12, bagFee: 45 })] } },
+      { id: uid(), name: 'Buenos Aires (ITA)', ida: { stops: [stp({ city: 'EZE' })], legs: [leg({ carrier: 'ITA Airways', via: 'FCO', price: 477, hours: 15, bagFee: 37.5 }), leg({ carrier: 'Aerolíneas', via: 'AEP', price: 120, hours: 2, wait: 5, ground: 38, sep: true, bagFee: 37.5 })] },
+        vuelta: { stops: [stp({ city: 'GRU', kind: 'stop', nights: 3, fee: 22, hotel: 60 })], legs: [leg({ carrier: 'GOL', price: 190, hours: 4, bagFee: 37.5, ground: 20 }), leg({ carrier: 'ITA Airways', via: 'FCO', price: 351, hours: 11.5, bagFee: 37.5 })] } },
+      { id: uid(), name: 'LEVEL directo', ida: { stops: [stp({ city: 'EZE' })], legs: [leg({ carrier: 'LEVEL', price: 440, hours: 13, bagFee: 110 }), leg({ carrier: 'Aerolíneas', via: 'AEP', price: 120, hours: 2, wait: 5, ground: 38, sep: true, bagFee: 37.5 })] },
+        vuelta: { stops: [stp({ city: 'GRU', kind: 'stop', nights: 3, fee: 22, hotel: 60 })], legs: [leg({ carrier: 'GOL', price: 190, hours: 4, bagFee: 37.5, ground: 20 }), leg({ carrier: 'LATAM', price: 400, hours: 11, bagFee: 110 })] } }
+    ]
+  };
 }
-let ctxDays = daysFor(0, 3);
-const priceOf = (r, l) => state.prices[`${r.id}.${l.key}`] ?? monitorPrice(l, ctxDays[l.key]) ?? l.price;
-
-function persist() { localStorage.setItem(LS_KEY, JSON.stringify({ bags: state.bags, prices: state.prices, useMonitor: state.useMonitor, helpSeen: state.helpSeen })); }
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); }
-function toggleAdvanced() { $('advancedPanel').classList.toggle('hidden'); renderAdvanced(); if (!$('advancedPanel').classList.contains('hidden')) $('advancedPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-function toggleHelp(force) {
-  const p = $('helpPanel');
-  const show = force === undefined ? p.classList.contains('hidden') : force;
-  p.classList.toggle('hidden', !show);
-  if (show) p.scrollIntoView({ behavior: 'smooth', block: 'center' }); else { state.helpSeen = true; persist(); }
+function presetBlank() {
+  return { trip: { origin: '', dest: '', dateOut: addDays(new Date().toISOString().slice(0, 10), 60), dateBack: addDays(new Date().toISOString().slice(0, 10), 74), round: true, retFrom: '', retTo: '', pax: 1, bags: 0 },
+    its: [{ id: uid(), name: 'Directo', ida: { stops: [], legs: [leg()] }, vuelta: { stops: [], legs: [leg()] } }] };
 }
-function changeBags(d) { state.bags = Math.max(0, Math.min(6, state.bags + d)); $('bagsCount').textContent = state.bags; persist(); recalculate(); }
-function setPrice(rid, key, val) {
-  const v = parseFloat(val);
-  if (isNaN(v) || v < 0) delete state.prices[`${rid}.${key}`]; else state.prices[`${rid}.${key}`] = v;
-  persist(); recalculate();
+const PRI = { cheap: [5, 30], balanced: [12, 65], comfort: [25, 120] };
+
+/* Sanitiza cualquier dato externo (localStorage / enlace compartido) */
+const S = (v, n = 60) => String(v ?? '').slice(0, n);
+const N = (v, lo, hi, d = 0) => { v = parseFloat(v); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+const D = (v, d) => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : d;
+function cleanDir(x) {
+  const stops = (Array.isArray(x && x.stops) ? x.stops : []).slice(0, 6).map(s => stp({ city: S(s.city, 40), kind: s.kind === 'stop' ? 'stop' : 'conn', nights: N(s.nights, 0, 60), fee: N(s.fee, 0, 5000), hotel: N(s.hotel, 0, 5000) }));
+  let legs = (Array.isArray(x && x.legs) ? x.legs : []).slice(0, 7).map(l => leg({ mode: MODES[l.mode] ? l.mode : 'flight', carrier: S(l.carrier, 40), via: S(l.via, 30), price: N(l.price, 0, 50000, 0), hours: N(l.hours, 0, 200), wait: N(l.wait, 0, 200), bagFee: N(l.bagFee, 0, 2000), ground: N(l.ground, 0, 2000), sep: !!l.sep, dayOffset: N(l.dayOffset, 0, 10), notes: S(l.notes, 160), edited: !!l.edited }));
+  while (legs.length < stops.length + 1) legs.push(leg());
+  legs = legs.slice(0, stops.length + 1);
+  return { stops, legs };
 }
-function clearPrice(rid, key) { delete state.prices[`${rid}.${key}`]; persist(); recalculate(); }
-function toggleMonitor(v) { state.useMonitor = v; persist(); recalculate(); }
-function resetPrices() { state.prices = {}; persist(); recalculate(); toast('Precios restablecidos'); }
-
-function applyPreset(t) {
-  const P = { cheap: [1, -115, 5, 30], balanced: [1, 0, 12, 65], comfort: [2, 0, 28, 100] }[t];
-  state.bags = P[0]; $('flexSelect').value = P[1]; $('timeValSlider').value = P[2]; $('riskValSlider').value = P[3];
-  $('bagsCount').textContent = state.bags;
-  document.querySelectorAll('.preset').forEach(b => b.classList.toggle('ring-2', b.dataset.p === t));
-  document.querySelectorAll('.preset').forEach(b => b.classList.toggle('ring-slate-400', b.dataset.p === t));
-  persist(); recalculate(); toast('Atajo aplicado');
+function clean(o) {
+  const t = (o && o.trip) || {}, d0 = presetBlank().trip;
+  const trip = { origin: S(t.origin, 40), dest: S(t.dest, 40), dateOut: D(t.dateOut, d0.dateOut), dateBack: D(t.dateBack, d0.dateBack), round: t.round !== false, retFrom: S(t.retFrom, 40), retTo: S(t.retTo, 40), pax: N(t.pax, 1, 9, 1), bags: N(t.bags, 0, 20, 0) };
+  const its = (Array.isArray(o && o.its) ? o.its : []).slice(0, 8).map((i, k) => ({ id: S(i.id, 12) || uid(), name: S(i.name, 40) || 'Alternativa ' + (k + 1), ida: cleanDir(i.ida), vuelta: cleanDir(i.vuelta) }));
+  if (!its.length) return presetBlank();
+  return { trip, its };
 }
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch (e) {}
+let model = clean(saved.trip ? saved : presetArg());
+const state = { tv: N(saved.tv, 0, 60, 12), rv: N(saved.rv, 0, 300, 65), mct: N(saved.mct, 1, 12, 4.5), useMonitor: saved.useMonitor !== false, sel: 0, monitor: [] };
+try { // enlace compartido
+  const m = location.hash.match(/^#t=(.+)$/);
+  if (m) { const j = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))))); model = clean(j); if (j.tv != null) { state.tv = N(j.tv, 0, 60, 12); state.rv = N(j.rv, 0, 300, 65); state.mct = N(j.mct, 1, 12, 4.5); } }
+} catch (e) {}
+function persist() { localStorage.setItem(LS_KEY, JSON.stringify({ trip: model.trip, its: model.its, tv: state.tv, rv: state.rv, mct: state.mct, useMonitor: state.useMonitor })); }
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
 
-function renderTrip(dest, nights, flex) {
-  const d = daysFor(flex, nights);
-  const city = dest === 'RES' ? 'Resistencia' : 'Corrientes';
-  const node = (ico, t, s) => `<div class="flex items-center gap-2 bg-white/10 rounded-xl px-3 py-1.5"><span class="text-lg">${ico}</span><div><div class="font-bold leading-tight">${t}</div><div class="text-[11px] text-slate-300 leading-tight">${s}</div></div></div>`;
-  const arrow = '<span class="text-emerald-400 font-black">➜</span>';
-  $('tripStrip').innerHTML = [
-    node('🏠', 'Barcelona', labelOf(d.out)),
-    node('🌎', 'Asunción / Buenos Aires', 'llegada'),
-    node('📍', city, labelOf(d.regO)),
-    node('🏙️', 'São Paulo', nights > 0 ? `${nights} noches · desde ${labelOf(d.regB)}` : `paso el ${labelOf(d.regB)}`),
-    node('🏠', 'Barcelona', labelOf(d.in))
-  ].join(arrow);
+/* ===== Cálculo ===== */
+const T = () => model.trip;
+const pathNodes = (it, dir) => { const t = T(); const a = dir === 'ida' ? t.origin : (t.retFrom || t.dest), b = dir === 'ida' ? t.dest : (t.retTo || t.origin); return [a, ...it[dir].stops.map(s => s.city), b]; };
+function monitorFor(o, d, date) {
+  if (!state.useMonitor) return null;
+  return state.monitor.find(x => x.origin === o && x.dest === d && x.date === date && x.price_eur != null) || null;
 }
-
-function recalculate() {
-  const pax = +$('paxSelect').value, flex = +$('flexSelect').value, stop = +$('stopoverSelect').value;
-  const tv = +$('timeValSlider').value, rv = +$('riskValSlider').value, mct = +$('mctSlider').value;
-  $('timeValLabel').textContent = `${tv} €/h`; $('riskValLabel').textContent = `${rv} €`; $('mctLabel').textContent = `${num(mct)} h`;
-  const dest = $('destSelect').value;
-  ctxDays = daysFor(flex, stop);
-  ctx = { pax, flex, stop, tv, rv, mct, dest };
-  renderTrip(dest, stop, flex);
-
-  const list = ROUTES.map(r => {
-    const tickets = r.legs.reduce((s, l) => s + priceOf(r, l), 0) + flex + (stop > 0 ? 22 : 0);
-    const bagsTotal = state.bags * r.bagFee;
-    const total = tickets * pax + bagsTotal + r.ground * pax;
-    const perPax = total / pax;
-    return { ...r, dest, tickets, bagsPerPax: bagsTotal / pax, groundPerPax: r.ground, total, perPax,
-             score: perPax + r.hours * tv + (r.selfTransfer ? rv : 0), risky: r.connectionH < mct };
-  }).sort((a, b) => a.score - b.score);
-
-  const best = list[0], worst = list.reduce((m, r) => r.total > m.total ? r : m, list[0]);
-  $('kpiBestPrice').textContent = eur(best.total);
-  $('kpiBestRoute').textContent = best.name;
-  $('kpiPerPax').textContent = eur(best.perPax);
-  $('kpiBagNote').textContent = `${pax} pers. · ${state.bags} maleta(s) · traslados incl.`;
-  $('kpiSavings').textContent = eur(Math.max(0, worst.total - best.total));
-  lastComputed = list; lastPax = pax;
-  renderRoutes(list, pax, stop);
-  renderCharts(list);
-  DIJ = dijkstra();
-  renderGlobe();
-  renderAdvanced();
-}
-
-function whyBest(list) {
-  const r = list[0], minTotal = Math.min(...list.map(x => x.total)), minH = Math.min(...list.map(x => x.hours));
-  const parts = [];
-  if (r.total === minTotal) parts.push('es la más barata');
-  if (r.hours === minH) parts.push('es la más rápida');
-  if (!parts.length) parts.push('ofrece el mejor equilibrio entre precio, tiempo y riesgo con tu configuración');
-  return 'Recomendada porque ' + parts.join(' y ') + '.';
-}
-
-function renderRoutes(list, pax, stop) {
-  const minScore = list[0].score;
-  $('routesContainer').innerHTML = list.map((r, i) => `
-  <article class="card overflow-hidden ${i === 0 ? 'ring-2 ring-emerald-500' : ''}">
-    ${i === 0 ? `<div class="bg-emerald-600 text-white text-xs font-bold px-4 py-1.5">★ ${whyBest(list)}</div>` : ''}
-    <div class="p-4 sm:p-5">
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div class="flex gap-3">
-          <div class="w-11 h-11 shrink-0 rounded-xl bg-slate-100 grid place-items-center text-2xl">${r.icon}</div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="chip ${r.badgeClass}">${r.badge}</span>
-              <span class="text-xs text-slate-500">⏱ ${r.hours} h en total</span>
-              <span class="text-xs text-slate-500">${stop > 0 ? '🏙️ ' + stop + ' noches en São Paulo' : '🏙️ sin parada'}</span>
-              ${r.selfTransfer ? `<span class="text-xs text-amber-700 font-semibold">🔗 billetes separados ${help('Compras cada tramo por separado: si un vuelo se retrasa y pierdes el siguiente, no hay protección. Recoge y vuelve a facturar la maleta.', 'l')}</span>` : ''}
-            </div>
-            <h3 class="text-base font-extrabold mt-1">${r.name}</h3>
-          </div>
-        </div>
-        <div class="text-right">
-          <div class="text-2xl font-black leading-none">${eur(r.total)}</div>
-          <div class="text-xs text-slate-500 mt-1">total · ${pax} pers.</div>
-          <div class="text-xs font-bold text-emerald-700">${eur(r.perPax)} / persona</div>
-        </div>
-      </div>
-
-      <div class="mt-3 flex items-center gap-2 text-[11px] text-slate-500">
-        <span class="font-semibold whitespace-nowrap">Eficiencia ${help('Compara la puntuación de esta ruta con la mejor. 100 % = la recomendada. Menor % = peor valor.')}</span>
-        <div class="bar-bg flex-1"><div class="bar-fg" style="width:${Math.max(8, Math.round(minScore / r.score * 100))}%"></div></div>
-        <b class="text-slate-700">${Math.round(minScore / r.score * 100)} %</b>
-      </div>
-
-      ${r.risky ? `<div class="mt-3 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">🚨 Margen de conexión de ${num(r.connectionH)} h: menor que tu mínimo. Si el vuelo se retrasa pierdes el siguiente billete.</div>` : ''}
-
-      <div class="mt-4 grid gap-2">
-        ${r.legs.map((l, n) => {
-          const day = ctxDays[l.key];
-          const edited = state.prices[`${r.id}.${l.key}`] !== undefined;
-          const fromMon = !edited && monitorPrice(l, day) !== null;
-          return `
-          <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-            <div class="w-6 h-6 rounded-full bg-slate-900 text-white text-[11px] font-bold grid place-items-center">${n + 1}</div>
-            <div class="text-xl">${l.icon}</div>
-            <div class="flex-1 min-w-[9rem]">
-              <div class="text-sm font-bold">${l.label} <span class="text-xs font-semibold text-slate-400">· ${labelOf(day)}</span></div>
-              <div class="text-xs text-slate-500">${l.carrier}${fromMon ? ' · <span class="text-emerald-700 font-semibold">📡 mínimo de mercado (monitor)</span>' : ''}${edited ? ' · <span class="text-emerald-700 font-semibold">✏️ tu precio</span>' : ''}</div>
-            </div>
-            <div class="flex items-center gap-1 text-sm">
-              <input type="number" min="0" step="1" value="${priceOf(r, l)}" class="price-input ${edited ? 'edited' : ''}"
-                     onchange="setPrice('${r.id}','${l.key}',this.value)" aria-label="Precio ${l.label}" title="Escribe aquí el precio real que veas" /> <span class="text-slate-500">€</span>
-              ${edited ? `<button onclick="clearPrice('${r.id}','${l.key}')" class="text-slate-400 hover:text-slate-800 text-sm px-1" title="Volver al precio de referencia">↺</button>` : ''}
-            </div>
-            <a href="${l.link(r.dest, day)}" target="_blank" rel="noopener noreferrer"
-               class="text-xs font-bold bg-slate-900 hover:bg-emerald-600 text-white px-3 py-2 rounded-lg transition" title="Abre la búsqueda de este tramo en otra pestaña">Buscar ↗</a>
-          </div>`;
-        }).join('')}
-      </div>
-
-      <div class="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
-        <div class="bg-slate-50 rounded-lg p-2"><div class="text-slate-500">✈️ Billetes</div><b>${eur(r.tickets)}</b></div>
-        <div class="bg-slate-50 rounded-lg p-2"><div class="text-slate-500">🧳 Maletas ${help('Coste de las maletas de 23 kg repartido por persona (ida y vuelta).')}</div><b>${eur(r.bagsPerPax)}</b></div>
-        <div class="bg-slate-50 rounded-lg p-2"><div class="text-slate-500">🚕 Traslados ${help('Taxi o bus obligatorio entre aeropuertos o terminales (EZE → AEP, ASU → terminal de buses, etc.).', 'l')}</div><b>${eur(r.groundPerPax)}</b></div>
-      </div>
-      <div class="text-[11px] text-slate-400 mt-1 text-right">importes por persona</div>
-
-      <details class="mt-2">
-        <summary class="text-xs font-bold text-slate-600 hover:text-slate-900"><span class="chev">▸</span> Ventajas, inconvenientes y checklist</summary>
-        <div class="grid md:grid-cols-3 gap-3 mt-3 text-xs">
-          <div class="bg-emerald-50 border border-emerald-100 rounded-lg p-3"><b class="text-emerald-800">✓ Ventajas</b><ul class="list-disc list-inside mt-1 space-y-0.5">${r.pros.map(x => `<li>${x}</li>`).join('')}</ul></div>
-          <div class="bg-amber-50 border border-amber-100 rounded-lg p-3"><b class="text-amber-800">! Ojo con</b><ul class="list-disc list-inside mt-1 space-y-0.5">${r.cons.map(x => `<li>${x}</li>`).join('')}</ul></div>
-          <div class="bg-blue-50 border border-blue-100 rounded-lg p-3"><b class="text-blue-800">☑ Checklist en escala</b><ul class="mt-1 space-y-0.5">${r.checklist.map(x => `<li>☐ ${x}</li>`).join('')}</ul></div>
-        </div>
-      </details>
-    </div>
-  </article>`).join('');
-}
-
-function renderCharts(list) {
-  if (breakdownChart) breakdownChart.destroy();
-  breakdownChart = new Chart($('breakdownChart'), {
-    type: 'bar',
-    data: { labels: list.map(r => r.short),
-      datasets: [
-        { label: 'Billetes', data: list.map(r => Math.round(r.tickets)), backgroundColor: pal().ink, borderRadius: 4 },
-        { label: 'Maletas', data: list.map(r => Math.round(r.bagsPerPax)), backgroundColor: '#10b981', borderRadius: 4 },
-        { label: 'Traslados', data: list.map(r => Math.round(r.groundPerPax)), backgroundColor: '#f59e0b', borderRadius: 4 } ] },
-    options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
-  });
-  if (!seasonalityChart) {
-    seasonalityChart = new Chart($('seasonalityChart'), {
-      type: 'line',
-      data: { labels: ['Sáb 2', 'Dom 3', 'Lun 4', 'Mar 5', 'Mié 6', 'Jue 7', 'Dom 10'],
-        datasets: [{ label: 'Ida BCN → Sudamérica (€, orientativo)', data: [980, 850, 810, 735, 735, 770, 865],
-          borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,.12)', fill: true, tension: .35 }] },
-      options: { responsive: true, maintainAspectRatio: false }
+function computeIt(it) {
+  const t = T(), P = t.pax, rooms = Math.ceil(P / 2), res = { legs: [], tickets: 0, bags: 0, ground: 0, stay: 0, hours: 0, risk: 0, warns: [], nights: 0 };
+  ['ida', 'vuelta'].forEach(dir => {
+    if (dir === 'vuelta' && !t.round) return;
+    const nodes = pathNodes(it, dir); let cur = dir === 'ida' ? t.dateOut : t.dateBack;
+    it[dir].legs.forEach((l, i) => {
+      const date = addDays(cur, l.dayOffset || 0); cur = date;
+      const from = nodes[i], to = nodes[i + 1], prev = i > 0 ? it[dir].stops[i - 1] : null, next = i < it[dir].stops.length ? it[dir].stops[i] : null;
+      const mon = l.mode === 'flight' && !l.edited ? monitorFor(from, to, date) : null;
+      const price = mon ? mon.price_eur : l.price;
+      const stay = next ? (next.fee * P + (next.kind === 'stop' ? next.hotel * next.nights * rooms : 0)) : 0;
+      const bags = l.bagFee * t.bags, ground = l.ground * P, tickets = price * P;
+      const hrs = l.hours + l.wait, risk = (prev && l.sep && !(prev.kind === 'stop' && prev.nights > 0)) ? 1 : 0;
+      const money = (tickets + bags + ground + stay) / P;
+      const info = { dir, i, leg: l, from, to, date, price, mon, tickets, bags, ground, stay, hrs, risk, money, score: money + hrs * state.tv + risk * state.rv, next, prev };
+      res.legs.push(info); res.tickets += tickets; res.bags += bags; res.ground += ground; res.stay += stay; res.hours += hrs; res.risk += risk;
+      if (prev && l.sep && l.wait < state.mct && !(prev.kind === 'stop' && prev.nights > 0)) res.warns.push(`Margen corto (${num(l.wait)} h) en ${nm(from)} con billetes separados: si el anterior se retrasa pierdes el siguiente.`);
+      if (!AP[from] || !AP[to]) res.warns.push(`Falta elegir una ciudad válida en ${nm(from)} → ${nm(to)}.`);
+      if (next && next.kind === 'stop') res.nights += next.nights;
+      if (next && next.kind === 'stop') cur = addDays(cur, next.nights);
     });
-  }
+  });
+  res.total = res.tickets + res.bags + res.ground + res.stay;
+  res.perPax = res.total / P;
+  res.score = res.perPax + res.hours * state.tv + res.risk * state.rv;
+  res.it = it; return res;
+}
+let LIST = [];
+function recalc(skipEditor) {
+  LIST = model.its.map((it, k) => Object.assign(computeIt(it), { k, color: COLORS[k % COLORS.length] })).sort((a, b) => a.score - b.score);
+  renderHeader(); renderCards(); renderCharts(); renderGlobe(); renderMonitorList();
+  if (!$('advancedPanel').classList.contains('hidden')) renderAdvanced();
+  persist();
 }
 
-function copySummary() {
-  const txt = [`AeroOptima · BCN ⇄ ${$('destSelect').value} · ${lastPax} pers. · ${state.bags} maleta(s)`, '']
-    .concat(lastComputed.map((r, i) => `${i + 1}. ${r.name}: ${eur(r.total)} (${eur(r.perPax)}/pers., ${r.hours} h)`)).join('\n');
-  navigator.clipboard.writeText(txt).then(() => toast('Resumen copiado'), () => toast('No se pudo copiar'));
+/* ===== Enlaces de búsqueda ===== */
+const gf = (a, b, d) => `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from ${a} to ${b} on ${d}`)}`;
+const sky = (a, b, d) => `https://www.skyscanner.es/transporte/vuelos/${a.toLowerCase()}/${b.toLowerCase()}/${d.replace(/-/g, '').slice(2)}/`;
+const r2r = (a, b) => `https://www.rome2rio.com/map/${encodeURIComponent(nm(a))}/${encodeURIComponent(nm(b))}`;
+function searchLinks(x) {
+  if (x.leg.mode === 'flight' && AP[x.from] && AP[x.to]) return `<a class="underline text-emerald-600" target="_blank" rel="noopener" href="${gf(x.from, x.to, x.date)}">Google Flights ↗</a> · <a class="underline text-emerald-600" target="_blank" rel="noopener" href="${sky(x.from, x.to, x.date)}">Skyscanner ↗</a>`;
+  return `<a class="underline text-emerald-600" target="_blank" rel="noopener" href="${r2r(x.from, x.to)}">Rome2rio ↗</a>`;
 }
 
-async function loadRepoData() {
-  try {
-    const res = await fetch('./data/prices.json', { cache: 'no-store' });
-    if (!res.ok) return;
-    const j = await res.json();
-    state.monitorRaw = j;
-    (j.routes || []).forEach(x => { if (x.history) state.history[x.id] = x.history; });
-    if (j.updated_at) $('syncStatus').textContent = '📡 Monitor: ' + j.updated_at.slice(0, 10);
-    if (j.routes && j.routes.length) {
-      j.routes.forEach(x => {
-        if (x.price_eur != null) state.monitor[x.id] = { price: x.price_eur, day: x.date ? parseInt(x.date.slice(8, 10), 10) : null };
-      });
-      $('monitorSection').classList.remove('hidden');
-      $('useMonitorChk').checked = state.useMonitor;
-      $('monitorList').innerHTML = j.routes.map(x => {
-        const buy = x.p20_eur != null && x.price_eur <= x.p20_eur;
-        const note = x.p20_eur == null ? `⏳ Recopilando datos (${x.samples || 1}/5) para el umbral`
-          : (buy ? '✅ Zona de compra' : '🎯 Umbral P20: ' + eur(x.p20_eur));
-        return `<div class="rounded-xl border ${buy ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 bg-slate-50'} p-3">
-          <div class="text-xs font-bold">${x.label}${x.date ? ' · ' + x.date : ''}</div>
-          <div class="text-xl font-black mt-1">${eur(x.price_eur)}</div>
-          <div class="text-xs ${buy ? 'text-emerald-700 font-bold' : 'text-slate-500'}">${note}</div></div>`;
-      }).join('');
-      recalculate();
-    }
-  } catch (e) { /* sin datos del monitor: se usan precios de referencia */ }
+/* ===== Cabecera y KPIs ===== */
+function chain(it, dir) { return pathNodes(it, dir).map((c, i, a) => { const s = i > 0 && i < a.length - 1 ? it[dir].stops[i - 1] : null; return `<span class="chip ${s && s.kind === 'stop' ? 'bg-amber-100 text-amber-800' : 'bg-white/10'}">${esc(nm(c))}${s && s.kind === 'stop' ? ` · ${s.nights}n` : ''}</span>`; }).join('<span class="opacity-50">➜</span>'); }
+function renderHeader() {
+  const t = T(), b = LIST[0], w = LIST[LIST.length - 1];
+  $('tripStrip').innerHTML = `<span class="font-bold text-emerald-300">Ida</span> ${chain(b.it, 'ida')}` + (t.round ? ` <span class="mx-2 opacity-40">|</span> <span class="font-bold text-emerald-300">Vuelta</span> ${chain(b.it, 'vuelta')}` : '') + ` <span class="mx-2 opacity-40">|</span> <span class="opacity-80">${fmtDate(t.dateOut)}${t.round ? ' → ' + fmtDate(t.dateBack) : ''} · ${t.pax} pax · ${t.bags} 🧳</span>`;
+  $('kpiBestPrice').textContent = eur(b.total); $('kpiBestRoute').textContent = '★ ' + b.it.name;
+  $('kpiPerPax').textContent = eur(b.perPax); $('kpiBagNote').textContent = `${t.pax} pasajero${t.pax > 1 ? 's' : ''} · ${t.bags} maleta${t.bags === 1 ? '' : 's'} · ${num(b.hours)} h`;
+  const hi = LIST.reduce((a, c) => c.total > a.total ? c : a), lo = LIST.reduce((a, c) => c.total < a.total ? c : a); $('kpiSave').textContent = LIST.length > 1 ? eur(hi.total - lo.total) : '—'; $('kpiSaveNote').textContent = LIST.length > 1 ? `«${lo.it.name}» vs «${hi.it.name}»` : 'Añade otra alternativa para comparar';
+  $('paxN').textContent = t.pax; $('bagsN').textContent = t.bags;
+  $('tvR').value = state.tv; $('rvR').value = state.rv; $('mctR').value = state.mct; $('tvV').textContent = state.tv; $('rvV').textContent = state.rv; $('mctV').textContent = String(state.mct).replace('.', ',');
+  document.querySelectorAll('[data-p]').forEach(bt => { const p = PRI[bt.dataset.p]; bt.classList.toggle('pri', p[0] === state.tv && p[1] === state.rv); });
+}
+function syncTripFields() {
+  const t = T();
+  $('fOrigin').value = placeLabel(t.origin); $('fDest').value = placeLabel(t.dest); $('fOut').value = t.dateOut; $('fBack').value = t.dateBack;
+  $('fRound').checked = t.round; $('fBack').disabled = !t.round; $('fRetFrom').value = placeLabel(t.retFrom); $('fRetTo').value = placeLabel(t.retTo);
 }
 
-/* =====================================================================
-   TEMA CLARO / OSCURO
-   ===================================================================== */
+/* ===== Tarjetas ===== */
+function badges(x, k) {
+  const out = [], cheapest = LIST.reduce((a, b) => b.total < a.total ? b : a), fastest = LIST.reduce((a, b) => b.hours < a.hours ? b : a);
+  if (k === 0 && LIST.length > 1) out.push(['🏆 Mejor puntuación', 'bg-emerald-100 text-emerald-800']);
+  if (LIST.length > 1 && x === cheapest) out.push(['💸 La más barata', 'bg-blue-100 text-blue-800']);
+  if (LIST.length > 1 && x === fastest) out.push(['⚡ La más rápida', 'bg-purple-100 text-purple-800']);
+  if (x.nights) out.push([`🏨 ${x.nights} noches de stopover`, 'bg-amber-100 text-amber-800']);
+  if (x.risk) out.push([`⚠️ ${x.risk} conexión${x.risk > 1 ? 'es' : ''} con billetes separados`, 'bg-rose-50 text-rose-700']);
+  return out.map(([t, c]) => `<span class="chip ${c}">${t}</span>`).join(' ');
+}
+function renderCards() {
+  const max = Math.max(...LIST.map(x => x.total), 1);
+  $('cards').innerHTML = LIST.map((x, k) => {
+    const dirs = ['ida', 'vuelta'].filter(d => d === 'ida' || T().round);
+    const body = dirs.map(d => {
+      const rows = x.legs.filter(l => l.dir === d).map(l => `
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 border-b border-slate-100 last:border-0">
+          <span class="text-xs text-slate-400 w-20">${fmtDate(l.date)}</span>
+          <span class="font-bold text-sm">${MODES[l.leg.mode][0]} ${esc(nm(l.from))} → ${esc(nm(l.to))}</span>
+          <span class="text-xs text-slate-500">${esc(l.leg.carrier)}${l.leg.via ? ' · vía ' + esc(l.leg.via) : ''} · ${num(l.leg.hours)} h${l.leg.wait ? ' + ' + num(l.leg.wait) + ' h espera' : ''}</span>
+          ${l.mon ? '<span class="chip bg-emerald-100 text-emerald-800" title="Precio del monitor automático">📡 monitor</span>' : ''}
+          <span class="ml-auto font-black text-sm">${eur(l.price)}<span class="text-[10px] font-semibold text-slate-400"> /pers</span></span>
+          <span class="text-[11px] w-full sm:w-auto">${searchLinks(l)}</span>
+        </div>
+        ${l.next && l.next.kind === 'stop' ? `<div class="text-xs rounded-lg bg-amber-50 text-amber-800 px-3 py-1.5 my-1">🏨 Stopover en <b>${esc(nm(l.next.city))}</b>: ${l.next.nights} noche${l.next.nights === 1 ? '' : 's'}${l.next.hotel ? ` · hotel ${eur(l.next.hotel)}/noche` : ''}${l.next.fee ? ` · tasa ${eur(l.next.fee)}/pers` : ''}</div>` : ''}`).join('');
+      return `<div class="mt-3"><div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">${d === 'ida' ? '🛫 Ida' : '🛬 Vuelta'}</div>${rows}</div>`;
+    }).join('');
+    const parts = [['Billetes', x.tickets, '#10b981'], ['Maletas', x.bags, '#3b82f6'], ['Traslados', x.ground, '#a855f7'], ['Stopover/hotel', x.stay, '#f59e0b']].filter(p => p[1] > 0);
+    const bar = `<div class="flex h-2.5 rounded-full overflow-hidden mt-3" style="width:${Math.max(25, x.total / max * 100)}%">${parts.map(p => `<div title="${p[0]}: ${eur(p[1])}" style="background:${p[2]};width:${p[1] / x.total * 100}%"></div>`).join('')}</div>
+      <div class="flex flex-wrap gap-x-3 text-[11px] text-slate-500 mt-1">${parts.map(p => `<span><i style="display:inline-block;width:.5rem;height:.5rem;border-radius:9999px;background:${p[2]}"></i> ${p[0]} ${eur(p[1])}</span>`).join('')}</div>`;
+    const tips = [...new Set(x.warns)].map(w => `<li class="text-rose-700">⚠️ ${esc(w)}</li>`).join('');
+    const check = [`Confirma en Google Flights el precio de cada tramo antes de comprar.`, x.risk ? 'Con billetes separados: factura/recoge el equipaje y deja margen; considera un seguro de viaje.' : null, x.nights ? 'En el stopover comprueba visado, seguro y alojamiento.' : null, T().bags ? `Revisa la política de maletas de cada aerolínea (${T().bags} en total).` : null].filter(Boolean).map(c => `<li>☐ ${esc(c)}</li>`).join('');
+    return `<article class="card p-5 ${k === 0 ? 'border-emerald-400' : ''}" style="border-left:5px solid ${x.color}">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div><div class="flex flex-wrap items-center gap-2"><h3 class="font-extrabold text-lg">#${k + 1} ${esc(x.it.name)}</h3>${badges(x, k)}</div>
+          <div class="text-xs text-slate-500 mt-1">${num(x.hours)} h de viaje · puntuación ${Math.round(x.score)} ${help('Puntuación = precio por persona + horas × valor del tiempo + penalización de riesgo. Menor = mejor.', 'r')}</div></div>
+        <div class="text-right"><div class="text-2xl font-black">${eur(x.total)}</div><div class="text-xs text-slate-500">${eur(x.perPax)} por persona</div></div>
+      </div>
+      ${bar}${body}
+      <details class="mt-3"><summary class="text-xs font-bold text-slate-500"><span class="chev">▶</span> Avisos y lista de comprobación</summary>
+        <ul class="mt-2 text-xs space-y-1 text-slate-600">${tips}${check}</ul></details>
+      <div class="mt-3"><button class="btn" onclick="editAlt('${x.it.id}')">✏️ Editar esta alternativa</button></div>
+    </article>`;
+  }).join('');
+}
+
+/* ===== Gráficas ===== */
 const isDark = () => document.documentElement.classList.contains('dark');
 const pal = () => isDark()
   ? { text:'#cbd5e1', grid:'#26365a', ink:'#e2e8f0', ocean:'#0c1730', land:'#243350', landStroke:'#3a4a6e', graticule:'#1a2947', node:'#15213a', nodeStroke:'#5b6f99', edge:'#5b6f99', bg:'#101a2f' }
   : { text:'#475569', grid:'#e2e8f0', ink:'#0f172a', ocean:'#dbeafe', land:'#f8fafc', landStroke:'#94a3b8', graticule:'#c3d4ee', node:'#ffffff', nodeStroke:'#94a3b8', edge:'#94a3b8', bg:'#ffffff' };
+let chBreak, chScatter, chPct;
+function renderCharts() {
+  if (!window.Chart) return;
+  Chart.defaults.color = pal().text; Chart.defaults.borderColor = pal().grid;
+  const labels = LIST.map(x => x.it.name.length > 18 ? x.it.name.slice(0, 17) + '…' : x.it.name);
+  const ds = [['Billetes', 'tickets', '#10b981'], ['Maletas', 'bags', '#3b82f6'], ['Traslados', 'ground', '#a855f7'], ['Stopover/hotel', 'stay', '#f59e0b']].map(([label, k, c]) => ({ label, data: LIST.map(x => Math.round(x[k])), backgroundColor: c }));
+  if (!chBreak) chBreak = new Chart($('chBreak'), { type: 'bar', data: { labels, datasets: ds }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } }, plugins: { legend: { position: 'bottom' } } } });
+  else { chBreak.data.labels = labels; chBreak.data.datasets = ds; chBreak.update(); }
+  const sd = LIST.map(x => ({ label: x.it.name, data: [{ x: Math.round(x.hours * 10) / 10, y: Math.round(x.total) }], backgroundColor: x.color, pointRadius: 8 }));
+  if (!chScatter) chScatter = new Chart($('chScatter'), { type: 'scatter', data: { datasets: sd }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { title: { display: true, text: 'Horas de viaje' } }, y: { title: { display: true, text: 'Total €' } } }, plugins: { legend: { position: 'bottom' } } } });
+  else { chScatter.data.datasets = sd; chScatter.update(); }
+}
 
+/* ===== Controles del viaje ===== */
+function setTrip(k, el) {
+  const t = T();
+  if (['origin', 'dest', 'retFrom', 'retTo'].includes(k)) { t[k] = resolvePlace(el.value); if (el.value.trim() && !AP[t[k]]) toast('Lugar personalizado: no aparecerá en el mapa ni en el monitor'); }
+  else if (k === 'round') t.round = el.checked;
+  else t[k] = D(el.value, t[k]);
+  syncTripFields(); renderEditor(); recalc();
+}
+function step(k, d) { const t = T(); t[k] = k === 'pax' ? N(t.pax + d, 1, 9, 1) : N(t.bags + d, 0, 20, 0); recalc(); }
+function preset(p) { [state.tv, state.rv] = PRI[p]; recalc(); }
+function setAdv(k, v) { state[k] = parseFloat(v); recalc(); }
+function loadPreset(n) { model = n === 'arg' ? clean(presetArg()) : presetBlank(); state.sel = 0; syncTripFields(); renderEditor(); recalc(); toast(n === 'arg' ? 'Ejemplo cargado' : 'Viaje en blanco'); }
+function resetAll() { if (confirm('¿Borrar tu viaje y empezar de cero?')) { loadPreset('blank'); } }
+function toggleHelp(f) { const p = $('helpPanel'); p.classList.toggle('hidden', f === false ? true : undefined); }
+function toggleAdvanced() { $('advancedPanel').classList.toggle('hidden'); if (!$('advancedPanel').classList.contains('hidden')) { renderAdvanced(); $('advancedPanel').scrollIntoView({ behavior: 'smooth' }); } }
+function toggleMonitor(v) { state.useMonitor = v; recalc(); }
+function shareLink() {
+  const j = JSON.stringify({ trip: model.trip, its: model.its, tv: state.tv, rv: state.rv, mct: state.mct });
+  const b = btoa(unescape(encodeURIComponent(j))).replace(/\+/g, '-').replace(/\//g, '_');
+  const url = location.href.split('#')[0] + '#t=' + b;
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast('Enlace copiado'), () => prompt('Copia este enlace:', url));
+}
+function exportTrip() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(model, null, 2)], { type: 'application/json' })); a.download = 'viaje-aerooptima.json'; a.click(); }
+function copySummary() {
+  const t = T(), L = LIST.map((x, k) => `${k + 1}. ${x.it.name}: ${eur(x.total)} (${eur(x.perPax)}/pers, ${num(x.hours)} h)\n   Ida: ${pathNodes(x.it, 'ida').map(nm).join(' > ')}${t.round ? '\n   Vuelta: ' + pathNodes(x.it, 'vuelta').map(nm).join(' > ') : ''}`).join('\n');
+  const txt = `Viaje ${nm(t.origin)} → ${nm(t.dest)} · ${fmtDate(t.dateOut)}${t.round ? ' → ' + fmtDate(t.dateBack) : ''} · ${t.pax} pax · ${t.bags} maletas\n${L}`;
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Resumen copiado'), () => prompt('Copia el resumen:', txt));
+}
+
+/* ===== Editor de alternativas ===== */
+function curIt() { return model.its[Math.min(state.sel, model.its.length - 1)]; }
+function editAlt(id) { state.sel = Math.max(0, model.its.findIndex(i => i.id === id)); renderEditor(); $('altTabs').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+function addAlt(kind) {
+  const it = { id: uid(), name: kind === 'direct' ? 'Directo' : kind === 'conn' ? 'Con conexión' : 'Con stopover', ida: { stops: [], legs: [leg()] }, vuelta: { stops: [], legs: [leg()] } };
+  if (kind !== 'direct') ['ida', 'vuelta'].forEach(d => { it[d].stops.push(stp(kind === 'stop' ? { kind: 'stop', nights: 3 } : {})); it[d].legs.push(leg({ price: 150, hours: 4, sep: kind === 'conn' })); });
+  model.its.push(it); state.sel = model.its.length - 1; renderEditor(); recalc(); toast('Alternativa añadida: elige la ciudad de la escala');
+}
+function dupAlt() { const c = JSON.parse(JSON.stringify(curIt())); c.id = uid(); c.name = (c.name + ' (copia)').slice(0, 40); model.its.push(c); state.sel = model.its.length - 1; renderEditor(); recalc(); }
+function delAlt() { if (model.its.length < 2) return toast('Debe quedar al menos una alternativa'); model.its.splice(state.sel, 1); state.sel = 0; renderEditor(); recalc(); }
+function addStop(dir, kind) { const d = curIt()[dir]; if (d.stops.length >= 5) return toast('Máximo 5 escalas por sentido'); d.stops.push(stp(kind === 'stop' ? { kind: 'stop', nights: 3 } : {})); d.legs.push(leg({ price: 150, hours: 4, sep: true })); renderEditor(); recalc(); }
+function delStop(dir, i) { const d = curIt()[dir]; d.stops.splice(i, 1); d.legs.splice(i + 1, 1); renderEditor(); recalc(); }
+function upd(dir, kind, i, key, el, struct) {
+  const o = curIt()[dir][kind === 'leg' ? 'legs' : 'stops'][i]; let v;
+  if (el.type === 'checkbox') v = el.checked; else if (el.type === 'number') v = N(el.value, 0, 100000, 0); else v = el.value;
+  if (key === 'city') v = resolvePlace(v);
+  o[key] = v; if (kind === 'leg' && key === 'price') o.edited = true;
+  if (key === 'kind' && v === 'stop' && !o.nights) o.nights = 3;
+  if (struct) renderEditor(); recalc();
+}
+function resetLegPrice(dir, i) { curIt()[dir].legs[i].edited = false; renderEditor(); recalc(); }
+function setName(el) { curIt().name = S(el.value, 40) || 'Alternativa'; renderEditor(); recalc(); }
+function renderEditor() {
+  const it = curIt(); if (!it) return;
+  $('altTabs').innerHTML = model.its.map((x, k) => `<button class="alt-tab ${k === state.sel ? 'on' : ''}" style="border-color:${k === state.sel ? COLORS[k % COLORS.length] : 'transparent'}" onclick="state.sel=${k};renderEditor()"><i style="display:inline-block;width:.6rem;height:.6rem;border-radius:9999px;background:${COLORS[k % COLORS.length]};margin-right:.35rem"></i>${esc(x.name)}</button>`).join('');
+  const t = T(), calc = LIST.find(l => l.it === it) || computeIt(it);
+  const fld = (dir, kind, i, key, val, type = 'number', extra = '', struct = false) => `<input class="fld sm" type="${type}" value="${esc(val)}" ${type === 'number' ? 'min="0" step="any"' : ''} ${extra} ${struct ? 'onchange' : 'oninput'}="upd('${dir}','${kind}',${i},'${key}',this,${struct})">`;
+  const dirHtml = (dir) => {
+    const nodes = pathNodes(it, dir), d = it[dir], rows = [];
+    rows.push(`<div class="font-extrabold text-sm">📍 ${esc(nm(nodes[0]))}</div>`);
+    d.legs.forEach((l, i) => {
+      const info = calc.legs.find(x => x.dir === dir && x.i === i), mon = info && info.mon;
+      rows.push(`<div class="rail py-2"><div class="rounded-xl border border-slate-200 p-3 bg-slate-50">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold mb-2"><span>${MODES[l.mode][0]} ${esc(nm(nodes[i]))} → ${esc(nm(nodes[i + 1]))}</span><span class="text-slate-400 font-semibold">${info ? fmtDate(info.date) : ''}</span>${mon ? '<span class="chip bg-emerald-100 text-emerald-800">📡 precio del monitor</span>' : ''}${info ? `<span class="ml-auto font-semibold">${searchLinks(info)}</span>` : ''}</div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <div><span class="lbl">Transporte</span><select class="fld sm" onchange="upd('${dir}','leg',${i},'mode',this,true)">${Object.entries(MODES).map(([k, v]) => `<option value="${k}" ${k === l.mode ? 'selected' : ''}>${v[0]} ${v[1]}</option>`).join('')}</select></div>
+          <div><span class="lbl">Compañía</span>${fld(dir, 'leg', i, 'carrier', l.carrier, 'text', 'maxlength="40" placeholder="Iberia…"')}</div>
+          <div><span class="lbl">€ / persona ${mon ? '' : ''}</span>${fld(dir, 'leg', i, 'price', mon ? mon.price_eur : l.price, 'number')}</div>
+          <div><span class="lbl">Duración (h)</span>${fld(dir, 'leg', i, 'hours', l.hours)}</div>
+          <div><span class="lbl">Espera después (h)</span>${fld(dir, 'leg', i, 'wait', l.wait)}</div>
+        </div>
+        <details class="mt-2"><summary class="text-[11px] font-bold text-slate-500"><span class="chev">▶</span> Más detalles (maletas, traslados, billete separado…)</summary>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-2">
+            <div><span class="lbl">Vía (códigos)</span>${fld(dir, 'leg', i, 'via', l.via, 'text', 'maxlength="30" placeholder="MAD"')}</div>
+            <div><span class="lbl">€ por maleta</span>${fld(dir, 'leg', i, 'bagFee', l.bagFee)}</div>
+            <div><span class="lbl">€ traslado/pers.</span>${fld(dir, 'leg', i, 'ground', l.ground)}</div>
+            <div><span class="lbl">+días (llegada)</span>${fld(dir, 'leg', i, 'dayOffset', l.dayOffset)}</div>
+            <div><span class="lbl">Billete separado</span><label class="text-xs flex items-center gap-1 mt-1.5"><input type="checkbox" ${l.sep ? 'checked' : ''} onchange="upd('${dir}','leg',${i},'sep',this)"> reserva aparte ${help('Marca si este tramo se compra por separado del anterior: si el anterior se retrasa, no estás protegido.', 'l')}</label></div>
+          </div>
+          <div class="mt-2"><span class="lbl">Notas</span>${fld(dir, 'leg', i, 'notes', l.notes, 'text', 'maxlength="160"')}</div>
+          ${l.edited && l.mode === 'flight' ? `<button class="btn mt-2" onclick="resetLegPrice('${dir}',${i})">↺ Volver al precio del monitor</button>` : ''}
+        </details></div></div>`);
+      if (i < d.stops.length) {
+        const s = d.stops[i];
+        rows.push(`<div class="rail py-1"><div class="rounded-xl border ${s.kind === 'stop' ? 'border-amber-200 bg-amber-50' : 'border-slate-200'} p-3">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
+            <div class="col-span-2"><span class="lbl">${s.kind === 'stop' ? '🏨 Stopover en' : '🔁 Conexión en'}</span><input class="fld sm" list="placeList" value="${esc(placeLabel(s.city))}" placeholder="Ciudad o código" onchange="upd('${dir}','stop',${i},'city',this,true)"></div>
+            <div><span class="lbl">Tipo ${help('Conexión: escala corta. Stopover: parada voluntaria de varios días.', 'r')}</span><select class="fld sm" onchange="upd('${dir}','stop',${i},'kind',this,true)"><option value="conn" ${s.kind === 'conn' ? 'selected' : ''}>Conexión</option><option value="stop" ${s.kind === 'stop' ? 'selected' : ''}>Stopover</option></select></div>
+            ${s.kind === 'stop' ? `<div><span class="lbl">Noches</span>${fld(dir, 'stop', i, 'nights', s.nights, 'number', 'max="60"', true)}</div><div><span class="lbl">Hotel €/noche (hab.)</span>${fld(dir, 'stop', i, 'hotel', s.hotel)}</div><div><span class="lbl">Tasas €/pers.</span>${fld(dir, 'stop', i, 'fee', s.fee)}</div>` : `<div><span class="lbl">Tasas €/pers.</span>${fld(dir, 'stop', i, 'fee', s.fee)}</div>`}
+            <div class="text-right"><button class="btn del" onclick="delStop('${dir}',${i})" title="Quitar esta escala">✕ Quitar</button></div>
+          </div></div></div>`);
+      }
+    });
+    rows.push(`<div class="font-extrabold text-sm">🏁 ${esc(nm(nodes[nodes.length - 1]))}</div>`);
+    rows.push(`<div class="mt-2 flex gap-2"><button class="btn" onclick="addStop('${dir}','conn')">＋ Conexión</button><button class="btn" onclick="addStop('${dir}','stop')">＋ Stopover</button></div>`);
+    return `<div class="mt-4"><h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">${dir === 'ida' ? '🛫 Ida' : '🛬 Vuelta'}</h4>${rows.join('')}</div>`;
+  };
+  $('editor').innerHTML = `<div class="flex flex-wrap items-end gap-3"><div class="flex-1 min-w-[12rem]"><span class="lbl">Nombre de la alternativa</span><input class="fld" type="text" maxlength="40" value="${esc(it.name)}" onchange="setName(this)"></div>
+    <button class="btn" onclick="dupAlt()">⧉ Duplicar</button><button class="btn del" onclick="delAlt()">🗑️ Eliminar</button></div>` + dirHtml('ida') + (t.round ? dirHtml('vuelta') : '');
+}
+
+/* ===== Monitor ===== */
+async function loadRepoData() {
+  try {
+    const res = await fetch('./data/prices.json', { cache: 'no-store' }); if (!res.ok) return;
+    const j = await res.json(); state.monitorRaw = j; state.monitor = (j.routes || []).filter(x => x && x.origin && x.dest);
+    if (j.updated_at) $('syncStatus').textContent = '📡 Monitor: ' + String(j.updated_at).slice(0, 10);
+    recalc();
+  } catch (e) { /* sin monitor */ }
+}
+function renderMonitorList() {
+  const sec = $('monitorSection'); if (!state.monitor.length) return sec.classList.add('hidden');
+  sec.classList.remove('hidden'); $('useMonitorChk').checked = state.useMonitor;
+  $('monitorList').innerHTML = state.monitor.map(x => {
+    const buy = x.p20_eur != null && x.price_eur <= x.p20_eur;
+    const note = x.p20_eur == null ? `⏳ Recopilando datos (${x.samples || 1}/5)` : (buy ? '✅ Zona de compra' : '🎯 Umbral P20: ' + eur(x.p20_eur));
+    return `<div class="rounded-xl border ${buy ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 bg-slate-50'} p-3"><div class="text-xs font-bold">${esc(x.label || x.origin + '→' + x.dest)} · ${esc(x.date || '')}</div>
+      <div class="text-xl font-black mt-1">${x.price_eur != null ? eur(x.price_eur) : '—'}</div><div class="text-xs ${buy ? 'text-emerald-700 font-bold' : 'text-slate-500'}">${note}</div></div>`;
+  }).join('');
+}
+function monitorRoutes() {
+  const seen = new Map();
+  LIST.forEach(x => x.legs.forEach(l => {
+    if (l.leg.mode !== 'flight' || !AP[l.from] || !AP[l.to]) return;
+    const k = `${l.from}|${l.to}|${l.date}`; if (!seen.has(k)) seen.set(k, { origin: l.from, dest: l.to, date: l.date });
+  }));
+  const out = [], ids = {};
+  seen.forEach(r => { let id = `${r.origin}-${r.dest}`; if (ids[id]) id += '-' + r.date; ids[id] = 1; out.push({ id, origin: r.origin, dest: r.dest, date: r.date, label: `${nm(r.origin)} → ${nm(r.dest)}` }); });
+  return out;
+}
+function copyMonitor() { const t = JSON.stringify(monitorRoutes(), null, 2); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('JSON copiado'), () => prompt('Copia el JSON:', t)); }
+
+/* ===== Laboratorio ===== */
+let advTab = 'ajustes';
+function showTab(t) { advTab = t; ['ajustes', 'grafo', 'percentiles', 'desglose', 'datos'].forEach(n => $('tab-' + n).classList.toggle('hidden', n !== t)); document.querySelectorAll('#advTabs .tab-btn').forEach(b => b.classList.toggle('on', b.dataset.t === t)); renderAdvanced(); }
+function renderAdvanced() {
+  if (advTab === 'grafo') renderGraph(); else if (advTab === 'percentiles') renderPercentiles(); else if (advTab === 'desglose') renderBreakdown(); else if (advTab === 'datos') $('monitorJson').textContent = JSON.stringify(monitorRoutes(), null, 2);
+}
+
+/* --- Grafo + Dijkstra --- */
+let DIJ = null;
+function buildGraph() {
+  const t = T(), edges = [], fp = new Map(), nodes = new Set();
+  const start = 'ida:' + t.origin, mid = 'ida:' + t.dest, end = t.round ? 'vuelta:' + (t.retTo || t.origin) : mid;
+  LIST.forEach(x => x.legs.forEach(l => {
+    const f = l.dir + ':' + l.from, to = l.dir + ':' + l.to;
+    const key = [f, to, l.leg.mode, l.leg.carrier, l.price, l.leg.hours, l.leg.wait, l.leg.bagFee, l.leg.ground, l.risk, l.next ? l.next.fee + '/' + l.next.nights + '/' + l.next.kind : ''].join('|');
+    if (fp.has(key)) { fp.get(key).its.push(x.it.name); return; }
+    const e = { id: edges.length, from: f, to, cost: l.score, money: l.money, hours: l.hrs, mode: l.leg.mode, name: (l.leg.carrier || MODES[l.leg.mode][1]), its: [x.it.name] };
+    edges.push(e); fp.set(key, e); nodes.add(f); nodes.add(to);
+  }));
+  if (t.round) { const f = mid, to = 'vuelta:' + (t.retFrom || t.dest); if (f !== to) edges.push({ id: edges.length, from: f, to, cost: 0, money: 0, hours: 0, mode: 'junction', name: 'Estancia', its: [] }); nodes.add(f); nodes.add(to); }
+  return { edges, nodes: [...nodes], start, end };
+}
+function dijkstra(g) {
+  const dist = {}, prev = {}, done = new Set(), trace = [];
+  g.nodes.forEach(n => dist[n] = Infinity); dist[g.start] = 0;
+  while (true) {
+    let u = null; g.nodes.forEach(n => { if (!done.has(n) && isFinite(dist[n]) && (u === null || dist[n] < dist[u])) u = n; });
+    if (u === null) break; done.add(u); const relax = [];
+    g.edges.filter(e => e.from === u).forEach(e => { const alt = dist[u] + e.cost, imp = alt < dist[e.to]; if (imp) { dist[e.to] = alt; prev[e.to] = e; } relax.push({ e, alt, improved: imp }); });
+    trace.push({ node: u, d: dist[u], relax }); if (u === g.end) break;
+  }
+  const path = []; let c = g.end; while (prev[c]) { path.unshift(prev[c]); c = prev[c].from; }
+  return { dist, trace, path: isFinite(dist[g.end]) ? path : [], total: dist[g.end] };
+}
+function allPaths(g) {
+  const out = []; const adj = {}; g.edges.forEach(e => (adj[e.from] = adj[e.from] || []).push(e));
+  (function dfs(n, p, c) { if (out.length >= 4000) return; if (n === g.end) { out.push({ p: p.slice(), c }); return; } (adj[n] || []).forEach(e => { p.push(e); dfs(e.to, p, c + e.cost); p.pop(); }); })(g.start, [], 0);
+  return out.sort((a, b) => a.c - b.c);
+}
+const nodeLabel = n => { const [d, c] = [n.slice(0, n.indexOf(':')), n.slice(n.indexOf(':') + 1)]; return nm(c) + (d === 'vuelta' ? ' ↩' : ''); };
+function renderGraph() {
+  const g = buildGraph(), P = pal(); DIJ = dijkstra(g);
+  const depth = {}; g.nodes.forEach(n => depth[n] = 0);
+  for (let k = 0; k < g.nodes.length; k++) g.edges.forEach(e => { if (depth[e.to] < depth[e.from] + 1) depth[e.to] = depth[e.from] + 1; });
+  const cols = {}; g.nodes.forEach(n => (cols[depth[n]] = cols[depth[n]] || []).push(n));
+  const nc = Math.max(...Object.keys(cols).map(Number)) + 1, rows = Math.max(...Object.values(cols).map(c => c.length));
+  const W = Math.max(640, 120 + nc * 170), H = Math.max(260, 90 + rows * 80), pos = {};
+  Object.entries(cols).forEach(([d, list]) => list.forEach((n, i) => pos[n] = [70 + d * 170, H / (list.length + 1) * (i + 1)]));
+  const best = new Set(DIJ.path.map(e => e.id)), grp = {}; g.edges.forEach(e => (grp[e.from + '>' + e.to] = grp[e.from + '>' + e.to] || []).push(e));
+  let h = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="${P.edge}"/></marker><marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#10b981"/></marker></defs>`, lab = '';
+  Object.values(grp).forEach(list => list.forEach((e, k) => {
+    const [x1, y1] = pos[e.from], [x2, y2] = pos[e.to], off = (k - (list.length - 1) / 2) * 44, cx = (x1 + x2) / 2, cy = (y1 + y2) / 2 + off, sx = x1 + 36, ex = x2 - 38, b = best.has(e.id);
+    h += `<path d="M${sx},${y1} Q${cx},${cy} ${ex},${y2}" fill="none" stroke="${b ? '#10b981' : P.edge}" stroke-width="${b ? 4.5 : 1.6}" ${e.mode === 'bus' || e.mode === 'junction' ? 'stroke-dasharray="6 5"' : ''} opacity="${b ? 1 : .7}" marker-end="url(#${b ? 'arrB' : 'arr'})"><title>${esc(e.name)} · ${esc(e.its.join(', '))}</title></path>`;
+    const lx = (sx + 2 * cx + ex) / 4, ly = (y1 + 2 * cy + y2) / 4;
+    lab += `<g font-size="10.5" text-anchor="middle" style="paint-order:stroke" stroke="${P.bg}" stroke-width="4" stroke-linejoin="round"><text x="${lx}" y="${ly - 3}" fill="${b ? '#059669' : P.text}" font-weight="700">${esc(String(e.name).slice(0, 16))}</text><text x="${lx}" y="${ly + 10}" fill="${b ? '#059669' : P.text}" font-weight="800">${Math.round(e.cost)}</text></g>`;
+  }));
+  h += lab;
+  g.nodes.forEach(n => { const [x, y] = pos[n], on = n === g.start || DIJ.path.some(e => e.to === n);
+    h += `<ellipse cx="${x}" cy="${y}" rx="40" ry="22" fill="${P.node}" stroke="${on ? '#10b981' : P.nodeStroke}" stroke-width="${on ? 3 : 1.5}"/><text x="${x}" y="${y - 1}" text-anchor="middle" font-size="10" font-weight="800" fill="${P.ink}">${esc(nodeLabel(n).slice(0, 14))}</text><text x="${x}" y="${y + 11}" text-anchor="middle" font-size="9.5" fill="${P.text}">acum. ${isFinite(DIJ.dist[n]) ? Math.round(DIJ.dist[n]) : '∞'}</text>`; });
+  h += `<text x="10" y="${H - 8}" font-size="10" fill="${P.text}">Valor de cada arista = «euros equivalentes» (precio + maleta + traslado + horas×valor/h + riesgo). Verde = camino óptimo.</text>`;
+  const svg = $('graphSvg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.minWidth = Math.min(W, 900) + 'px'; svg.innerHTML = h;
+  const paths = allPaths(g), names = DIJ.path.map(e => e.its.length ? e.its : null);
+  const owner = p => { const common = p.every(e => e.mode === 'junction' || e.its.length) ? p.filter(e => e.mode !== 'junction').map(e => e.its).reduce((a, b) => a.filter(x => b.includes(x))) : []; return common[0]; };
+  $('graphSummary').innerHTML = DIJ.path.length ? `🏆 <b>Camino óptimo:</b> ${DIJ.path.filter(e => e.mode !== 'junction').map(e => `<span class="chip bg-emerald-100 text-emerald-800">${esc(e.name)}</span>`).join(' ➜ ')}<br><span class="text-xs text-slate-500">Puntuación ${Math.round(DIJ.total)}${owner(DIJ.path) ? ' · coincide con la alternativa «' + esc(owner(DIJ.path)) + '»' : ' · es una <b>combinación libre</b> de tramos de varias alternativas'}</span>` : 'No hay camino completo entre origen y destino con los tramos actuales.';
+  $('traceTable').innerHTML = `<tr><th>Paso</th><th>Nodo fijado</th><th>Acum.</th><th>Aristas relajadas</th></tr>` + DIJ.trace.map((t, i) => `<tr><td>${i + 1}</td><td style="white-space:normal"><b>${esc(nodeLabel(t.node))}</b></td><td>${Math.round(t.d)}</td><td style="text-align:left;white-space:normal">${t.relax.map(r => `<div>${esc(r.e.name)} → ${esc(nodeLabel(r.e.to))}: <b>${Math.round(r.alt)}</b> ${r.improved ? '✔' : ''}</div>`).join('') || '—'}</td></tr>`).join('');
+  $('comboTable').innerHTML = `<tr><th>#</th><th>Combinación</th><th>Punt.</th></tr>` + paths.slice(0, 8).map((c, i) => `<tr><td>${i + 1}</td><td style="text-align:left;white-space:normal">${c.p.filter(e => e.mode !== 'junction').map(e => esc(e.name)).join(' · ')}${owner(c.p) ? ` <span class="chip bg-blue-100 text-blue-800">${esc(owner(c.p))}</span>` : ''}</td><td>${Math.round(c.c)}</td></tr>`).join('') + `<tr><td colspan="3" style="text-align:left;white-space:normal;opacity:.7">${paths.length}${paths.length >= 4000 ? '+' : ''} combinaciones posibles.</td></tr>`;
+}
+
+/* --- Percentiles --- */
+const PCT = { leg: '' };
+const pctCont = (a, q) => { const s = a.slice().sort((x, y) => x - y), p = (s.length - 1) * q, lo = Math.floor(p), hi = Math.ceil(p); return s[lo] + (s[hi] - s[lo]) * (p - lo); };
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function renderPercentiles() {
+  const flights = []; const seen = new Set();
+  LIST.forEach(x => x.legs.forEach(l => { if (l.leg.mode !== 'flight' || !AP[l.from] || !AP[l.to]) return; const k = `${l.from}|${l.to}|${l.date}`; if (!seen.has(k)) { seen.add(k); flights.push({ k, l }); } }));
+  const sel = $('pctSel');
+  if (!flights.length) { sel.innerHTML = ''; $('pctInfo').textContent = 'Añade tramos de vuelo con ciudades válidas para ver percentiles.'; if (chPct) { chPct.destroy(); chPct = null; } return; }
+  if (!flights.some(f => f.k === PCT.leg)) PCT.leg = flights[0].k;
+  sel.innerHTML = flights.map(f => `<option value="${esc(f.k)}" ${f.k === PCT.leg ? 'selected' : ''}>${esc(nm(f.l.from))} → ${esc(nm(f.l.to))} · ${fmtDate(f.l.date)}</option>`).join('');
+  const f = flights.find(f => f.k === PCT.leg).l, mon = state.monitor.find(m => m.origin === f.from && m.dest === f.to);
+  let series, real = false;
+  if (mon && mon.history && mon.history.length >= 5) { series = mon.history.map(h => h[1]); real = true; }
+  else { const r = mulberry32([...(f.from + f.to + f.date)].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)); series = Array.from({ length: 60 }, () => Math.round(f.price * (0.82 + 0.4 * r() + 0.12 * r()))); }
+  const p10 = pctCont(series, .1), p20 = pctCont(series, .2), p50 = pctCont(series, .5), p80 = pctCont(series, .8), cur = f.price;
+  const rank = Math.round(series.filter(v => v <= cur).length / series.length * 100);
+  const data = { labels: series.map((_, i) => i + 1), datasets: [{ label: 'Precio', data: series, borderColor: '#3b82f6', pointRadius: 0, tension: .25 }, { label: 'P20 (zona de compra)', data: series.map(() => p20), borderColor: '#10b981', borderDash: [6, 4], pointRadius: 0 }, { label: 'Precio actual', data: series.map(() => cur), borderColor: '#f59e0b', borderDash: [2, 3], pointRadius: 0 }] };
+  if (chPct) chPct.destroy();
+  chPct = new Chart($('chPct'), { type: 'line', data, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } } });
+  $('pctInfo').innerHTML = `<div class="${real ? 'text-emerald-700' : 'text-amber-700'} text-xs font-bold mb-2">${real ? '📡 Historial real del monitor (' + series.length + ' mediciones)' : '🧪 Simulación orientativa alrededor de tu precio (aún no hay ≥5 mediciones reales de este trayecto)'}</div>
+    <table class="tbl"><tr><th>P10</th><th>P20</th><th>P50</th><th>P80</th><th>Tu precio</th></tr><tr><td>${eur(p10)}</td><td>${eur(p20)}</td><td>${eur(p50)}</td><td>${eur(p80)}</td><td><b>${eur(cur)}</b></td></tr></table>
+    <p class="mt-2 text-xs text-slate-500">Tu precio está en el percentil ~${rank}. ${cur <= p20 ? '✅ Está en zona de compra (≤ P20).' : '⏳ Está por encima de P20: quizá convenga esperar si hay margen.'}</p>`;
+}
+
+/* --- Desglose --- */
+function renderBreakdown() {
+  $('breakTable').innerHTML = `<tr><th>Alternativa</th><th>Billetes</th><th>Maletas</th><th>Traslados</th><th>Stopover/hotel</th><th>Total</th><th>€/pers.</th><th>Horas</th><th>Riesgos</th><th>Punt.</th></tr>` +
+    LIST.map(x => `<tr><td style="font-weight:800">${esc(x.it.name)}</td><td>${eur(x.tickets)}</td><td>${eur(x.bags)}</td><td>${eur(x.ground)}</td><td>${eur(x.stay)}</td><td><b>${eur(x.total)}</b></td><td>${eur(x.perPax)}</td><td>${num(x.hours)}</td><td>${x.risk}</td><td><b>${Math.round(x.score)}</b></td></tr>`).join('');
+}
+
+/* ===== Mapa ===== */
+const GLOBE = { mode: 'globe', rot: null, focus: 'auto', land: null };
+const VIEWS = { europa: [-5, -40], americas: [75, -10], asia: [-100, -25], africa: [-20, -5] };
+function allPoints() { const s = new Set(); LIST.forEach(x => x.legs.forEach(l => { s.add(l.from); s.add(l.to); String(l.leg.via || '').split(/[ ,]+/).forEach(v => s.add(v.toUpperCase())); })); return [...s].filter(c => AP[c]); }
+function autoRot() { const pts = allPoints().map(c => AP[c].c); if (!pts.length) return [20, -20]; const c = d3.geoCentroid({ type: 'MultiPoint', coordinates: pts }); return [-c[0], -c[1]]; }
+function setMapMode(m) { GLOBE.mode = m; $('btnGlobe').classList.toggle('on', m === 'globe'); $('btnFlat').classList.toggle('on', m === 'flat'); renderGlobe(); }
+function setView(v) {
+  if (!window.d3) return; GLOBE.mode = 'globe'; $('btnGlobe').classList.add('on'); $('btnFlat').classList.remove('on');
+  const from = (GLOBE.rot || autoRot()).slice(), to = v === 'auto' ? autoRot() : VIEWS[v], t0 = performance.now();
+  (function stepA(now) { const k = Math.min(1, (now - t0) / 600), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    GLOBE.rot = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e]; renderGlobe(); if (k < 1) requestAnimationFrame(stepA); })(performance.now());
+}
+function attachDrag(svg) {
+  let last = null;
+  svg.on('pointerdown', e => { if (GLOBE.mode !== 'globe') return; last = [e.clientX, e.clientY]; svg.node().setPointerCapture(e.pointerId); });
+  svg.on('pointermove', e => { if (!last) return; const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY]; GLOBE.rot = [GLOBE.rot[0] + dx * 0.35, Math.max(-70, Math.min(70, GLOBE.rot[1] - dy * 0.35))]; renderGlobe(); });
+  svg.on('pointerup pointercancel', () => { last = null; });
+}
+function renderGlobe() {
+  const box = $('globeBox'); if (!box || !LIST.length) return;
+  if (!window.d3) { box.innerHTML = '<p class="p-6 text-sm text-slate-500">No se pudo cargar la librería del mapa. El resto de la página funciona igual.</p>'; return; }
+  if (!GLOBE.rot) GLOBE.rot = autoRot();
+  const W = 800, H = 460, P = pal(); let svg = d3.select('#globeSvg');
+  if (svg.empty()) { box.innerHTML = `<svg id="globeSvg" viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none cursor-grab" style="touch-action:none"></svg>`; svg = d3.select('#globeSvg'); attachDrag(svg); }
+  svg.selectAll('*').remove(); svg.style('background', P.bg);
+  const globe = GLOBE.mode === 'globe', pts = allPoints().map(c => AP[c].c);
+  const proj = globe ? d3.geoOrthographic().scale(212).translate([W / 2, H / 2]).rotate(GLOBE.rot).clipAngle(90) : d3.geoNaturalEarth1();
+  if (!globe) { if (pts.length > 1) proj.fitExtent([[40, 30], [W - 40, H - 30]], { type: 'MultiPoint', coordinates: pts }); else proj.fitExtent([[12, 12], [W - 12, H - 12]], { type: 'Sphere' }); }
+  const path = d3.geoPath(proj);
+  svg.append('path').datum({ type: 'Sphere' }).attr('d', path).attr('fill', P.ocean).attr('stroke', P.nodeStroke);
+  svg.append('path').datum(d3.geoGraticule10()).attr('d', path).attr('fill', 'none').attr('stroke', P.graticule).attr('stroke-width', .6);
+  if (GLOBE.land) svg.append('path').datum(GLOBE.land).attr('d', path).attr('fill', P.land).attr('stroke', P.landStroke).attr('stroke-width', .4);
+  const focusId = GLOBE.focus === 'auto' ? LIST[0].it.id : GLOBE.focus;
+  LIST.slice().reverse().forEach(x => {
+    const foc = x.it.id === focusId;
+    x.legs.forEach(l => {
+      const codes = [l.from, ...String(l.leg.via || '').split(/[ ,]+/).map(v => v.toUpperCase()).filter(v => AP[v]), l.to]; if (!AP[l.from] || !AP[l.to]) return;
+      for (let i = 0; i < codes.length - 1; i++) {
+        const p = svg.append('path').datum({ type: 'LineString', coordinates: [AP[codes[i]].c, AP[codes[i + 1]].c] }).attr('d', path).attr('fill', 'none').attr('stroke', x.color).attr('stroke-width', foc ? 3 : 1.6).attr('stroke-opacity', foc ? 1 : .5).attr('stroke-linecap', 'round');
+        if (foc && l.leg.mode === 'flight') p.attr('class', 'arc-fly'); if (l.leg.mode !== 'flight') p.attr('stroke-dasharray', '3 5');
+        p.append('title').text(`${x.it.name}: ${nm(l.from)} → ${nm(l.to)} · ${l.leg.carrier} · ${eur(l.price)}`);
+      }
+    });
+  });
+  const center = [-GLOBE.rot[0], -GLOBE.rot[1]], placed = [], stops = new Set();
+  LIST.forEach(x => x.legs.forEach(l => { if (l.next && l.next.kind === 'stop') stops.add(l.next.city); }));
+  const main = new Set([T().origin, T().dest, T().retFrom, T().retTo]);
+  allPoints().map(c => ({ c, pt: proj(AP[c].c), vis: !globe || d3.geoDistance(AP[c].c, center) < Math.PI / 2 - 0.02 })).filter(o => o.vis && o.pt).sort((a, b) => a.pt[1] - b.pt[1]).forEach(({ c, pt }) => {
+    svg.append('circle').attr('cx', pt[0]).attr('cy', pt[1]).attr('r', main.has(c) ? 4.6 : 3.2).attr('fill', P.ink).attr('stroke', P.bg).attr('stroke-width', 1.5).append('title').text(placeLabel(c));
+    if (stops.has(c)) svg.append('circle').attr('cx', pt[0]).attr('cy', pt[1]).attr('r', 10).attr('fill', 'none').attr('stroke', '#f59e0b').attr('stroke-width', 2.2);
+    let dy = -7, dx = 8; while (placed.some(q => Math.abs(q[0] - (pt[0] + dx)) < 30 && Math.abs(q[1] - (pt[1] + dy)) < 12) && dy < 40) dy += 12;
+    placed.push([pt[0] + dx, pt[1] + dy]);
+    svg.append('text').attr('x', pt[0] + dx).attr('y', pt[1] + dy).attr('font-size', 11).attr('font-weight', 800).attr('fill', P.ink).style('paint-order', 'stroke').attr('stroke', P.bg).attr('stroke-width', 3.5).attr('stroke-linejoin', 'round').text(c);
+  });
+  $('globeLegend').innerHTML = `<button class="map-btn ${GLOBE.focus === 'auto' ? 'on' : ''}" onclick="GLOBE.focus='auto';renderGlobe()">★ Recomendada</button>` + LIST.map((x, i) => `<button class="map-btn ${GLOBE.focus === x.it.id ? 'on' : ''}" onclick="GLOBE.focus='${esc(x.it.id)}';renderGlobe()"><span style="display:inline-block;width:.6rem;height:.6rem;border-radius:9999px;background:${x.color};margin-right:.3rem"></span>${i === 0 ? '★ ' : ''}${esc(x.it.name)} · ${eur(x.total)}</button>`).join('');
+}
+function loadWorld() {
+  if (!window.d3 || !window.topojson) return;
+  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r => r.json()).then(t => { GLOBE.land = topojson.feature(t, t.objects.countries); renderGlobe(); }).catch(() => {});
+}
+
+/* ===== Tema ===== */
 function applyTheme(t, remember = true) {
   document.documentElement.classList.toggle('dark', t === 'dark');
   if (remember) localStorage.setItem('aerooptima.theme', t);
   const b = $('themeBtn'); if (b) b.textContent = t === 'dark' ? '☀️' : '🌙';
-  if (window.Chart) { Chart.defaults.color = pal().text; Chart.defaults.borderColor = pal().grid; }
 }
-function toggleTheme() {
-  applyTheme(isDark() ? 'light' : 'dark');
-  [seasonalityChart, breakdownChart, pctChart, histChart].forEach(c => c && c.destroy());
-  seasonalityChart = breakdownChart = pctChart = histChart = null;
-  recalculate();
-}
+function toggleTheme() { applyTheme(isDark() ? 'light' : 'dark'); [chBreak, chScatter, chPct].forEach(c => c && c.destroy()); chBreak = chScatter = chPct = null; recalc(); }
 
-/* =====================================================================
-   GRAFO + DIJKSTRA
-   ===================================================================== */
-let ctx = { pax: 2, flex: 0, stop: 3, tv: 12, rv: 65, mct: 4.5, dest: 'RES' };
-let DIJ = null;
-const NODE_NAME = { BCN0: 'Barcelona (ida)', ASU: 'Asunción', EZE: 'Buenos Aires', DEST: 'Destino', GRU: 'São Paulo', BCN1: 'Barcelona (vuelta)' };
-const nodeName = n => n === 'DEST' ? (ctx.dest === 'RES' ? 'Resistencia' : 'Corrientes') : NODE_NAME[n];
-const NODE_POS = { BCN0: [60, 195], ASU: [265, 90], EZE: [265, 300], DEST: [465, 195], GRU: [655, 195], BCN1: [862, 195] };
-const EDGES_DEF = [
-  { id: 'o_asu', from: 'BCN0', to: 'ASU',  stage: 'out',  name: 'Air Europa (MAD)',      via: ['BCN','MAD','ASU'],       hours: 13,   src: [['asu','out']],                    bag: 45 },
-  { id: 'o_ita', from: 'BCN0', to: 'EZE',  stage: 'out',  name: 'ITA (FCO)',             via: ['BCN','FCO','EZE'],       hours: 13.5, src: [['ita','out']],                    bag: 37.5 },
-  { id: 'o_lvl', from: 'BCN0', to: 'EZE',  stage: 'out',  name: 'LEVEL directo',         via: ['BCN','EZE'],             hours: 10.5, src: [['level','out']],                  bag: 110 },
-  { id: 'r_bus', from: 'ASU',  to: 'DEST', stage: 'regO', name: 'Bus PIGUI',             via: ['ASU','DEST'],            hours: 9,    src: [['asu','regO']],                   ground: 14, risk: true, bus: true },
-  { id: 'r_arg', from: 'EZE',  to: 'DEST', stage: 'regO', name: 'Aerolíneas (AEP)',      via: ['EZE','AEP','DEST'],      hours: 2.5,  src: [['ita','regO'],['level','regO']], ground: 38, risk: true },
-  { id: 'b_arg', from: 'DEST', to: 'GRU',  stage: 'regB', name: 'Aerolíneas directo',    via: ['DEST','GRU'],            hours: 3,    src: [['ita','regB'],['level','regB']], ground: 20, stop: true },
-  { id: 'b_lat', from: 'DEST', to: 'GRU',  stage: 'regB', name: 'LATAM vía ASU',         via: ['DEST','ASU','GRU'],      hours: 4,    src: [['asu','regB']],                   ground: 14, stop: true },
-  { id: 'i_ib',  from: 'GRU',  to: 'BCN1', stage: 'in',   name: 'Iberia (MAD)',          via: ['GRU','MAD','BCN'],       hours: 8,    src: [['asu','in']],                     bag: 45 },
-  { id: 'i_ita', from: 'GRU',  to: 'BCN1', stage: 'in',   name: 'ITA/LATAM (FCO)',       via: ['GRU','FCO','BCN'],       hours: 8,    src: [['ita','in']],                     bag: 37.5 },
-  { id: 'i_lat', from: 'GRU',  to: 'BCN1', stage: 'in',   name: 'LATAM directo',         via: ['GRU','BCN'],             hours: 7,    src: [['level','in']],                   bag: 20 }
-];
-const PACKAGES = { asu: ['o_asu','r_bus','b_lat','i_ib'], ita: ['o_ita','r_arg','b_arg','i_ita'], level: ['o_lvl','r_arg','b_arg','i_lat'] };
-const routeById = id => ROUTES.find(r => r.id === id);
-function srcPrice(rid, key) { const r = routeById(rid); return priceOf(r, r.legs.find(l => l.key === key)); }
-
-function edgeCost(e) {
-  const price = Math.min(...e.src.map(([rid, key]) => srcPrice(rid, key)));
-  const money = price + (e.stage === 'out' ? ctx.flex : 0) + (e.ground || 0) + (e.stop && ctx.stop > 0 ? 22 : 0) + (e.bag ? e.bag * state.bags / ctx.pax : 0);
-  const time = e.hours * ctx.tv, risk = e.risk ? ctx.rv : 0;
-  return { price, money, time, risk, cost: money + time + risk };
-}
-
-function dijkstra() {
-  const edges = EDGES_DEF.map(e => ({ ...e, ...edgeCost(e) }));
-  const nodes = Object.keys(NODE_NAME);
-  const dist = {}, prev = {}, done = new Set(), trace = [];
-  nodes.forEach(n => dist[n] = Infinity); dist.BCN0 = 0;
-  while (done.size < nodes.length) {
-    let u = null;
-    nodes.forEach(n => { if (!done.has(n) && (u === null || dist[n] < dist[u])) u = n; });
-    if (u === null || dist[u] === Infinity) break;
-    done.add(u);
-    const relax = [];
-    edges.filter(e => e.from === u).forEach(e => {
-      const alt = dist[u] + e.cost, improved = alt < dist[e.to];
-      if (improved) { dist[e.to] = alt; prev[e.to] = e; }
-      relax.push({ e, alt, improved });
-    });
-    trace.push({ node: u, d: dist[u], relax });
-  }
-  const pathEdges = []; let cur = 'BCN1';
-  while (prev[cur]) { pathEdges.unshift(prev[cur]); cur = prev[cur].from; }
-  return { edges, dist, trace, pathEdges, total: dist.BCN1 };
-}
-
-function allCombos(edges) {
-  const out = [];
-  (function walk(node, acc) {
-    if (node === 'BCN1') { out.push(acc.slice()); return; }
-    edges.filter(e => e.from === node).forEach(e => { acc.push(e); walk(e.to, acc); acc.pop(); });
-  })('BCN0', []);
-  return out.map(p => ({ p, cost: p.reduce((s, e) => s + e.cost, 0), money: p.reduce((s, e) => s + e.money, 0), hours: p.reduce((s, e) => s + e.hours, 0) }))
-            .sort((a, b) => a.cost - b.cost);
-}
-
-function renderGraph() {
-  const P = pal(), svg = $('graphSvg'), best = new Set(DIJ.pathEdges.map(e => e.id));
-  const grp = {};
-  DIJ.edges.forEach(e => { const k = e.from + '>' + e.to; (grp[k] = grp[k] || []).push(e); });
-  let h = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="${P.edge}"/></marker>
-           <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#10b981"/></marker></defs>`;
-  const labels = [];
-  Object.values(grp).forEach(list => list.forEach((e, k) => {
-    const [x1, y1] = NODE_POS[e.from], [x2, y2] = NODE_POS[e.to];
-    const off = (k - (list.length - 1) / 2) * 78;
-    const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2 + off + (list.length === 1 ? 0 : 0);
-    const sx = x1 + 34, ex = x2 - 36;
-    const isBest = best.has(e.id);
-    h += `<path d="M${sx},${y1} Q${cx},${cy} ${ex},${y2}" fill="none" stroke="${isBest ? '#10b981' : P.edge}" stroke-width="${isBest ? 4.5 : 1.8}" ${e.bus ? 'stroke-dasharray="6 5"' : ''} opacity="${isBest ? 1 : .75}" marker-end="url(#${isBest ? 'arrB' : 'arr'})"><title>${e.name}: ${Math.round(e.price)} € billete · ${e.hours} h · puntuación ${Math.round(e.cost)}</title></path>`;
-    labels.push({ x: (sx + 2 * cx + ex) / 4, y: (y1 + 2 * cy + y2) / 4, e, isBest });
-  }));
-  labels.forEach(({ x, y, e, isBest }) => {
-    h += `<g font-size="11" text-anchor="middle" style="paint-order:stroke" stroke="${P.bg}" stroke-width="4" stroke-linejoin="round">
-      <text x="${x}" y="${y - 3}" fill="${isBest ? '#059669' : P.text}" font-weight="700">${e.name}</text>
-      <text x="${x}" y="${y + 11}" fill="${isBest ? '#059669' : P.text}" font-weight="800">${Math.round(e.cost)}</text></g>`;
-  });
-  Object.keys(NODE_POS).forEach(n => {
-    const [x, y] = NODE_POS[n], onPath = n === 'BCN0' || DIJ.pathEdges.some(e => e.to === n);
-    h += `<g><ellipse cx="${x}" cy="${y}" rx="38" ry="24" fill="${P.node}" stroke="${onPath ? '#10b981' : P.nodeStroke}" stroke-width="${onPath ? 3 : 1.5}"/>
-      <text x="${x}" y="${y - 2}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${P.ink}">${nodeName(n)}</text>
-      <text x="${x}" y="${y + 12}" text-anchor="middle" font-size="10" fill="${P.text}">acum. ${isFinite(DIJ.dist[n]) ? Math.round(DIJ.dist[n]) : '∞'}</text></g>`;
-  });
-  h += `<text x="12" y="378" font-size="10.5" fill="${P.text}">Valores en las aristas = puntuación en «euros equivalentes» (precio + maleta + traslado + horas×valor/h + riesgo). Verde = camino óptimo.</text>`;
-  svg.innerHTML = h;
-
-  const w = DIJ.pathEdges, money = w.reduce((s, e) => s + e.money, 0), hrs = w.reduce((s, e) => s + e.hours, 0);
-  const pkg = Object.entries(PACKAGES).find(([, ids]) => ids.join() === w.map(e => e.id).join());
-  $('graphSummary').innerHTML = `🏆 <b>Camino óptimo:</b> ${w.map(e => `<span class="chip bg-emerald-100 text-emerald-800">${e.name}</span>`).join(' ➜ ')}<br>
-    <span class="text-xs text-slate-500">Precio real ${eur(money)} / persona · ${hrs} h · puntuación ${Math.round(DIJ.total)}${pkg ? ' · coincide con la tarjeta «' + routeById(pkg[0]).name + '»' : ' · es una <b>combinación libre</b> que no coincide con ninguna tarjeta'}</span>`;
-
-  $('traceTable').innerHTML = `<tr><th>Paso</th><th>Nodo fijado</th><th>Acum.</th><th>Aristas relajadas</th></tr>` +
-    DIJ.trace.map((t, i) => `<tr><td>${i + 1}</td><td style="white-space:normal"><b>${nodeName(t.node)}</b></td><td>${Math.round(t.d)}</td>
-      <td style="text-align:left;white-space:normal">${t.relax.length ? t.relax.map(r => `<div>${r.e.name} → ${nodeName(r.e.to)}: <b>${Math.round(r.alt)}</b> ${r.improved ? '<span style="color:#059669">✔ mejora</span>' : '<span style="opacity:.6">✖ no mejora</span>'}</div>`).join('') : '<i>destino final</i>'}</td></tr>`).join('');
-
-  const combos = allCombos(DIJ.edges), ids = c => c.p.map(e => e.id).join();
-  $('comboTable').innerHTML = `<tr><th>#</th><th>Combinación</th><th>€/pers.</th><th>Horas</th><th>Punt.</th></tr>` +
-    combos.slice(0, 8).map((c, i) => {
-      const pk = Object.entries(PACKAGES).find(([, v]) => v.join() === ids(c));
-      return `<tr><td>${i + 1}</td><td style="text-align:left;white-space:normal">${c.p.map(e => e.name).join(' · ')}${pk ? ` <span class="chip bg-blue-100 text-blue-800">tarjeta ${routeById(pk[0]).short}</span>` : ''}</td><td>${Math.round(c.money)}</td><td>${c.hours}</td><td><b>${Math.round(c.cost)}</b></td></tr>`;
-    }).join('') + `<tr><td colspan="5" style="text-align:left;white-space:normal;opacity:.7">${combos.length} combinaciones posibles en total.</td></tr>`;
-}
-
-/* =====================================================================
-   PERCENTILES E HISTORIAL
-   ===================================================================== */
-let pctChart, histChart;
-const PCT = { route: 'BCN-ASU', forceSim: false, today: null };
-const REF_PRICE = { 'BCN-ASU': 817, 'BCN-EZE': 880, 'GRU-BCN': 796 };
-function pctCont(arr, q) {
-  const s = [...arr].sort((a, b) => a - b); if (!s.length) return null;
-  const pos = (s.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
-  return s[lo] + (s[hi] - s[lo]) * (pos - lo);
-}
-function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function simSeries(id, base) {
-  const rnd = mulberry32([...id].reduce((s, c) => s * 31 + c.charCodeAt(0), 7)), out = [];
-  let x = base;
-  for (let i = 0; i < 180; i++) {
-    const noise = (rnd() + rnd() + rnd() - 1.5) * 0.09 * base;
-    x += 0.1 * (base - x) + noise;
-    if (rnd() < 0.03) x -= 0.12 * base;            // ofertas puntuales
-    if (i > 140) x += 0.004 * base;                // sube al acercarse la fecha
-    x = Math.max(0.6 * base, x); out.push(Math.round(x));
-  }
-  return out;
-}
-function renderPercentiles() {
-  const id = PCT.route, histRaw = state.history[id] || [], hist = histRaw.map(x => x[1]);
-  const real = !PCT.forceSim && hist.length >= 5;
-  const base = state.monitor[id]?.price ?? REF_PRICE[id];
-  const series = real ? hist : simSeries(id, base);
-  const labels = real ? histRaw.map(x => x[0]) : series.map((_, i) => `D${i - series.length + 1}`);
-  const q = { p10: pctCont(series, .1), p20: pctCont(series, .2), p50: pctCont(series, .5), p80: pctCont(series, .8) };
-  $('pctRoute').value = id; $('pctSim').checked = PCT.forceSim;
-  $('pctSource').textContent = real ? `📡 Datos reales del monitor · ${series.length} mediciones` : (hist.length ? `🧪 Simulación (solo ${hist.length} mediciones reales; hacen falta 5)` : '🧪 Simulación ilustrativa de 180 días');
-  $('pctSource').className = 'chip ' + (real ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
-
-  const lo = Math.min(...series), hi = Math.max(...series);
-  const sl = $('todaySlider'); sl.min = Math.floor(lo * 0.8); sl.max = Math.ceil(hi * 1.15);
-  if (PCT.today == null) PCT.today = series[series.length - 1];
-  sl.value = PCT.today;
-  const rank = Math.round(series.filter(v => v <= PCT.today).length / series.length * 100);
-  let verdict;
-  if (PCT.today <= q.p20) verdict = '<span class="text-emerald-600 font-bold">🟢 Zona de compra</span>: está entre el 20 % más barato.';
-  else if (PCT.today <= q.p50) verdict = '<span class="text-blue-600 font-bold">🔵 Precio normal-bajo</span>: aceptable, quizá puedas esperar.';
-  else if (PCT.today <= q.p80) verdict = '<span class="text-amber-600 font-bold">🟠 Precio normal-alto</span>: mejor esperar si hay margen.';
-  else verdict = '<span class="text-rose-600 font-bold">🔴 Caro</span>: está entre el 20 % más caro.';
-  $('todayVal').textContent = eur(PCT.today);
-  $('todayVerdict').innerHTML = `Percentil <b>${rank}</b> · ${verdict}`;
-  const meta = { 'BCN-ASU': ['BCN → ASU (ida)', 'BCN', 'ASU', '2027-01-03'], 'BCN-EZE': ['BCN → EZE (ida)', 'BCN', 'EZE', '2027-01-03'], 'GRU-BCN': ['GRU → BCN (vuelta)', 'GRU', 'BCN', '2027-01-31'] }[id];
-  $('tgPreview').textContent = PCT.today <= q.p20
-    ? `📉 BAJADA DE TARIFA (zona de compra)\n• Ruta: ${meta[0]}\n• Fecha: ${meta[3]}\n• Precio visto: ${PCT.today.toFixed(2)} € · umbral P20: ${q.p20.toFixed(2)} €\n• Mediciones: ${series.length}\n• Verificar en Google Flights\nPrecio en caché de Aviasales: confirma antes de comprar.`
-    : `(Con ${PCT.today.toFixed(0)} € no se enviaría ningún aviso)\n\nEl umbral de compra P20 es ${q.p20.toFixed(2)} €.\nMueve el deslizador por debajo de ese precio\npara ver cómo sería el mensaje.`;
-
-  const P = pal();
-  if (pctChart) pctChart.destroy();
-  const line = (label, v, color, dash) => ({ label, data: series.map(() => v), borderColor: color, borderDash: dash, borderWidth: 1.6, pointRadius: 0, fill: false });
-  pctChart = new Chart($('pctChart'), { type: 'line', data: { labels, datasets: [
-      { label: 'Precio (€)', data: series, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,.1)', fill: true, tension: .25, pointRadius: real ? 3 : 0, borderWidth: 2 },
-      line(`P10 ${Math.round(q.p10)}`, q.p10, '#94a3b8', [2, 4]), line(`P20 compra ${Math.round(q.p20)}`, q.p20, '#16a34a', [6, 4]),
-      line(`P50 ${Math.round(q.p50)}`, q.p50, '#3b82f6', [6, 4]), line(`P80 ${Math.round(q.p80)}`, q.p80, '#ef4444', [6, 4]),
-      { label: 'Hoy', data: series.map(() => PCT.today), borderColor: '#f59e0b', borderWidth: 1.5, pointRadius: 0, borderDash: [1, 3], fill: false } ] },
-    options: { responsive: true, maintainAspectRatio: false, animation: false, scales: { x: { ticks: { maxTicksLimit: 8 } } }, plugins: { legend: { labels: { boxWidth: 14, font: { size: 10 } } } } } });
-
-  const bins = 12, step = (hi - lo) / bins || 1, counts = Array(bins).fill(0);
-  series.forEach(v => counts[Math.min(bins - 1, Math.floor((v - lo) / step))]++);
-  if (histChart) histChart.destroy();
-  histChart = new Chart($('histChart'), { type: 'bar', data: { labels: counts.map((_, i) => Math.round(lo + step * i)),
-      datasets: [{ label: 'Nº de días', data: counts, backgroundColor: counts.map((_, i) => lo + step * (i + 1) <= q.p20 + step ? '#10b981' : (isDark() ? '#5b6f99' : '#94a3b8')), borderRadius: 3 }] },
-    options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, title: { display: true, text: 'Distribución de precios (verde = zona de compra)', font: { size: 11 } } } } });
-}
-
-/* =====================================================================
-   DESGLOSE PUERTA A PUERTA
-   ===================================================================== */
-function renderBreakdown() {
-  const flex = ctx.flex, stopTax = ctx.stop > 0 ? 22 : 0;
-  $('breakTable').innerHTML = `<tr><th>Ruta</th><th>Ida</th><th>Regional ida</th><th>Regional vuelta</th><th>Vuelta</th><th>Tasa stopover</th><th>Flexib.</th><th>Billetes</th><th>🧳 Maletas</th><th>🚕 Traslados</th><th>Real €/pers.</th><th>Total reserva</th><th>Horas</th><th>⏳ Tiempo</th><th>⚠️ Riesgo</th><th>Puntuación</th></tr>` +
-    lastComputed.map((r, i) => {
-      const L = k => priceOf(r, r.legs.find(l => l.key === k));
-      return `<tr${i === 0 ? ' style="font-weight:700"' : ''}><td>${i === 0 ? '★ ' : ''}${r.short}</td><td>${eur(L('out'))}</td><td>${eur(L('regO'))}</td><td>${eur(L('regB'))}</td><td>${eur(L('in'))}</td><td>${eur(stopTax)}</td><td>${eur(flex)}</td>
-        <td>${eur(r.tickets)}</td><td>${eur(r.bagsPerPax)}</td><td>${eur(r.groundPerPax)}</td><td><b>${eur(r.perPax)}</b></td><td>${eur(r.total)}</td><td>${r.hours}</td><td>${eur(r.hours * ctx.tv)}</td><td>${eur(ctx.rv)}</td><td><b>${Math.round(r.score)}</b></td></tr>`;
-    }).join('');
-}
-
-/* =====================================================================
-   PESTAÑAS DEL LABORATORIO
-   ===================================================================== */
-let advTab = 'ajustes';
-function showTab(t) {
-  advTab = t;
-  document.querySelectorAll('#advTabs .tab-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  document.querySelectorAll('.adv-tab').forEach(p => p.classList.toggle('hidden', p.dataset.tab !== t));
-  renderAdvanced();
-}
-function renderAdvanced() {
-  if ($('advancedPanel').classList.contains('hidden')) return;
-  if (advTab === 'grafo') renderGraph();
-  else if (advTab === 'percentiles') renderPercentiles();
-  else if (advTab === 'desglose') renderBreakdown();
-  else if (advTab === 'datos') $('dataJson').textContent = state.monitorRaw ? JSON.stringify(state.monitorRaw, null, 2) : 'Todavía no hay datos del monitor.\n(Se crearán cuando se ejecute el workflow con el token configurado.)';
-}
-
-/* =====================================================================
-   MAPA: GLOBO / PLANO
-   ===================================================================== */
-const GLOBE = { mode: 'globe', rot: [28, -8], showAlt: true, showOpt: false, focus: 'auto', land: null };
-const ROUTE_COLOR = { asu: '#10b981', ita: '#3b82f6', level: '#a855f7' };
-const AIRPORTS = { BCN: [2.078, 41.297], MAD: [-3.563, 40.472], FCO: [12.239, 41.8], EZE: [-58.536, -34.822], AEP: [-58.416, -34.559], ASU: [-57.52, -25.24], RES: [-59.056, -27.45], CNQ: [-58.762, -27.445], GRU: [-46.473, -23.435] };
-const GEO = {
-  asu:   [['BCN','MAD','ASU'], ['ASU','DEST'], ['DEST','ASU','GRU'], ['GRU','MAD','BCN']],
-  ita:   [['BCN','FCO','EZE'], ['EZE','AEP','DEST'], ['DEST','GRU'], ['GRU','FCO','BCN']],
-  level: [['BCN','EZE'], ['EZE','AEP','DEST'], ['DEST','GRU'], ['GRU','BCN']]
-};
-const LABEL_OFF = { BCN: [7, -6, 'start'], MAD: [-7, -6, 'end'], FCO: [8, 13, 'start'], EZE: [-8, 12, 'end'], ASU: [8, -4, 'start'], RES: [-8, 3, 'end'], CNQ: [8, 12, 'start'], GRU: [8, 12, 'start'] };
-const coordOf = c => AIRPORTS[c === 'DEST' ? ctx.dest : c];
-const VIEWS = { atlantico: [28, -8], europa: [-5, -40], sudamerica: [56, 24] };
-
-function setMapMode(m) { GLOBE.mode = m; $('btnGlobe').classList.toggle('on', m === 'globe'); $('btnFlat').classList.toggle('on', m === 'flat'); renderGlobe(); }
-function setView(v) {
-  GLOBE.mode = 'globe'; $('btnGlobe').classList.add('on'); $('btnFlat').classList.remove('on');
-  const from = GLOBE.rot.slice(), to = VIEWS[v], t0 = performance.now();
-  (function step(now) {
-    const k = Math.min(1, (now - t0) / 600), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-    GLOBE.rot = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e]; renderGlobe();
-    if (k < 1) requestAnimationFrame(step);
-  })(performance.now());
-}
-function attachDrag(svg) {
-  let last = null;
-  svg.on('pointerdown', e => { if (GLOBE.mode !== 'globe') return; last = [e.clientX, e.clientY]; svg.node().setPointerCapture(e.pointerId); svg.classed('cursor-grabbing', true); });
-  svg.on('pointermove', e => { if (!last) return; const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY];
-    GLOBE.rot = [GLOBE.rot[0] + dx * 0.35, Math.max(-70, Math.min(70, GLOBE.rot[1] - dy * 0.35))]; renderGlobe(); });
-  svg.on('pointerup pointercancel', () => { last = null; svg.classed('cursor-grabbing', false); });
-}
-
-function renderGlobe() {
-  const box = $('globeBox'); if (!box) return;
-  if (!window.d3) { box.innerHTML = '<p class="p-6 text-sm text-slate-500">No se pudo cargar la librería del mapa (¿sin conexión a internet?). El resto de la página funciona igual.</p>'; return; }
-  const W = 800, H = 460, P = pal();
-  let svg = d3.select('#globeSvg');
-  if (svg.empty()) { box.innerHTML = `<svg id="globeSvg" viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none cursor-grab" style="touch-action:none"></svg>`; svg = d3.select('#globeSvg'); attachDrag(svg); }
-  svg.selectAll('*').remove();
-  svg.style('background', P.bg);
-  const globe = GLOBE.mode === 'globe';
-  const proj = globe ? d3.geoOrthographic().scale(212).translate([W / 2, H / 2]).rotate(GLOBE.rot).clipAngle(90) : d3.geoNaturalEarth1();
-  if (!globe) proj.fitExtent([[12, 12], [W - 12, H - 12]], { type: 'MultiPoint', coordinates: [[-88, -46], [32, 58], [-88, 58], [32, -46]] });
-  const path = d3.geoPath(proj);
-  svg.classed('cursor-grab', globe);
-  svg.append('path').datum({ type: 'Sphere' }).attr('d', path).attr('fill', P.ocean).attr('stroke', P.nodeStroke).attr('stroke-width', 1);
-  svg.append('path').datum(d3.geoGraticule10()).attr('d', path).attr('fill', 'none').attr('stroke', P.graticule).attr('stroke-width', .6);
-  if (GLOBE.land) svg.append('path').datum(GLOBE.land).attr('d', path).attr('fill', P.land).attr('stroke', P.landStroke).attr('stroke-width', .4);
-
-  const seg = (codes, cls, color, w, op, title, dash) => {
-    for (let i = 0; i < codes.length - 1; i++) {
-      const a = coordOf(codes[i]), b = coordOf(codes[i + 1]);
-      const p = svg.append('path').datum({ type: 'LineString', coordinates: [a, b] }).attr('d', path).attr('fill', 'none')
-        .attr('stroke', color).attr('stroke-width', w).attr('stroke-opacity', op).attr('stroke-linecap', 'round').attr('class', cls);
-      if (dash) p.attr('stroke-dasharray', dash);
-      p.append('title').text(title);
-    }
-  };
-  const focusId = GLOBE.focus === 'auto' ? (lastComputed[0] && lastComputed[0].id) : GLOBE.focus;
-  if (GLOBE.showOpt && DIJ) DIJ.pathEdges.forEach(e => seg(e.via, '', '#f59e0b', 9, .28, 'Combinación óptima (Dijkstra)'));
-  lastComputed.slice().reverse().forEach(r => {
-    const focus = r.id === focusId;
-    if (!focus && !GLOBE.showAlt) return;
-    GEO[r.id].forEach((codes, i) => {
-      const leg = r.legs[i], bus = leg.icon === '🚌';
-      seg(codes, focus && !bus ? 'arc-fly' : '', ROUTE_COLOR[r.id], focus ? 3 : 1.6, focus ? 1 : .5, `${r.short}: ${leg.label} · ${leg.carrier} · ${eur(priceOf(r, leg))}`, bus ? '3 5' : null);
-    });
-  });
-  if (GLOBE.showOpt && DIJ) DIJ.pathEdges.forEach(e => seg(e.via, '', '#f59e0b', 2, .95, 'Combinación óptima (Dijkstra): ' + e.name, e.bus ? '3 5' : null));
-
-  const center = [-GLOBE.rot[0], -GLOBE.rot[1]], seen = new Set();
-  Object.values(GEO).flat().flat().forEach(c => seen.add(c === 'DEST' ? ctx.dest : c));
-  seen.forEach(code => {
-    const c = AIRPORTS[code]; if (globe && d3.geoDistance(c, center) > Math.PI / 2 - 0.02) return;
-    const pt = proj(c); if (!pt) return;
-    const main = !['AEP', 'MAD', 'FCO'].includes(code);
-    svg.append('circle').attr('cx', pt[0]).attr('cy', pt[1]).attr('r', main ? 4.2 : 3).attr('fill', P.ink).attr('stroke', P.bg).attr('stroke-width', 1.5)
-      .append('title').text(code);
-    if (LABEL_OFF[code]) {
-      const [dx, dy, anchor] = LABEL_OFF[code];
-      svg.append('text').attr('x', pt[0] + dx).attr('y', pt[1] + dy).attr('text-anchor', anchor).attr('font-size', 11).attr('font-weight', 800).attr('fill', P.ink)
-        .style('paint-order', 'stroke').attr('stroke', P.bg).attr('stroke-width', 3.5).attr('stroke-linejoin', 'round').text(code);
-    }
-    if (code === 'GRU' && ctx.stop > 0) {
-      svg.append('circle').attr('cx', pt[0]).attr('cy', pt[1]).attr('r', 10).attr('fill', 'none').attr('stroke', '#f59e0b').attr('stroke-width', 2.2)
-        .append('title').text(`Stopover: ${ctx.stop} noches en São Paulo`);
-    }
-  });
-  // leyenda
-  const sel = (id) => GLOBE.focus === id ? 'ring-2 ring-emerald-500' : '';
-  $('globeLegend').innerHTML = `<button class="map-btn ${GLOBE.focus === 'auto' ? 'on' : ''}" onclick="GLOBE.focus='auto';renderGlobe()">★ Recomendada</button>` +
-    lastComputed.map((r, i) => `<button class="map-btn ${GLOBE.focus === r.id ? 'on' : ''}" onclick="GLOBE.focus='${r.id}';renderGlobe()" title="Destacar esta ruta">
-      <span style="display:inline-block;width:.6rem;height:.6rem;border-radius:9999px;background:${ROUTE_COLOR[r.id]};margin-right:.3rem"></span>${i === 0 ? '★ ' : ''}${r.short} · ${eur(r.total)}</button>`).join('');
-}
-function loadWorld() {
-  if (!window.d3 || !window.topojson) return;
-  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r => r.json())
-    .then(t => { GLOBE.land = topojson.feature(t, t.objects.countries); renderGlobe(); }).catch(() => {});
-}
-
+/* ===== Inicio ===== */
 applyTheme(isDark() ? 'dark' : 'light', false);
-$('bagsCount').textContent = state.bags;
-recalculate();
-loadRepoData();
-loadWorld();
-if (!state.helpSeen) $('helpPanel').classList.remove('hidden');
+syncTripFields(); recalc(); renderEditor();
+loadRepoData(); loadWorld();
+if (!localStorage.getItem('aerooptima.help6')) { $('helpPanel').classList.remove('hidden'); localStorage.setItem('aerooptima.help6', '1'); }
 </script>
 </body>
 </html>

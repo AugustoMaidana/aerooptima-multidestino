@@ -19,6 +19,23 @@ ROUTES = [
 ]
 
 
+def load_routes():
+    """Usa monitor_routes.json (exportado desde la web) si existe; si no, las rutas por defecto."""
+    try:
+        with open("monitor_routes.json", encoding="utf-8") as f:
+            data = json.load(f)
+        out = []
+        for x in data[:30]:
+            if all(isinstance(x.get(k), str) for k in ("id", "origin", "dest", "date")):
+                out.append({"id": x["id"][:40], "origin": x["origin"][:3].upper(), "dest": x["dest"][:3].upper(),
+                            "date": x["date"], "baseline": 0.0, "label": str(x.get("label", x["id"]))[:60]})
+        if out:
+            return out
+    except (OSError, ValueError, AttributeError):
+        pass
+    return ROUTES
+
+
 def percentile_cont(values, q):
     """Igual que percentile_cont(q) de SQL: interpolación lineal entre los valores ordenados."""
     s = sorted(values)
@@ -90,7 +107,7 @@ def main():
     if not TRAVELPAYOUTS_TOKEN:
         print("Sin TRAVELPAYOUTS_TOKEN: no se registran precios.")
 
-    for r in ROUTES:
+    for r in load_routes():
         price = fetch_price(r)
         if price is None:
             print(f"{r['id']}: sin datos de precio hoy")
