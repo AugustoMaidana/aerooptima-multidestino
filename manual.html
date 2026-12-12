@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AeroOptima · Manual y tutorial</title>
+<style>
+:root{--bg:#f1f5f9;--fg:#0f172a;--card:#fff;--bd:#e2e8f0;--mut:#475569;--ac:#10b981;--code:#0f172a}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1120;--fg:#e2e8f0;--card:#101a2f;--bd:#26365a;--mut:#b4c0d4}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+header{background:linear-gradient(135deg,#0b1220,#1e293b);color:#fff;padding:2rem 1rem}
+.w{max-width:56rem;margin:0 auto;padding:0 1rem}header .w{padding:0}
+h1{margin:.2rem 0;font-size:1.8rem}h2{margin:0 0 .6rem;font-size:1.35rem}h3{margin:1.2rem 0 .3rem;font-size:1.05rem}
+section{background:var(--card);border:1px solid var(--bd);border-radius:1rem;padding:1.3rem;margin:1rem 0}
+a{color:#059669}.btn{display:inline-block;background:var(--ac);color:#fff;padding:.5rem 1rem;border-radius:.6rem;text-decoration:none;font-weight:800}
+nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}nav a{border:1px solid var(--bd);background:var(--card);padding:.3rem .7rem;border-radius:.6rem;text-decoration:none;font-weight:700;font-size:.85rem}
+.step{display:flex;gap:.8rem;margin:.9rem 0}.n{flex:none;width:2rem;height:2rem;border-radius:9999px;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:900}
+.tip{background:rgba(16,185,129,.12);border-left:4px solid var(--ac);padding:.6rem .9rem;border-radius:.5rem;margin:.8rem 0}
+.warn{background:rgba(245,158,11,.14);border-left:4px solid #f59e0b;padding:.6rem .9rem;border-radius:.5rem;margin:.8rem 0}
+code,pre{background:#0f172a;color:#d1fae5;border-radius:.4rem;font-size:.85rem}code{padding:.1rem .35rem}pre{padding:.8rem;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid var(--bd);padding:.4rem .6rem;text-align:left;vertical-align:top}th{background:rgba(100,116,139,.12)}
+.mut{color:var(--mut)}
+</style></head><body>
+<header><div class="w"><a href="index.html" class="btn">← Volver a la herramienta</a><h1>📖 Manual y tutorial de AeroOptima</h1><p style="margin:0;opacity:.8">Planifica un viaje con escalas y stopovers, compara el precio real y vigila los precios cada día.</p></div></header>
+<div class="w">
+<nav><a href="#que">Qué es</a><a href="#rapido">Inicio rápido</a><a href="#tutorial">Tutorial paso a paso</a><a href="#conceptos">Conceptos</a><a href="#mapa">Leer el mapa</a><a href="#monitor">Monitor de precios</a><a href="#avanzado">Laboratorio</a><a href="#faq">Preguntas y problemas</a></nav>
+
+<section id="que"><h2>¿Qué es AeroOptima?</h2>
+<p>Una herramienta gratuita para <b>comparar formas de hacer un viaje</b> (directo, con conexiones, con stopovers…) y quedarte con la mejor según el <b>coste real</b>: no solo el billete, sino también maletas, traslados, hotel del stopover, el valor de tu tiempo y el riesgo de reservas separadas.</p>
+<p class="mut">No vende billetes ni consulta precios en directo: tú introduces los precios (o los trae el monitor automático) y la herramienta calcula y compara. Antes de comprar, confirma siempre en Google Flights o la web de la aerolínea.</p></section>
+
+<section id="rapido"><h2>⚡ Inicio rápido (2 minutos)</h2>
+<div class="step"><div class="n">1</div><div>Pulsa <b>Ejemplo Argentina</b> (sección 1) para ver una herramienta ya rellena y entender cómo funciona.</div></div>
+<div class="step"><div class="n">2</div><div>Baja a <b>3 · Comparativa</b>: verás las alternativas ordenadas de mejor a peor con su precio total y por persona.</div></div>
+<div class="step"><div class="n">3</div><div>Pulsa <b>＋ Nuevo viaje</b> y rellena tu origen, destino, fechas, pasajeros y maletas.</div></div>
+<div class="step"><div class="n">4</div><div>En <b>2 · Alternativas</b> pon el precio de cada tramo (consúltalo en Google Flights con el botón «Buscar»).</div></div>
+<div class="step"><div class="n">5</div><div>Mira la <b>comparativa</b>, el <b>mapa</b> y, si quieres, pulsa 🔗 <b>Compartir</b> para enviar el viaje a alguien.</div></div></section>
+
+<section id="tutorial"><h2>🧭 Tutorial paso a paso</h2>
+<p>Vamos a planificar un viaje de ejemplo: <b>Madrid → Lima</b>, 2 personas, 2 maletas, comparando un vuelo directo contra otro con <b>stopover de 3 noches en Bogotá</b>.</p>
+
+<h3>Paso 1 · Define el viaje (sección 1)</h3>
+<ul><li><b>Origen</b>: escribe «Madrid» o «MAD» y elige de la lista. Si tu ciudad no aparece, escribe el nombre: se aceptará como «lugar personalizado» (no saldrá en el mapa ni en el monitor).</li>
+<li><b>Destino</b>: «Lima» (LIM).</li>
+<li><b>Fechas</b> en formato <code>dd/mm/aaaa</code>, por ejemplo <code>10/03/2027</code> y <code>24/03/2027</code>. Desmarca «ida y vuelta» si es solo ida.</li>
+<li><b>Pasajeros</b> y <b>maletas facturadas</b> (total del grupo) con los botones − y +.</li>
+<li><b>Prioridad</b>: 💸 barato (te importa poco el tiempo), ⚖️ equilibrado o 🛋️ comodidad (penaliza esperas y riesgos).</li>
+<li><i>Más opciones</i>: si vuelves desde otra ciudad (por ejemplo, llegas a Lima y regresas desde Cusco), rellena «Regreso sale de».</li></ul>
+
+<h3>Paso 2 · Crea la primera alternativa: vuelo directo (sección 2)</h3>
+<ol><li>Pulsa <b>＋ Directo</b>. Aparece una pestaña con un tramo de ida y otro de vuelta.</li>
+<li>Rellena <b>Compañía</b>, <b>€ por persona</b> y <b>Duración (h)</b> de cada tramo.</li>
+<li>Abre <b>Más detalles</b> y pon <b>€ por maleta</b> (la tarifa de esa aerolínea).</li>
+<li>Pulsa <b>Google Flights ↗</b> sobre el tramo para consultar el precio real en esa fecha.</li></ol>
+
+<h3>Paso 3 · Añade una alternativa con stopover</h3>
+<ol><li>Pulsa <b>＋ Con stopover</b>. Se crea una pestaña con una parada en cada sentido.</li>
+<li>En la caja amarilla escribe la <b>ciudad</b> («Bogotá»), las <b>noches</b> (3), el <b>hotel por noche</b> (por habitación; se calcula 1 habitación cada 2 personas) y las <b>tasas</b> si las hay.</li>
+<li>Ajusta el precio de cada tramo (Madrid→Bogotá y Bogotá→Lima, y los de vuelta).</li>
+<li>Si compras los tramos en reservas separadas marca <b>reserva aparte</b>: la herramienta avisará del riesgo si la espera es corta.</li></ol>
+<div class="tip">💡 Una <b>conexión</b> es una escala corta del mismo viaje (horas). Un <b>stopover</b> es una parada voluntaria de varios días. Puedes añadir más con los botones <b>＋ Conexión</b> y <b>＋ Stopover</b> bajo cada sentido, y quitarlas con ✕.</div>
+
+<h3>Paso 4 · Lee la comparativa (sección 3)</h3>
+<ul><li>Cada tarjeta muestra el total, el precio por persona, las horas y una barra con el reparto del gasto (billetes, maletas, traslados, stopover/hotel).</li>
+<li>Insignias: 🏆 mejor puntuación · 💸 más barata · ⚡ más rápida · ⚠️ billetes separados.</li>
+<li>«Avisos y lista de comprobación» resume qué verificar antes de comprar.</li>
+<li>La <b>puntuación</b> son «euros equivalentes»: precio por persona + horas × valor del tiempo + penalización por riesgo. <b>Menor = mejor</b>.</li></ul>
+
+<h3>Paso 5 · Busca y actualiza precios</h3>
+<ul><li><b>🔎 Buscar vuelos</b>: tabla con enlaces a Google Flights, Skyscanner y Kayak para cada tramo.</li>
+<li><b>🔄 Actualizar precios</b>: vuelve a leer los precios que dejó el monitor automático (ver <a href="#monitor">Monitor</a>).</li></ul>
+
+<h3>Paso 6 · Mapa, compartir y guardar</h3>
+<ul><li>Sección 4: mapa con tus rutas (ver <a href="#mapa">Leer el mapa</a>).</li>
+<li>🔗 <b>Compartir</b> copia un enlace con todo el viaje; quien lo abra verá exactamente lo mismo.</li>
+<li>Tu viaje se guarda solo en el navegador. «Exportar viaje» (Avanzado → Datos) descarga una copia en JSON.</li></ul></section>
+
+<section id="conceptos"><h2>📚 Conceptos clave</h2>
+<table><tr><th>Término</th><th>Significado</th></tr>
+<tr><td>Alternativa</td><td>Una forma completa de hacer el viaje (ida y vuelta, con sus escalas).</td></tr>
+<tr><td>Conexión</td><td>Escala corta entre dos tramos del viaje. Se espera unas horas.</td></tr>
+<tr><td>Stopover</td><td>Parada voluntaria de varios días en una ciudad intermedia (a veces casi gratis y con mejor precio total).</td></tr>
+<tr><td>Tramo</td><td>Un trayecto entre dos ciudades: vuelo, bus, tren o barco.</td></tr>
+<tr><td>Billete separado</td><td>Tramo comprado por aparte. Si el anterior se retrasa, no estás protegido.</td></tr>
+<tr><td>Valor del tiempo (€/h)</td><td>Cuánto «cuesta» para ti cada hora de viaje o espera. Súbelo para favorecer rutas rápidas.</td></tr>
+<tr><td>Penalización de riesgo</td><td>Euros que se suman por cada conexión con billetes separados y sin noche de margen.</td></tr>
+<tr><td>Margen mínimo (h)</td><td>Espera mínima recomendable entre tramos con billetes separados; por debajo se muestra un aviso.</td></tr>
+<tr><td>Puntuación</td><td>Precio por persona + horas × valor del tiempo + riesgos. Menor es mejor.</td></tr>
+<tr><td>Percentil 20 (P20)</td><td>Precio por debajo del cual está el 20 % más barato de tu historial: la «zona de compra».</td></tr></table>
+<p class="mut">Cómo se calcula el coste: billetes × pasajeros + (€ por maleta × maletas) + traslados × pasajeros + tasas y hotel del stopover. Las horas incluyen la duración de cada tramo más las esperas (no cuentan las noches de stopover).</p></section>
+
+<section id="mapa"><h2>🌍 Leer el mapa</h2>
+<table><tr><th>Símbolo</th><th>Significa</th></tr>
+<tr><td>Línea <b>continua</b> + flecha <b>rellena</b> ➤</td><td><b>IDA</b>: sentido origen → destino.</td></tr>
+<tr><td>Línea <b>discontinua</b> + flecha <b>hueca</b></td><td><b>VUELTA</b>: sentido de regreso.</td></tr>
+<tr><td>Línea <b>punteada</b></td><td>Bus, tren o barco (los vuelos van con línea normal o discontinua).</td></tr>
+<tr><td>Anillo naranja</td><td>Stopover (parada de varios días).</td></tr>
+<tr><td>Color</td><td>Identifica la alternativa. La recomendada va más gruesa; las demás, atenuadas.</td></tr></table>
+<p>Con <b>➤ Solo ida</b>, <b>↩ Solo vuelta</b> o <b>⇄ Ambas</b> filtras el sentido. Arrastra el globo para girarlo, usa los botones de región o cambia a <b>Plano</b>. Pasa el ratón sobre una línea para ver compañía y precio. Toca un botón de alternativa para destacarla.</p></section>
+
+<section id="monitor"><h2>📡 Monitor automático de precios</h2>
+<p>Una tarea de GitHub Actions consulta cada día (08:00 UTC) los precios en caché de Aviasales (Travelpayouts) para los vuelos que le indiques, los guarda con su historial y te avisa por <b>Telegram</b> solo cuando merece la pena (mínimo histórico o zona de compra P20).</p>
+<h3>Vigilar los vuelos de tu viaje</h3>
+<ol><li>En la herramienta: <b>⚙️ Avanzado → 🧩 Datos y monitor → Copiar monitor_routes.json</b>.</li>
+<li>En GitHub, en tu repositorio: <b>Add file → Create new file</b>, nómbralo <code>monitor_routes.json</code> y pega el contenido (si ya existe, edítalo). Pulsa <b>Commit changes</b>.</li>
+<li>Ve a <b>Actions → Monitor Diario AeroOptima → Run workflow</b> (o usa «⚡ Ejecutar el monitor ahora» en 🔎 Buscar vuelos).</li>
+<li>Cuando termine (tilde verde), vuelve a la herramienta y pulsa <b>🔄 Actualizar precios</b>. Los tramos que coincidan en origen, destino y fecha mostrarán 📡 y usarán el precio del monitor.</li></ol>
+<div class="warn">Las fechas del archivo <code>monitor_routes.json</code> van en formato <code>AAAA-MM-DD</code> porque es lo que exige la API; la herramienta las muestra como dd/mm/aaaa.</div>
+<ul><li>Si editas a mano el precio de un tramo, se respeta tu valor. Para volver al del monitor, pulsa «↺ Volver al precio del monitor» en «Más detalles».</li>
+<li>Con menos de 5 mediciones no hay umbral P20: aparece «recopilando datos».</li>
+<li>Son precios de <b>caché</b>: pueden diferir del precio real. Verifícalos siempre antes de comprar.</li>
+<li>Para cambiar de viaje, genera de nuevo el JSON y sustituye el archivo.</li></ul></section>
+
+<section id="avanzado"><h2>🔬 Laboratorio avanzado</h2>
+<ul><li><b>🎚️ Ajustes</b>: valor del tiempo, penalización de riesgo y margen mínimo.</li>
+<li><b>🕸️ Grafo y Dijkstra</b>: todos los tramos forman un grafo y el algoritmo de Dijkstra halla el camino de menor puntuación, <b>incluso mezclando tramos de alternativas distintas</b>. Verde = óptimo. Incluye la traza paso a paso y las mejores combinaciones.</li>
+<li><b>📈 Percentiles</b>: P10/P20/P50/P80 de un tramo y dónde está tu precio. Usa el historial real del monitor si hay ≥5 mediciones; si no, una simulación orientativa.</li>
+<li><b>🧾 Desglose</b>: tabla comparativa con todas las partidas del coste.</li>
+<li><b>🧩 Datos y monitor</b>: JSON para el monitor, exportar viaje y borrar todo.</li></ul></section>
+
+<section id="faq"><h2>❓ Preguntas y problemas</h2>
+<h3>¿Por qué no hay un botón que busque precios en directo?</h3><p>Porque la clave de la API de precios es secreta y no puede ir en una página pública. Por eso hay dos vías: enlaces de búsqueda (🔎) y el monitor diario (🔄).</p>
+<h3>Salió «Fecha no válida»</h3><p>Usa <code>dd/mm/aaaa</code> con una fecha real (por ejemplo 31/01/2027). Se conserva la fecha anterior.</p>
+<h3>Mi ciudad no está en la lista</h3><p>Escribe el nombre igualmente: funcionará para el cálculo, pero no aparecerá en el mapa ni en el monitor. Si hay un aeropuerto cercano en la lista, úsalo.</p>
+<h3>El monitor no actualiza mis tramos</h3><p>Comprueba que el origen, el destino y la <b>fecha</b> del tramo coinciden con una ruta de <code>monitor_routes.json</code>, que el workflow terminó en verde y que has pulsado 🔄. Si cambias la fecha del viaje, vuelve a exportar el JSON.</p>
+<h3>Perdí mi viaje</h3><p>Se guarda en este navegador. Si borras los datos del sitio se pierde: usa 🔗 Compartir o «Exportar viaje» como copia de seguridad.</p>
+<h3>Recibo demasiadas alertas de Telegram</h3><p>Solo se avisa si el precio cambió y es mínimo histórico o ≤ P20 (con ≥5 mediciones). Si aun así son muchas, reduce el número de rutas en <code>monitor_routes.json</code>.</p>
+<p class="mut">Herramienta de apoyo a la decisión: no sustituye la consulta final de precios, condiciones de equipaje, visados ni seguros.</p></section>
+</div></body></html>

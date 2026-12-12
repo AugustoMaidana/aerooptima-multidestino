@@ -1,0 +1,8 @@
+[
+  {"id": "BCN-ASU", "origin": "BCN", "dest": "ASU", "date": "2027-01-03", "label": "Barcelona → Asunción"},
+  {"id": "BCN-EZE", "origin": "BCN", "dest": "EZE", "date": "2027-01-03", "label": "Barcelona → Buenos Aires"},
+  {"id": "EZE-RES", "origin": "EZE", "dest": "RES", "date": "2027-01-03", "label": "Buenos Aires → Resistencia"},
+  {"id": "ASU-GRU", "origin": "ASU", "dest": "GRU", "date": "2027-01-31", "label": "Asunción → São Paulo"},
+  {"id": "RES-GRU", "origin": "RES", "dest": "GRU", "date": "2027-01-31", "label": "Resistencia → São Paulo"},
+  {"id": "GRU-BCN-2027-02-03", "origin": "GRU", "dest": "BCN", "date": "2027-02-03", "label": "São Paulo → Barcelona (tras stopover)"}
+]

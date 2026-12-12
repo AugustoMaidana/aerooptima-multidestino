@@ -11,7 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <style>
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; font-size:16.5px; scroll-padding-top:4rem; }
     body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background:#f1f5f9; color:#0f172a; }
     .card { background:#fff; border:1px solid #e2e8f0; border-radius:1rem; box-shadow:0 1px 2px rgba(15,23,42,.04), 0 6px 20px rgba(15,23,42,.05); }
     .hero { background: radial-gradient(900px 380px at 85% -10%, rgba(16,185,129,.28), transparent), radial-gradient(700px 300px at 0% 110%, rgba(59,130,246,.2), transparent), linear-gradient(135deg,#0b1220,#1e293b); }
@@ -118,6 +118,17 @@
     html.dark .rail { border-color:#2a3a5e; }
     html.dark .lbl { color:#93a1ba; }
     html.dark input[type=date], html.dark input[type=text], html.dark textarea { background-color:#15213a; color:#e2e8f0; border-color:#2a3a5e; color-scheme:dark; }
+      .sec-h { display:flex; align-items:center; gap:.6rem; }
+    .sec-n { width:1.9rem; height:1.9rem; border-radius:9999px; background:#10b981; color:#fff; display:grid; place-items:center; font-weight:900; font-size:.95rem; flex:none; }
+    .sec-sub { font-size:.85rem; color:#64748b; margin-top:.15rem; }
+    html.dark .sec-sub { color:#93a1ba; }
+    .navbar { position:sticky; top:0; z-index:40; background:rgba(241,245,249,.92); backdrop-filter:blur(8px); border-bottom:1px solid #e2e8f0; }
+    html.dark .navbar { background:rgba(10,17,32,.92); border-color:#1e2b47; }
+    .navbar a { font-size:.8rem; font-weight:800; padding:.45rem .8rem; border-radius:.6rem; white-space:nowrap; color:#475569; }
+    .navbar a:hover { background:#10b98118; color:#047857; }
+    html.dark .navbar a { color:#cbd5e1; }
+    .lg-line { display:inline-block; width:2.4rem; height:0; border-top:3px solid #475569; vertical-align:middle; margin-right:.3rem; }
+    .lg-line.dash { border-top-style:dashed; } .lg-line.dot { border-top-style:dotted; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -135,6 +146,7 @@
         <span id="syncStatus" class="text-xs bg-white/10 text-emerald-300 px-3 py-1.5 rounded-full" title="Estado del monitor automático de precios">📡 Precios manuales</span>
         <button onclick="shareLink()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition" title="Copia un enlace con tu viaje completo">🔗 Compartir</button>
         <button id="themeBtn" onclick="toggleTheme()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition" title="Modo claro / oscuro">🌙</button>
+        <a href="manual.html" target="_blank" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition">📖 Manual</a>
         <button onclick="toggleHelp()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition">❓ Ayuda</button>
         <button onclick="toggleAdvanced()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition">⚙️ Avanzado</button>
       </div>
@@ -153,6 +165,10 @@
   </div>
 </header>
 
+<nav class="navbar"><div class="max-w-6xl mx-auto px-4 py-2 flex gap-1 overflow-x-auto">
+  <a href="#sec-viaje">1 · Viaje</a><a href="#sec-alt">2 · Alternativas</a><a href="#sec-comp">3 · Comparativa</a><a href="#mapa">4 · Mapa</a><a href="#advancedPanel" onclick="if($('advancedPanel').classList.contains('hidden'))toggleAdvanced()">5 · Laboratorio</a>
+  <a href="manual.html" target="_blank" class="ml-auto">📖 Manual</a>
+</div></nav>
 <main class="max-w-6xl mx-auto w-full px-4 -mt-4 pb-16 space-y-6">
 
 <section id="helpPanel" class="card p-5 hidden border-emerald-300">
@@ -173,9 +189,9 @@
 </section>
 
 <!-- VIAJE -->
-<section class="card p-5">
+<section id="sec-viaje" class="card p-5">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <h2 class="font-extrabold text-lg">🧭 Tu viaje</h2>
+    <div><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">1</span>Tu viaje</h2><p class="sec-sub">¿Desde dónde, hacia dónde, cuándo y cuántos viajáis?</p></div>
     <div class="flex flex-wrap gap-2 items-center">
       <span class="text-xs text-slate-500">Plantillas:</span>
       <button class="btn" onclick="loadPreset('arg')" title="Ejemplo: Barcelona ⇄ Resistencia con stopover en São Paulo">Ejemplo Argentina</button>
@@ -186,8 +202,8 @@
   <div class="mt-4 grid grid-cols-1 md:grid-cols-4 gap-3">
     <div><label class="lbl" for="fOrigin">🛫 Origen</label><input id="fOrigin" class="fld" list="placeList" placeholder="Ciudad o código (BCN)" onchange="setTrip('origin',this)"></div>
     <div><label class="lbl" for="fDest">🛬 Destino</label><input id="fDest" class="fld" list="placeList" placeholder="Ciudad o código (RES)" onchange="setTrip('dest',this)"></div>
-    <div><label class="lbl" for="fOut">📅 Salida</label><input id="fOut" type="date" class="fld" onchange="setTrip('dateOut',this)"></div>
-    <div><label class="lbl" for="fBack">📅 Regreso <label class="normal-case font-semibold"><input id="fRound" type="checkbox" onchange="setTrip('round',this)"> ida y vuelta</label></label><input id="fBack" type="date" class="fld" onchange="setTrip('dateBack',this)"></div>
+    <div><label class="lbl" for="fOut">📅 Salida</label><input id="fOut" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" class="fld" onchange="setTrip('dateOut',this)"></div>
+    <div><label class="lbl" for="fBack">📅 Regreso <label class="normal-case font-semibold"><input id="fRound" type="checkbox" onchange="setTrip('round',this)"> ida y vuelta</label></label><input id="fBack" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" class="fld" onchange="setTrip('dateBack',this)"></div>
   </div>
   <div class="mt-4 flex flex-wrap items-end gap-5">
     <div><span class="lbl">👥 Pasajeros</span><div class="stp"><button onclick="step('pax',-1)" aria-label="Menos pasajeros">−</button><span id="paxN">2</span><button onclick="step('pax',1)" aria-label="Más pasajeros">+</button></div></div>
@@ -204,12 +220,13 @@
       <div><label class="lbl" for="fRetFrom">Regreso sale de <span class="help r" tabindex="0" data-tip="Si vuelves desde una ciudad distinta al destino (open-jaw). Vacío = el destino.">?</span></label><input id="fRetFrom" class="fld" list="placeList" placeholder="(igual que destino)" onchange="setTrip('retFrom',this)"></div>
       <div><label class="lbl" for="fRetTo">Regreso llega a</label><input id="fRetTo" class="fld" list="placeList" placeholder="(igual que origen)" onchange="setTrip('retTo',this)"></div>
     </div></details>
+  <div class="mt-4 flex flex-wrap gap-2 items-center"><a href="#sec-comp" class="btn pri" onclick="recalc()">🏁 Calcular y ver comparativa</a><span class="text-xs text-slate-500">Los resultados se actualizan solos cada vez que cambias un dato.</span></div>
 </section>
 
 <!-- ALTERNATIVAS -->
-<section class="card p-5">
+<section id="sec-alt" class="card p-5">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <h2 class="font-extrabold text-lg">🛤️ Alternativas de ruta <span class="help r" tabindex="0" data-tip="Cada alternativa es una forma completa de hacer el viaje. Añade escalas o stopovers y pon los precios de cada tramo.">?</span></h2>
+    <div><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">2</span>Alternativas de ruta <span class="help r" tabindex="0" data-tip="Cada alternativa es una forma completa de hacer el viaje. Añade escalas o stopovers y pon los precios de cada tramo.">?</span></h2><p class="sec-sub">Cada pestaña es una forma de hacer el viaje. Añade conexiones o stopovers y rellena el precio de cada tramo.</p></div>
     <div class="flex flex-wrap gap-2">
       <button class="btn pri" onclick="addAlt('direct')">＋ Directo</button>
       <button class="btn pri" onclick="addAlt('conn')">＋ Con conexión</button>
@@ -221,9 +238,13 @@
 </section>
 
 <!-- COMPARACIÓN -->
-<section>
-  <div class="flex items-center justify-between mb-3"><h2 class="font-extrabold text-lg">🏁 Comparativa <span class="help r" tabindex="0" data-tip="Ordenadas de mejor a peor puntuación. La puntuación son «euros equivalentes»: dinero + tiempo + riesgo.">?</span></h2>
-    <button class="btn" onclick="copySummary()">📋 Copiar resumen</button></div>
+<section id="sec-comp">
+  <div class="flex flex-wrap items-end justify-between gap-2 mb-3"><div><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">3</span>Comparativa <span class="help r" tabindex="0" data-tip="Ordenadas de mejor a peor puntuación. La puntuación son «euros equivalentes»: dinero + tiempo + riesgo.">?</span></h2><p class="sec-sub">De la mejor a la peor opción según precio real, tiempo y riesgo.</p></div>
+    <div class="flex flex-wrap gap-2"><button class="btn pri" onclick="refreshMonitor()" title="Vuelve a leer los últimos precios guardados por el monitor">🔄 Actualizar precios</button><button class="btn" onclick="toggleSearch()" title="Enlaces para buscar cada tramo en Google Flights, Skyscanner y Kayak">🔎 Buscar vuelos</button><button class="btn" onclick="copySummary()">📋 Copiar resumen</button></div></div>
+  <div id="searchPanel" class="card p-4 mb-4 hidden"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-extrabold">🔎 Buscar cada tramo</h3><a class="btn" target="_blank" rel="noopener" href="https://github.com/AugustoMaidana/aerooptima-multidestino/actions/workflows/flight-alerts.yml" title="Se abre GitHub: pulsa «Run workflow» para que el monitor consulte precios ahora">⚡ Ejecutar el monitor ahora (GitHub)</a></div>
+    <p class="text-xs text-slate-500 mt-1">La web no puede consultar precios en directo (la clave del servicio es secreta). Aquí tienes enlaces de búsqueda y, si hay datos, el último precio del monitor. Tras ejecutar el monitor, pulsa «🔄 Actualizar precios».</p>
+    <div class="overflow-x-auto mt-2"><table id="searchTable" class="tbl"></table></div></div>
+  <div id="monitorNote" class="text-xs text-slate-500 mb-3"></div>
   <div id="cards" class="space-y-4"></div>
 </section>
 
@@ -236,8 +257,10 @@
 <!-- MAPA -->
 <section id="mapa" class="card p-5">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <h2 class="font-extrabold text-lg">🌍 Mapa de tus rutas <span class="help r" tabindex="0" data-tip="Arrastra el globo para girarlo. Los anillos naranjas son stopovers.">?</span></h2>
+    <div><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">4</span>Mapa de tus rutas <span class="help r" tabindex="0" data-tip="Arrastra el globo para girarlo. Los anillos naranjas son stopovers.">?</span></h2><p class="sec-sub">Las flechas ➤ muestran el sentido de cada tramo. Línea continua = ida · discontinua = vuelta.</p></div>
     <div class="flex flex-wrap gap-1.5">
+      <button class="map-btn" data-dir="ida" onclick="setDir('ida')">➤ Solo ida</button><button class="map-btn" data-dir="vuelta" onclick="setDir('vuelta')">↩ Solo vuelta</button><button class="map-btn on" data-dir="both" onclick="setDir('both')">⇄ Ambas</button>
+      <span class="w-2"></span>
       <button id="btnGlobe" class="map-btn on" onclick="setMapMode('globe')">🌐 Globo</button>
       <button id="btnFlat" class="map-btn" onclick="setMapMode('flat')">🗺️ Plano</button>
       <span class="w-2"></span>
@@ -250,6 +273,13 @@
   </div>
   <div id="globeLegend" class="mt-3 flex flex-wrap gap-2"></div>
   <div id="globeBox" class="mt-3 rounded-xl overflow-hidden border border-slate-200"></div>
+  <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600">
+    <span><span class="lg-line"></span>➤ <b>Ida</b> (continua, flecha rellena)</span>
+    <span><span class="lg-line dash"></span>➤ <b>Vuelta</b> (discontinua, flecha hueca)</span>
+    <span><span class="lg-line dot"></span><b>Bus / tren / barco</b> (punteada)</span>
+    <span><span style="display:inline-block;width:.9rem;height:.9rem;border-radius:9999px;border:2px solid #f59e0b;vertical-align:middle"></span> <b>Stopover</b></span>
+    <span>El color identifica la alternativa.</span>
+  </div>
 </section>
 
 <!-- MONITOR -->
@@ -261,7 +291,7 @@
 
 <!-- LABORATORIO -->
 <section id="advancedPanel" class="card p-5 hidden">
-  <h2 class="font-extrabold text-lg">🔬 Laboratorio avanzado</h2>
+  <h2 class="font-extrabold text-xl sec-h"><span class="sec-n">5</span>Laboratorio avanzado</h2><p class="sec-sub">Para investigar: grafo de rutas, percentiles de precio, desglose y datos del monitor.</p>
   <div class="mt-3 flex gap-1.5 overflow-x-auto" id="advTabs">
     <button class="tab-btn on" data-t="ajustes" onclick="showTab('ajustes')">🎚️ Ajustes</button>
     <button class="tab-btn" data-t="grafo" onclick="showTab('grafo')">🕸️ Grafo y Dijkstra</button>
@@ -310,7 +340,9 @@ const num = n => String(Math.round(n * 10) / 10).replace('.', ',');
 const help = (t, cls = '') => `<span class="help ${cls}" tabindex="0" data-tip="${esc(t)}">?</span>`;
 const DOW = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'], MON = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const fmtDate = iso => { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '—'; const d = new Date(iso + 'T00:00:00Z'); return `${DOW[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+const toDMY = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '';
+const fromDMY = s => { const m = String(s).trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/); if (!m) return null; const iso = `${m[3]}-${pad(+m[2])}-${pad(+m[1])}`, d = new Date(iso + 'T00:00:00Z'); return isNaN(d) || d.toISOString().slice(0, 10) !== iso ? null : iso; };
+const fmtDate = iso => { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '—'; const d = new Date(iso + 'T00:00:00Z'); return `${DOW[d.getUTCDay()]} ${toDMY(iso)}`; };
 const nm = c => AP[c] ? AP[c].city : (c || '¿?');
 const placeLabel = c => AP[c] ? `${AP[c].code} · ${AP[c].city}, ${AP[c].country}` : (c || '');
 const MODES = { flight: ['✈️', 'Vuelo'], bus: ['🚌', 'Bus'], train: ['🚆', 'Tren'], ferry: ['⛴️', 'Barco'] };
@@ -434,7 +466,7 @@ function searchLinks(x) {
 function chain(it, dir) { return pathNodes(it, dir).map((c, i, a) => { const s = i > 0 && i < a.length - 1 ? it[dir].stops[i - 1] : null; return `<span class="chip ${s && s.kind === 'stop' ? 'bg-amber-100 text-amber-800' : 'bg-white/10'}">${esc(nm(c))}${s && s.kind === 'stop' ? ` · ${s.nights}n` : ''}</span>`; }).join('<span class="opacity-50">➜</span>'); }
 function renderHeader() {
   const t = T(), b = LIST[0], w = LIST[LIST.length - 1];
-  $('tripStrip').innerHTML = `<span class="font-bold text-emerald-300">Ida</span> ${chain(b.it, 'ida')}` + (t.round ? ` <span class="mx-2 opacity-40">|</span> <span class="font-bold text-emerald-300">Vuelta</span> ${chain(b.it, 'vuelta')}` : '') + ` <span class="mx-2 opacity-40">|</span> <span class="opacity-80">${fmtDate(t.dateOut)}${t.round ? ' → ' + fmtDate(t.dateBack) : ''} · ${t.pax} pax · ${t.bags} 🧳</span>`;
+  $('tripStrip').innerHTML = `<span class="font-bold text-emerald-300">Ida</span> ${chain(b.it, 'ida')}` + (t.round ? ` <span class="mx-2 opacity-40">|</span> <span class="font-bold text-emerald-300">Vuelta</span> ${chain(b.it, 'vuelta')}` : '') + ` <span class="mx-2 opacity-40">|</span> <span class="opacity-80">${toDMY(t.dateOut)}${t.round ? ' → ' + toDMY(t.dateBack) : ''} · ${t.pax} pax · ${t.bags} 🧳</span>`;
   $('kpiBestPrice').textContent = eur(b.total); $('kpiBestRoute').textContent = '★ ' + b.it.name;
   $('kpiPerPax').textContent = eur(b.perPax); $('kpiBagNote').textContent = `${t.pax} pasajero${t.pax > 1 ? 's' : ''} · ${t.bags} maleta${t.bags === 1 ? '' : 's'} · ${num(b.hours)} h`;
   const hi = LIST.reduce((a, c) => c.total > a.total ? c : a), lo = LIST.reduce((a, c) => c.total < a.total ? c : a); $('kpiSave').textContent = LIST.length > 1 ? eur(hi.total - lo.total) : '—'; $('kpiSaveNote').textContent = LIST.length > 1 ? `«${lo.it.name}» vs «${hi.it.name}»` : 'Añade otra alternativa para comparar';
@@ -444,7 +476,7 @@ function renderHeader() {
 }
 function syncTripFields() {
   const t = T();
-  $('fOrigin').value = placeLabel(t.origin); $('fDest').value = placeLabel(t.dest); $('fOut').value = t.dateOut; $('fBack').value = t.dateBack;
+  $('fOrigin').value = placeLabel(t.origin); $('fDest').value = placeLabel(t.dest); $('fOut').value = toDMY(t.dateOut); $('fBack').value = toDMY(t.dateBack);
   $('fRound').checked = t.round; $('fBack').disabled = !t.round; $('fRetFrom').value = placeLabel(t.retFrom); $('fRetTo').value = placeLabel(t.retTo);
 }
 
@@ -517,7 +549,7 @@ function setTrip(k, el) {
   const t = T();
   if (['origin', 'dest', 'retFrom', 'retTo'].includes(k)) { t[k] = resolvePlace(el.value); if (el.value.trim() && !AP[t[k]]) toast('Lugar personalizado: no aparecerá en el mapa ni en el monitor'); }
   else if (k === 'round') t.round = el.checked;
-  else t[k] = D(el.value, t[k]);
+  else { const iso = fromDMY(el.value); if (!iso) toast('Fecha no válida: usa dd/mm/aaaa'); else t[k] = iso; }
   syncTripFields(); renderEditor(); recalc();
 }
 function step(k, d) { const t = T(); t[k] = k === 'pax' ? N(t.pax + d, 1, 9, 1) : N(t.bags + d, 0, 20, 0); recalc(); }
@@ -613,13 +645,27 @@ function renderEditor() {
 }
 
 /* ===== Monitor ===== */
-async function loadRepoData() {
+async function loadRepoData(manual) {
   try {
     const res = await fetch('./data/prices.json', { cache: 'no-store' }); if (!res.ok) return;
     const j = await res.json(); state.monitorRaw = j; state.monitor = (j.routes || []).filter(x => x && x.origin && x.dest);
     if (j.updated_at) $('syncStatus').textContent = '📡 Monitor: ' + String(j.updated_at).slice(0, 10);
-    recalc();
-  } catch (e) { /* sin monitor */ }
+    recalc(); renderSearch();
+    const n = state.monitor.length, hit = LIST.reduce((a, x) => a + x.legs.filter(l => l.mon).length, 0);
+    $('monitorNote').innerHTML = n ? `📡 Monitor: última medición <b>${esc(toDMY(String(j.updated_at || '').slice(0, 10)))}</b> · ${n} ruta${n > 1 ? 's' : ''} vigilada${n > 1 ? 's' : ''} · ${hit} tramo${hit === 1 ? '' : 's'} de tu viaje usa${hit === 1 ? '' : 'n'} su precio.` : '';
+    if (manual) toast(n ? 'Precios actualizados (' + toDMY(String(j.updated_at || '').slice(0, 10)) + ')' : 'El monitor aún no tiene datos');
+  } catch (e) { if (manual) toast('No se pudo leer el monitor'); }
+}
+function refreshMonitor() { loadRepoData(true); }
+function toggleSearch() { renderSearch(); $('searchPanel').classList.toggle('hidden'); }
+function renderSearch() {
+  const seen = new Map();
+  LIST.forEach(x => x.legs.forEach(l => { const k = `${l.leg.mode}|${l.from}|${l.to}|${l.date}`; if (!seen.has(k)) seen.set(k, l); }));
+  $('searchTable').innerHTML = `<tr><th>Tramo</th><th>Fecha</th><th>Último precio</th><th>Buscar en</th></tr>` + [...seen.values()].map(l => {
+    const fl = l.leg.mode === 'flight' && AP[l.from] && AP[l.to];
+    const m = state.monitor.find(x => x.origin === l.from && x.dest === l.to && x.date === l.date);
+    return `<tr><td style="text-align:left">${MODES[l.leg.mode][0]} ${esc(nm(l.from))} → ${esc(nm(l.to))}</td><td>${toDMY(l.date)}</td><td>${m && m.price_eur != null ? eur(m.price_eur) + ' 📡' : '—'}</td><td style="text-align:left">${fl ? `<a class="underline text-emerald-600" target="_blank" rel="noopener" href="${gf(l.from, l.to, l.date)}">Google Flights</a> · <a class="underline text-emerald-600" target="_blank" rel="noopener" href="${sky(l.from, l.to, l.date)}">Skyscanner</a> · <a class="underline text-emerald-600" target="_blank" rel="noopener" href="https://www.kayak.es/flights/${l.from}-${l.to}/${l.date}">Kayak</a>` : `<a class="underline text-emerald-600" target="_blank" rel="noopener" href="${r2r(l.from, l.to)}">Rome2rio</a>`}</td></tr>`;
+  }).join('');
 }
 function renderMonitorList() {
   const sec = $('monitorSection'); if (!state.monitor.length) return sec.classList.add('hidden');
@@ -627,7 +673,7 @@ function renderMonitorList() {
   $('monitorList').innerHTML = state.monitor.map(x => {
     const buy = x.p20_eur != null && x.price_eur <= x.p20_eur;
     const note = x.p20_eur == null ? `⏳ Recopilando datos (${x.samples || 1}/5)` : (buy ? '✅ Zona de compra' : '🎯 Umbral P20: ' + eur(x.p20_eur));
-    return `<div class="rounded-xl border ${buy ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 bg-slate-50'} p-3"><div class="text-xs font-bold">${esc(x.label || x.origin + '→' + x.dest)} · ${esc(x.date || '')}</div>
+    return `<div class="rounded-xl border ${buy ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 bg-slate-50'} p-3"><div class="text-xs font-bold">${esc(x.label || x.origin + '→' + x.dest)} · ${esc(toDMY(x.date || ''))}</div>
       <div class="text-xl font-black mt-1">${x.price_eur != null ? eur(x.price_eur) : '—'}</div><div class="text-xs ${buy ? 'text-emerald-700 font-bold' : 'text-slate-500'}">${note}</div></div>`;
   }).join('');
 }
@@ -743,7 +789,8 @@ function renderBreakdown() {
 }
 
 /* ===== Mapa ===== */
-const GLOBE = { mode: 'globe', rot: null, focus: 'auto', land: null };
+const GLOBE = { mode: 'globe', rot: null, focus: 'auto', land: null, dir: 'both' };
+function setDir(d) { GLOBE.dir = d; document.querySelectorAll('[data-dir]').forEach(b => b.classList.toggle('on', b.dataset.dir === d)); renderGlobe(); }
 const VIEWS = { europa: [-5, -40], americas: [75, -10], asia: [-100, -25], africa: [-20, -5] };
 function allPoints() { const s = new Set(); LIST.forEach(x => x.legs.forEach(l => { s.add(l.from); s.add(l.to); String(l.leg.via || '').split(/[ ,]+/).forEach(v => s.add(v.toUpperCase())); })); return [...s].filter(c => AP[c]); }
 function autoRot() { const pts = allPoints().map(c => AP[c].c); if (!pts.length) return [20, -20]; const c = d3.geoCentroid({ type: 'MultiPoint', coordinates: pts }); return [-c[0], -c[1]]; }
@@ -778,12 +825,23 @@ function renderGlobe() {
   LIST.slice().reverse().forEach(x => {
     const foc = x.it.id === focusId;
     x.legs.forEach(l => {
-      const codes = [l.from, ...String(l.leg.via || '').split(/[ ,]+/).map(v => v.toUpperCase()).filter(v => AP[v]), l.to]; if (!AP[l.from] || !AP[l.to]) return;
+      if (GLOBE.dir !== 'both' && l.dir !== GLOBE.dir) return;
+      if (!AP[l.from] || !AP[l.to]) return;
+      const ida = l.dir === 'ida', flight = l.leg.mode === 'flight';
+      const codes = [l.from, ...String(l.leg.via || '').split(/[ ,]+/).map(v => v.toUpperCase()).filter(v => AP[v]), l.to];
+      const dash = !flight ? '2 5' : (ida ? null : '9 6');
       for (let i = 0; i < codes.length - 1; i++) {
         const p = svg.append('path').datum({ type: 'LineString', coordinates: [AP[codes[i]].c, AP[codes[i + 1]].c] }).attr('d', path).attr('fill', 'none').attr('stroke', x.color).attr('stroke-width', foc ? 3 : 1.6).attr('stroke-opacity', foc ? 1 : .5).attr('stroke-linecap', 'round');
-        if (foc && l.leg.mode === 'flight') p.attr('class', 'arc-fly'); if (l.leg.mode !== 'flight') p.attr('stroke-dasharray', '3 5');
-        p.append('title').text(`${x.it.name}: ${nm(l.from)} → ${nm(l.to)} · ${l.leg.carrier} · ${eur(l.price)}`);
+        if (dash) p.attr('stroke-dasharray', dash);
+        p.append('title').text(`${ida ? 'IDA' : 'VUELTA'} · ${x.it.name}: ${nm(l.from)} → ${nm(l.to)} · ${l.leg.carrier} · ${eur(l.price)}`);
       }
+      // flecha de sentido en el punto medio del tramo completo
+      const a = AP[l.from].c, b = AP[l.to].c, ip = d3.geoInterpolate(a, b), m1 = ip(.5), m2 = ip(.56);
+      if (globe && (d3.geoDistance(m1, [-GLOBE.rot[0], -GLOBE.rot[1]]) > Math.PI / 2 - 0.05 || d3.geoDistance(m2, [-GLOBE.rot[0], -GLOBE.rot[1]]) > Math.PI / 2 - 0.05)) return;
+      const q1 = proj(m1), q2 = proj(m2); if (!q1 || !q2) return;
+      const ang = Math.atan2(q2[1] - q1[1], q2[0] - q1[0]) * 180 / Math.PI, sz = foc ? 1.25 : .9;
+      svg.append('path').attr('d', 'M-6,-5 L7,0 L-6,5 Z').attr('transform', `translate(${q1[0]},${q1[1]}) rotate(${ang}) scale(${sz})`)
+        .attr('fill', ida ? x.color : P.bg).attr('stroke', x.color).attr('stroke-width', 1.8).attr('opacity', foc ? 1 : .6).append('title').text(`${ida ? 'IDA' : 'VUELTA'}: ${nm(l.from)} → ${nm(l.to)}`);
     });
   });
   const center = [-GLOBE.rot[0], -GLOBE.rot[1]], placed = [], stops = new Set();

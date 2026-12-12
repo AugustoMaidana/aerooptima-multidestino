@@ -8,3 +8,9 @@ Comparador multi-tramo BCN ↔ Argentina (Resistencia/Corrientes) con stopover e
 
 ## Secrets (Settings → Secrets and variables → Actions)
 `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `KIWI_API_KEY` (opcional).
+
+
+## Manual
+
+Tutorial paso a paso: [manual.html](manual.html) (en la web publicada: `/manual.html`).
+`monitor_routes.json` define los vuelos que vigila el monitor diario.
