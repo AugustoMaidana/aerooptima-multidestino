@@ -20,7 +20,7 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 </style></head><body>
 <header><div class="w"><a href="index.html" class="btn">← Volver a la herramienta</a><h1>📖 Manual y tutorial de AeroOptima</h1><p style="margin:0;opacity:.8">Planifica un viaje con escalas y stopovers, compara el precio real y vigila los precios cada día.</p></div></header>
 <div class="w">
-<nav><a href="#que">Qué es</a><a href="#rapido">Inicio rápido</a><a href="#tutorial">Tutorial paso a paso</a><a href="#conceptos">Conceptos</a><a href="#mapa">Leer el mapa</a><a href="#monitor">Monitor de precios</a><a href="#avanzado">Laboratorio</a><a href="#faq">Preguntas y problemas</a></nav>
+<nav><a href="#que">Qué es</a><a href="#rapido">Inicio rápido</a><a href="#tutorial">Tutorial paso a paso</a><a href="#argentina">Caso Argentina</a><a href="#conceptos">Conceptos</a><a href="#mapa">Leer el mapa</a><a href="#monitor">Monitor de precios</a><a href="#avanzado">Laboratorio</a><a href="#faq">Preguntas y problemas</a></nav>
 
 <section id="que"><h2>¿Qué es AeroOptima?</h2>
 <p>Una herramienta gratuita para <b>comparar formas de hacer un viaje</b> (directo, con conexiones, con stopovers…) y quedarte con la mejor según el <b>coste real</b>: no solo el billete, sino también maletas, traslados, hotel del stopover, el valor de tu tiempo y el riesgo de reservas separadas.</p>
@@ -72,12 +72,42 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <li>🔗 <b>Compartir</b> copia un enlace con todo el viaje; quien lo abra verá exactamente lo mismo.</li>
 <li>Tu viaje se guarda solo en el navegador. «Exportar viaje» (Avanzado → Datos) descarga una copia en JSON.</li></ul></section>
 
+<section id="argentina"><h2>🇦🇷 Reproducir el viaje a Argentina (paso 2 en detalle)</h2>
+<p>Viaje: <b>Barcelona → Resistencia</b>, 03/01/2027 – 31/01/2027, 2 pasajeros, 1 maleta, con <b>stopover de 3 noches en São Paulo al volver</b>. Atajo: botón <b>Ejemplo Argentina</b>. Para hacerlo a mano, primero rellena la sección 1 (BCN, RES, fechas, 2 pasajeros, 1 maleta) y luego borra la alternativa que traiga «Nuevo viaje» o empieza con <b>＋ Directo</b>.</p>
+<div class="tip">Cómo se rellena un tramo: <b>Transporte</b> (✈️ vuelo, 🚐 transfer privado, 🚕 taxi, 🚌 bus, 🚆 tren, ⛴️ ferry, 🚗 coche, 🚇 metro), <b>Compañía</b>, <b>€ por persona</b>, <b>Duración</b> y <b>Espera después</b> (horas hasta el siguiente tramo). En <i>Más detalles</i>: <b>Vía</b> (escalas dentro del mismo billete, p. ej. MAD), <b>€ por maleta</b>, <b>€ traslado/pers.</b> (taxi o transfer al llegar), <b>billete separado</b> y notas.</div>
+
+<h3>Alternativa A · «Asunción + transfer PIGUI»</h3>
+<p>Pulsa <b>＋ Con conexión</b>, ponle el nombre y completa:</p>
+<table><tr><th>Sentido</th><th>Elemento</th><th>Valores</th></tr>
+<tr><td rowspan="3">Ida</td><td>Tramo 1 BCN→ASU</td><td>✈️ Air Europa · vía <code>MAD</code> · 462 € · 16 h · maleta 45 €</td></tr>
+<tr><td>Conexión en</td><td><code>ASU</code> Asunción (tipo Conexión)</td></tr>
+<tr><td>Tramo 2 ASU→RES</td><td>🚐 Transfer privado · PIGUI · 28 € · 6 h · espera 3 h · traslado 14 € · reserva aparte ✔</td></tr>
+<tr><td rowspan="5">Vuelta</td><td>Tramo 1 RES→ASU</td><td>🚐 Transfer privado · PIGUI · 28 € · 6 h · traslado 14 €</td></tr>
+<tr><td>Conexión en</td><td><code>ASU</code></td></tr>
+<tr><td>Tramo 2 ASU→GRU</td><td>✈️ LATAM · 150 € · 3 h · espera 4 h · maleta 45 € · reserva aparte ✔</td></tr>
+<tr><td>Stopover en</td><td><code>GRU</code> São Paulo · tipo <b>Stopover</b> · 3 noches · hotel 60 €/noche · tasas 22 €</td></tr>
+<tr><td>Tramo 3 GRU→BCN</td><td>✈️ Iberia · vía <code>MAD</code> · 351 € · 12 h · maleta 45 €</td></tr></table>
+<p class="mut">Para añadir escalas usa «＋ Conexión» o «＋ Stopover» bajo cada sentido; cada una crea automáticamente el tramo siguiente. Al cambiar el tipo de la escala a Stopover aparecen las noches, el hotel y las tasas.</p>
+
+<h3>Alternativa B · «Buenos Aires (ITA)»</h3>
+<table><tr><th>Sentido</th><th>Valores</th></tr>
+<tr><td>Ida</td><td>BCN→EZE ✈️ ITA Airways vía <code>FCO</code> 477 € · 15 h · maleta 37,5 € → conexión <code>EZE</code> → EZE→RES ✈️ Aerolíneas vía <code>AEP</code> 120 € · 2 h · espera 5 h · traslado 38 € · maleta 37,5 € · reserva aparte ✔</td></tr>
+<tr><td>Vuelta</td><td>RES→GRU ✈️ GOL 190 € · 4 h · maleta 37,5 € · traslado 20 € → <b>stopover</b> <code>GRU</code> 3 noches · hotel 60 € · tasas 22 € → GRU→BCN ✈️ ITA Airways vía <code>FCO</code> 351 € · 11,5 h · maleta 37,5 €</td></tr></table>
+
+<h3>Alternativa C · «LEVEL directo»</h3>
+<table><tr><th>Sentido</th><th>Valores</th></tr>
+<tr><td>Ida</td><td>BCN→EZE ✈️ LEVEL 440 € · 13 h · maleta 110 € → conexión <code>EZE</code> → EZE→RES igual que en B (120 €)</td></tr>
+<tr><td>Vuelta</td><td>RES→GRU ✈️ GOL 190 € · 4 h · maleta 37,5 € · traslado 20 € → stopover <code>GRU</code> (3 noches) → GRU→BCN ✈️ LATAM 400 € · 11 h · maleta 110 €</td></tr></table>
+
+<h3>Comprobación</h3>
+<p>Con 2 pasajeros y 1 maleta debes ver, aproximadamente: <b>B ≈ 2.766 €</b>, <b>C ≈ 2.935 €</b> y <b>A ≈ 2.453 €</b> (esta última con el precio del monitor si está activo). Gana B con la prioridad «Equilibrado», porque A, aunque es más barata, tiene más horas y dos tramos con billete separado. Prueba «💸 Lo más barato» y verás cambiar el orden.</p></section>
+
 <section id="conceptos"><h2>📚 Conceptos clave</h2>
 <table><tr><th>Término</th><th>Significado</th></tr>
 <tr><td>Alternativa</td><td>Una forma completa de hacer el viaje (ida y vuelta, con sus escalas).</td></tr>
 <tr><td>Conexión</td><td>Escala corta entre dos tramos del viaje. Se espera unas horas.</td></tr>
 <tr><td>Stopover</td><td>Parada voluntaria de varios días en una ciudad intermedia (a veces casi gratis y con mejor precio total).</td></tr>
-<tr><td>Tramo</td><td>Un trayecto entre dos ciudades: vuelo, bus, tren o barco.</td></tr>
+<tr><td>Tramo</td><td>Un trayecto entre dos ciudades: vuelo, tren, bus, transfer privado, taxi, coche, ferry o metro.</td></tr>
 <tr><td>Billete separado</td><td>Tramo comprado por aparte. Si el anterior se retrasa, no estás protegido.</td></tr>
 <tr><td>Valor del tiempo (€/h)</td><td>Cuánto «cuesta» para ti cada hora de viaje o espera. Súbelo para favorecer rutas rápidas.</td></tr>
 <tr><td>Penalización de riesgo</td><td>Euros que se suman por cada conexión con billetes separados y sin noche de margen.</td></tr>
@@ -88,12 +118,12 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 
 <section id="mapa"><h2>🌍 Leer el mapa</h2>
 <table><tr><th>Símbolo</th><th>Significa</th></tr>
-<tr><td>Línea <b>continua</b> + flecha <b>rellena</b> ➤</td><td><b>IDA</b>: sentido origen → destino.</td></tr>
-<tr><td>Línea <b>discontinua</b> + flecha <b>hueca</b></td><td><b>VUELTA</b>: sentido de regreso.</td></tr>
-<tr><td>Línea <b>punteada</b></td><td>Bus, tren o barco (los vuelos van con línea normal o discontinua).</td></tr>
+<tr><td>Línea <b>continua</b> + avión ✈ <b>relleno</b></td><td><b>IDA</b>: sentido origen → destino.</td></tr>
+<tr><td>Línea <b>discontinua</b> + avión <b>hueco</b></td><td><b>VUELTA</b>: sentido de regreso.</td></tr>
+<tr><td>Línea <b>punteada</b></td><td>Transfer, taxi, bus, tren, ferry… (con el icono del medio en el centro).</td></tr>
 <tr><td>Anillo naranja</td><td>Stopover (parada de varios días).</td></tr>
 <tr><td>Color</td><td>Identifica la alternativa. La recomendada va más gruesa; las demás, atenuadas.</td></tr></table>
-<p>Con <b>➤ Solo ida</b>, <b>↩ Solo vuelta</b> o <b>⇄ Ambas</b> filtras el sentido. Arrastra el globo para girarlo, usa los botones de región o cambia a <b>Plano</b>. Pasa el ratón sobre una línea para ver compañía y precio. Toca un botón de alternativa para destacarla.</p></section>
+<p>Con <b>➤ Solo ida</b>, <b>↩ Solo vuelta</b> o <b>⇄ Ambas</b> filtras el sentido. Arrastra el globo para girarlo, usa la rueda (o ＋/−) para acercar, «Ajustar» para encuadrar todas las rutas, los botones de región o cambia a <b>Plano</b>. Pasa el ratón sobre una línea para ver compañía y precio. Toca un botón de alternativa para destacarla.</p></section>
 
 <section id="monitor"><h2>📡 Monitor automático de precios</h2>
 <p>Una tarea de GitHub Actions consulta cada día (08:00 UTC) los precios en caché de Aviasales (Travelpayouts) para los vuelos que le indiques, los guarda con su historial y te avisa por <b>Telegram</b> solo cuando merece la pena (mínimo histórico o zona de compra P20).</p>

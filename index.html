@@ -118,7 +118,11 @@
     html.dark .rail { border-color:#2a3a5e; }
     html.dark .lbl { color:#93a1ba; }
     html.dark input[type=date], html.dark input[type=text], html.dark textarea { background-color:#15213a; color:#e2e8f0; border-color:#2a3a5e; color-scheme:dark; }
-      .sec-h { display:flex; align-items:center; gap:.6rem; }
+      .chip-stop { background:rgba(245,185,80,.22); color:#fde9b5; border:1px solid rgba(245,185,80,.45); }
+    html.dark .bg-amber-100 { background-color:rgba(245,158,11,.16) !important; }
+    html.dark .bg-rose-100 { background-color:rgba(244,63,94,.16) !important; }
+    .hero { background: radial-gradient(900px 380px at 85% -10%, rgba(16,185,129,.16), transparent), radial-gradient(700px 300px at 0% 110%, rgba(59,130,246,.12), transparent), linear-gradient(135deg,#0d1626,#1c2739) !important; }
+    .sec-h { display:flex; align-items:center; gap:.6rem; }
     .sec-n { width:1.9rem; height:1.9rem; border-radius:9999px; background:#10b981; color:#fff; display:grid; place-items:center; font-weight:900; font-size:.95rem; flex:none; }
     .sec-sub { font-size:.85rem; color:#64748b; margin-top:.15rem; }
     html.dark .sec-sub { color:#93a1ba; }
@@ -257,14 +261,14 @@
 <!-- MAPA -->
 <section id="mapa" class="card p-5">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <div><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">4</span>Mapa de tus rutas <span class="help r" tabindex="0" data-tip="Arrastra el globo para girarlo. Los anillos naranjas son stopovers.">?</span></h2><p class="sec-sub">Las flechas ➤ muestran el sentido de cada tramo. Línea continua = ida · discontinua = vuelta.</p></div>
+    <div><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">4</span>Mapa de tus rutas <span class="help r" tabindex="0" data-tip="Arrastra para girar, rueda del ratón para acercar. ✈ marca el sentido de cada vuelo.">?</span></h2><p class="sec-sub">Los aviones ✈ sobre cada línea muestran el sentido del viaje. Avión relleno y línea continua = ida · avión hueco y línea discontinua = vuelta.</p></div>
     <div class="flex flex-wrap gap-1.5">
       <button class="map-btn" data-dir="ida" onclick="setDir('ida')">➤ Solo ida</button><button class="map-btn" data-dir="vuelta" onclick="setDir('vuelta')">↩ Solo vuelta</button><button class="map-btn on" data-dir="both" onclick="setDir('both')">⇄ Ambas</button>
       <span class="w-2"></span>
       <button id="btnGlobe" class="map-btn on" onclick="setMapMode('globe')">🌐 Globo</button>
       <button id="btnFlat" class="map-btn" onclick="setMapMode('flat')">🗺️ Plano</button>
       <span class="w-2"></span>
-      <button class="map-btn" onclick="setView('auto')">Centrar</button>
+      <button class="map-btn" onclick="zoomBy(1.3)" title="Acercar">＋</button><button class="map-btn" onclick="zoomBy(1/1.3)" title="Alejar">−</button><button class="map-btn" onclick="setView('auto')">Ajustar</button>
       <button class="map-btn" onclick="setView('europa')">Europa</button>
       <button class="map-btn" onclick="setView('americas')">Américas</button>
       <button class="map-btn" onclick="setView('asia')">Asia-Pacífico</button>
@@ -274,9 +278,9 @@
   <div id="globeLegend" class="mt-3 flex flex-wrap gap-2"></div>
   <div id="globeBox" class="mt-3 rounded-xl overflow-hidden border border-slate-200"></div>
   <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600">
-    <span><span class="lg-line"></span>➤ <b>Ida</b> (continua, flecha rellena)</span>
-    <span><span class="lg-line dash"></span>➤ <b>Vuelta</b> (discontinua, flecha hueca)</span>
-    <span><span class="lg-line dot"></span><b>Bus / tren / barco</b> (punteada)</span>
+    <span><span class="lg-line"></span>✈ <b>Ida</b> (continua, avión relleno)</span>
+    <span><span class="lg-line dash"></span>✈ <b>Vuelta</b> (discontinua, avión hueco)</span>
+    <span><span class="lg-line dot"></span><b>Transfer, bus, tren, ferry…</b> (punteada, con su icono)</span>
     <span><span style="display:inline-block;width:.9rem;height:.9rem;border-radius:9999px;border:2px solid #f59e0b;vertical-align:middle"></span> <b>Stopover</b></span>
     <span>El color identifica la alternativa.</span>
   </div>
@@ -345,8 +349,8 @@ const fromDMY = s => { const m = String(s).trim().match(/^(\d{1,2})[\/\-.](\d{1,
 const fmtDate = iso => { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '—'; const d = new Date(iso + 'T00:00:00Z'); return `${DOW[d.getUTCDay()]} ${toDMY(iso)}`; };
 const nm = c => AP[c] ? AP[c].city : (c || '¿?');
 const placeLabel = c => AP[c] ? `${AP[c].code} · ${AP[c].city}, ${AP[c].country}` : (c || '');
-const MODES = { flight: ['✈️', 'Vuelo'], bus: ['🚌', 'Bus'], train: ['🚆', 'Tren'], ferry: ['⛴️', 'Barco'] };
-const COLORS = ['#10b981', '#3b82f6', '#a855f7', '#f59e0b', '#ef4444', '#06b6d4', '#ec4899', '#84cc16'];
+const MODES = { flight: ['✈️', 'Vuelo'], train: ['🚆', 'Tren'], bus: ['🚌', 'Bus'], transfer: ['🚐', 'Transfer privado'], taxi: ['🚕', 'Taxi / VTC'], car: ['🚗', 'Coche de alquiler'], ferry: ['⛴️', 'Ferry / barco'], metro: ['🚇', 'Metro / tranvía'] };
+const COLORS = ['#0f9f7e', '#4f7fd1', '#8a6bc4', '#d19a3a', '#c9605f', '#3a9bb3', '#c46d9a', '#7e9c3b'];
 const uid = () => Math.random().toString(36).slice(2, 8);
 
 function resolvePlace(txt) {
@@ -367,8 +371,8 @@ function presetArg() {
   return {
     trip: { origin: 'BCN', dest: 'RES', dateOut: '2027-01-03', dateBack: '2027-01-31', round: true, retFrom: '', retTo: '', pax: 2, bags: 1 },
     its: [
-      { id: uid(), name: 'Asunción + bus', ida: { stops: [stp({ city: 'ASU' })], legs: [leg({ carrier: 'Air Europa', via: 'MAD', price: 462, hours: 16, bagFee: 45 }), leg({ mode: 'bus', carrier: 'PIGUI', price: 28, hours: 6, wait: 3, ground: 14, sep: true, notes: 'Bus nocturno Asunción–Resistencia' })] },
-        vuelta: { stops: [stp({ city: 'ASU' }), stp({ city: 'GRU', kind: 'stop', nights: 3, fee: 22, hotel: 60 })], legs: [leg({ mode: 'bus', carrier: 'PIGUI', price: 28, hours: 6, ground: 14 }), leg({ carrier: 'LATAM', price: 150, hours: 3, wait: 4, bagFee: 45, sep: true }), leg({ carrier: 'Iberia', via: 'MAD', price: 351, hours: 12, bagFee: 45 })] } },
+      { id: uid(), name: 'Asunción + transfer PIGUI', ida: { stops: [stp({ city: 'ASU' })], legs: [leg({ carrier: 'Air Europa', via: 'MAD', price: 462, hours: 16, bagFee: 45 }), leg({ mode: 'transfer', carrier: 'PIGUI', price: 28, hours: 6, wait: 3, ground: 14, sep: true, notes: 'Transfer privado PIGUI: aeropuerto de Asunción → Resistencia' })] },
+        vuelta: { stops: [stp({ city: 'ASU' }), stp({ city: 'GRU', kind: 'stop', nights: 3, fee: 22, hotel: 60 })], legs: [leg({ mode: 'transfer', carrier: 'PIGUI', price: 28, hours: 6, ground: 14, notes: 'Transfer privado PIGUI: Resistencia → aeropuerto de Asunción' }), leg({ carrier: 'LATAM', price: 150, hours: 3, wait: 4, bagFee: 45, sep: true }), leg({ carrier: 'Iberia', via: 'MAD', price: 351, hours: 12, bagFee: 45 })] } },
       { id: uid(), name: 'Buenos Aires (ITA)', ida: { stops: [stp({ city: 'EZE' })], legs: [leg({ carrier: 'ITA Airways', via: 'FCO', price: 477, hours: 15, bagFee: 37.5 }), leg({ carrier: 'Aerolíneas', via: 'AEP', price: 120, hours: 2, wait: 5, ground: 38, sep: true, bagFee: 37.5 })] },
         vuelta: { stops: [stp({ city: 'GRU', kind: 'stop', nights: 3, fee: 22, hotel: 60 })], legs: [leg({ carrier: 'GOL', price: 190, hours: 4, bagFee: 37.5, ground: 20 }), leg({ carrier: 'ITA Airways', via: 'FCO', price: 351, hours: 11.5, bagFee: 37.5 })] } },
       { id: uid(), name: 'LEVEL directo', ida: { stops: [stp({ city: 'EZE' })], legs: [leg({ carrier: 'LEVEL', price: 440, hours: 13, bagFee: 110 }), leg({ carrier: 'Aerolíneas', via: 'AEP', price: 120, hours: 2, wait: 5, ground: 38, sep: true, bagFee: 37.5 })] },
@@ -463,7 +467,7 @@ function searchLinks(x) {
 }
 
 /* ===== Cabecera y KPIs ===== */
-function chain(it, dir) { return pathNodes(it, dir).map((c, i, a) => { const s = i > 0 && i < a.length - 1 ? it[dir].stops[i - 1] : null; return `<span class="chip ${s && s.kind === 'stop' ? 'bg-amber-100 text-amber-800' : 'bg-white/10'}">${esc(nm(c))}${s && s.kind === 'stop' ? ` · ${s.nights}n` : ''}</span>`; }).join('<span class="opacity-50">➜</span>'); }
+function chain(it, dir) { return pathNodes(it, dir).map((c, i, a) => { const s = i > 0 && i < a.length - 1 ? it[dir].stops[i - 1] : null; return `<span class="chip ${s && s.kind === 'stop' ? 'chip-stop' : 'bg-white/10'}">${esc(nm(c))}${s && s.kind === 'stop' ? ` · ${s.nights}n` : ''}</span>`; }).join('<span class="opacity-50">➜</span>'); }
 function renderHeader() {
   const t = T(), b = LIST[0], w = LIST[LIST.length - 1];
   $('tripStrip').innerHTML = `<span class="font-bold text-emerald-300">Ida</span> ${chain(b.it, 'ida')}` + (t.round ? ` <span class="mx-2 opacity-40">|</span> <span class="font-bold text-emerald-300">Vuelta</span> ${chain(b.it, 'vuelta')}` : '') + ` <span class="mx-2 opacity-40">|</span> <span class="opacity-80">${toDMY(t.dateOut)}${t.round ? ' → ' + toDMY(t.dateBack) : ''} · ${t.pax} pax · ${t.bags} 🧳</span>`;
@@ -789,39 +793,55 @@ function renderBreakdown() {
 }
 
 /* ===== Mapa ===== */
-const GLOBE = { mode: 'globe', rot: null, focus: 'auto', land: null, dir: 'both' };
+const GLOBE = { mode: 'globe', rot: null, scale: null, focus: 'auto', land: null, dir: 'both' };
 function setDir(d) { GLOBE.dir = d; document.querySelectorAll('[data-dir]').forEach(b => b.classList.toggle('on', b.dataset.dir === d)); renderGlobe(); }
-const VIEWS = { europa: [-5, -40], americas: [75, -10], asia: [-100, -25], africa: [-20, -5] };
+const VIEWS = { europa: [-10, -48, 560], americas: [75, -5, 300], asia: [-100, -25, 300], africa: [-20, -3, 330] };
 function allPoints() { const s = new Set(); LIST.forEach(x => x.legs.forEach(l => { s.add(l.from); s.add(l.to); String(l.leg.via || '').split(/[ ,]+/).forEach(v => s.add(v.toUpperCase())); })); return [...s].filter(c => AP[c]); }
-function autoRot() { const pts = allPoints().map(c => AP[c].c); if (!pts.length) return [20, -20]; const c = d3.geoCentroid({ type: 'MultiPoint', coordinates: pts }); return [-c[0], -c[1]]; }
+function autoView() {
+  const pts = allPoints().map(c => AP[c].c); if (!pts.length) return [20, -20, 215];
+  const c = d3.geoCentroid({ type: 'MultiPoint', coordinates: pts }); const md = Math.max(...pts.map(p => d3.geoDistance(p, c)));
+  const sc = md > 1.2 ? 235 : Math.min(900, 235 / Math.sin(Math.max(.12, md * 1.18)));
+  return [-c[0], -c[1], sc];
+}
 function setMapMode(m) { GLOBE.mode = m; $('btnGlobe').classList.toggle('on', m === 'globe'); $('btnFlat').classList.toggle('on', m === 'flat'); renderGlobe(); }
+function zoomBy(k) { if (!GLOBE.rot) { const v = autoView(); GLOBE.rot = [v[0], v[1]]; GLOBE.scale = v[2]; } GLOBE.scale = Math.max(150, Math.min(2000, GLOBE.scale * k)); renderGlobe(); }
 function setView(v) {
   if (!window.d3) return; GLOBE.mode = 'globe'; $('btnGlobe').classList.add('on'); $('btnFlat').classList.remove('on');
-  const from = (GLOBE.rot || autoRot()).slice(), to = v === 'auto' ? autoRot() : VIEWS[v], t0 = performance.now();
-  (function stepA(now) { const k = Math.min(1, (now - t0) / 600), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-    GLOBE.rot = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e]; renderGlobe(); if (k < 1) requestAnimationFrame(stepA); })(performance.now());
+  const cur = GLOBE.rot ? [GLOBE.rot[0], GLOBE.rot[1], GLOBE.scale || 215] : autoView(), to = v === 'auto' ? autoView() : VIEWS[v], t0 = performance.now();
+  (function stepA(now) { const k = Math.min(1, (now - t0) / 650), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    GLOBE.rot = [cur[0] + (to[0] - cur[0]) * e, cur[1] + (to[1] - cur[1]) * e]; GLOBE.scale = cur[2] + (to[2] - cur[2]) * e; renderGlobe(); if (k < 1) requestAnimationFrame(stepA); })(performance.now());
 }
 function attachDrag(svg) {
   let last = null;
   svg.on('pointerdown', e => { if (GLOBE.mode !== 'globe') return; last = [e.clientX, e.clientY]; svg.node().setPointerCapture(e.pointerId); });
-  svg.on('pointermove', e => { if (!last) return; const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY]; GLOBE.rot = [GLOBE.rot[0] + dx * 0.35, Math.max(-70, Math.min(70, GLOBE.rot[1] - dy * 0.35))]; renderGlobe(); });
+  svg.on('pointermove', e => { if (!last) return; const k = 0.35 * 215 / (GLOBE.scale || 215), dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY]; GLOBE.rot = [GLOBE.rot[0] + dx * k, Math.max(-75, Math.min(75, GLOBE.rot[1] - dy * k))]; renderGlobe(); });
   svg.on('pointerup pointercancel', () => { last = null; });
+  svg.on('wheel', e => { if (GLOBE.mode !== 'globe') return; e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12); }, { passive: false });
 }
+const PLANE = 'M11,0 C11,-1.2 10,-1.6 9,-1.6 L3,-1.6 L-3,-8.5 L-5.5,-8.5 L-2.5,-1.6 L-7,-1.6 L-9,-4 L-11,-4 L-9.5,0 L-11,4 L-9,4 L-7,1.6 L-2.5,1.6 L-5.5,8.5 L-3,8.5 L3,1.6 L9,1.6 C10,1.6 11,1.2 11,0 Z';
+const POI = { origin: 1, dest: 1 };
 function renderGlobe() {
   const box = $('globeBox'); if (!box || !LIST.length) return;
   if (!window.d3) { box.innerHTML = '<p class="p-6 text-sm text-slate-500">No se pudo cargar la librería del mapa. El resto de la página funciona igual.</p>'; return; }
-  if (!GLOBE.rot) GLOBE.rot = autoRot();
-  const W = 800, H = 460, P = pal(); let svg = d3.select('#globeSvg');
+  if (!GLOBE.rot) { const v = autoView(); GLOBE.rot = [v[0], v[1]]; GLOBE.scale = v[2]; }
+  const W = 900, H = 540, P = pal(); let svg = d3.select('#globeSvg');
   if (svg.empty()) { box.innerHTML = `<svg id="globeSvg" viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none cursor-grab" style="touch-action:none"></svg>`; svg = d3.select('#globeSvg'); attachDrag(svg); }
-  svg.selectAll('*').remove(); svg.style('background', P.bg);
+  svg.selectAll('*').remove(); svg.style('background', isDark() ? '#0a1224' : '#eef3fa');
   const globe = GLOBE.mode === 'globe', pts = allPoints().map(c => AP[c].c);
-  const proj = globe ? d3.geoOrthographic().scale(212).translate([W / 2, H / 2]).rotate(GLOBE.rot).clipAngle(90) : d3.geoNaturalEarth1();
-  if (!globe) { if (pts.length > 1) proj.fitExtent([[40, 30], [W - 40, H - 30]], { type: 'MultiPoint', coordinates: pts }); else proj.fitExtent([[12, 12], [W - 12, H - 12]], { type: 'Sphere' }); }
+  const proj = globe ? d3.geoOrthographic().scale(GLOBE.scale).translate([W / 2, H / 2]).rotate(GLOBE.rot).clipAngle(90) : d3.geoNaturalEarth1();
+  if (!globe) { if (pts.length > 1) proj.fitExtent([[70, 50], [W - 70, H - 50]], { type: 'MultiPoint', coordinates: pts }); else proj.fitExtent([[12, 12], [W - 12, H - 12]], { type: 'Sphere' }); }
   const path = d3.geoPath(proj);
-  svg.append('path').datum({ type: 'Sphere' }).attr('d', path).attr('fill', P.ocean).attr('stroke', P.nodeStroke);
-  svg.append('path').datum(d3.geoGraticule10()).attr('d', path).attr('fill', 'none').attr('stroke', P.graticule).attr('stroke-width', .6);
-  if (GLOBE.land) svg.append('path').datum(GLOBE.land).attr('d', path).attr('fill', P.land).attr('stroke', P.landStroke).attr('stroke-width', .4);
-  const focusId = GLOBE.focus === 'auto' ? LIST[0].it.id : GLOBE.focus;
+  const defs = svg.append('defs');
+  const rg = defs.append('radialGradient').attr('id', 'oc').attr('cx', '38%').attr('cy', '32%').attr('r', '75%');
+  rg.append('stop').attr('offset', '0%').attr('stop-color', isDark() ? '#16305a' : '#cfe3fb'); rg.append('stop').attr('offset', '100%').attr('stop-color', isDark() ? '#0b1730' : '#9fc2ea');
+  const glow = defs.append('radialGradient').attr('id', 'gl').attr('cx', '50%').attr('cy', '50%').attr('r', '50%');
+  glow.append('stop').attr('offset', '88%').attr('stop-color', isDark() ? '#3b6fd4' : '#7aa7e8').attr('stop-opacity', .0); glow.append('stop').attr('offset', '100%').attr('stop-color', isDark() ? '#3b6fd4' : '#7aa7e8').attr('stop-opacity', .35);
+  if (globe) svg.append('circle').attr('cx', W / 2).attr('cy', H / 2).attr('r', GLOBE.scale * 1.06).attr('fill', 'url(#gl)');
+  svg.append('path').datum({ type: 'Sphere' }).attr('d', path).attr('fill', globe ? 'url(#oc)' : (isDark() ? '#0f1d3a' : '#cfe3fb')).attr('stroke', P.nodeStroke).attr('stroke-width', .8);
+  svg.append('path').datum(d3.geoGraticule10()).attr('d', path).attr('fill', 'none').attr('stroke', isDark() ? '#ffffff' : '#ffffff').attr('stroke-opacity', isDark() ? .07 : .55).attr('stroke-width', .6);
+  if (GLOBE.land) svg.append('path').datum(GLOBE.land).attr('d', path).attr('fill', isDark() ? '#2a3d63' : '#f6f8fb').attr('stroke', isDark() ? '#41588a' : '#a9b7cc').attr('stroke-width', .5);
+  const center = [-GLOBE.rot[0], -GLOBE.rot[1]], visible = (c) => !globe || d3.geoDistance(c, center) < Math.PI / 2 - 0.03;
+  const focusId = GLOBE.focus === 'auto' ? LIST[0].it.id : GLOBE.focus, icons = [];
   LIST.slice().reverse().forEach(x => {
     const foc = x.it.id === focusId;
     x.legs.forEach(l => {
@@ -829,30 +849,39 @@ function renderGlobe() {
       if (!AP[l.from] || !AP[l.to]) return;
       const ida = l.dir === 'ida', flight = l.leg.mode === 'flight';
       const codes = [l.from, ...String(l.leg.via || '').split(/[ ,]+/).map(v => v.toUpperCase()).filter(v => AP[v]), l.to];
-      const dash = !flight ? '2 5' : (ida ? null : '9 6');
+      const dash = !flight ? '1 6' : (ida ? null : '10 6');
       for (let i = 0; i < codes.length - 1; i++) {
-        const p = svg.append('path').datum({ type: 'LineString', coordinates: [AP[codes[i]].c, AP[codes[i + 1]].c] }).attr('d', path).attr('fill', 'none').attr('stroke', x.color).attr('stroke-width', foc ? 3 : 1.6).attr('stroke-opacity', foc ? 1 : .5).attr('stroke-linecap', 'round');
+        const A = AP[codes[i]].c, B = AP[codes[i + 1]].c;
+        const p = svg.append('path').datum({ type: 'LineString', coordinates: [A, B] }).attr('d', path).attr('fill', 'none').attr('stroke', x.color).attr('stroke-width', foc ? (flight ? 2.6 : 3.6) : 1.4).attr('stroke-opacity', foc ? .95 : .45).attr('stroke-linecap', 'round');
         if (dash) p.attr('stroke-dasharray', dash);
-        p.append('title').text(`${ida ? 'IDA' : 'VUELTA'} · ${x.it.name}: ${nm(l.from)} → ${nm(l.to)} · ${l.leg.carrier} · ${eur(l.price)}`);
+        p.append('title').text(`${ida ? 'IDA' : 'VUELTA'} · ${x.it.name}: ${nm(codes[i])} → ${nm(codes[i + 1])} · ${l.leg.carrier} · ${eur(l.price)}`);
+        const ip = d3.geoInterpolate(A, B), f = Math.max(.2, Math.min(.8, .5 + (ida ? -.06 : .06) + ((x.k % 3) - 1) * .1)), m1 = ip(f), m2 = ip(f + .02);
+        if (!visible(m1) || !visible(m2)) continue;
+        const q1 = proj(m1), q2 = proj(m2); if (!q1 || !q2) continue;
+        icons.push({ q1, q2, x, foc, ida, mode: l.leg.mode, tip: `${ida ? 'IDA' : 'VUELTA'}: ${nm(codes[i])} → ${nm(codes[i + 1])}` });
       }
-      // flecha de sentido en el punto medio del tramo completo
-      const a = AP[l.from].c, b = AP[l.to].c, ip = d3.geoInterpolate(a, b), m1 = ip(.5), m2 = ip(.56);
-      if (globe && (d3.geoDistance(m1, [-GLOBE.rot[0], -GLOBE.rot[1]]) > Math.PI / 2 - 0.05 || d3.geoDistance(m2, [-GLOBE.rot[0], -GLOBE.rot[1]]) > Math.PI / 2 - 0.05)) return;
-      const q1 = proj(m1), q2 = proj(m2); if (!q1 || !q2) return;
-      const ang = Math.atan2(q2[1] - q1[1], q2[0] - q1[0]) * 180 / Math.PI, sz = foc ? 1.25 : .9;
-      svg.append('path').attr('d', 'M-6,-5 L7,0 L-6,5 Z').attr('transform', `translate(${q1[0]},${q1[1]}) rotate(${ang}) scale(${sz})`)
-        .attr('fill', ida ? x.color : P.bg).attr('stroke', x.color).attr('stroke-width', 1.8).attr('opacity', foc ? 1 : .6).append('title').text(`${ida ? 'IDA' : 'VUELTA'}: ${nm(l.from)} → ${nm(l.to)}`);
     });
   });
-  const center = [-GLOBE.rot[0], -GLOBE.rot[1]], placed = [], stops = new Set();
+  icons.sort((a, b) => a.foc - b.foc).forEach(o => {
+    const ang = Math.atan2(o.q2[1] - o.q1[1], o.q2[0] - o.q1[0]) * 180 / Math.PI, sz = (o.foc ? .8 : .56) * Math.max(.85, Math.min(1.6, GLOBE.scale / 330 + .5));
+    if (o.mode === 'flight') {
+      svg.append('path').attr('d', PLANE).attr('transform', `translate(${o.q1[0]},${o.q1[1]}) rotate(${ang}) scale(${sz})`)
+        .attr('fill', o.ida ? o.x.color : (isDark() ? '#0a1224' : '#ffffff')).attr('stroke', o.ida ? (isDark() ? '#0a1224' : '#ffffff') : o.x.color).attr('stroke-width', o.ida ? 1.1 : 1.8).attr('stroke-linejoin', 'round').attr('opacity', o.foc ? 1 : .65).append('title').text(o.tip);
+    } else {
+      svg.append('circle').attr('cx', o.q1[0]).attr('cy', o.q1[1]).attr('r', 11 * (o.foc ? 1 : .8)).attr('fill', isDark() ? '#0a1224' : '#fff').attr('stroke', o.x.color).attr('stroke-width', 2).attr('opacity', o.foc ? 1 : .7);
+      svg.append('text').attr('x', o.q1[0]).attr('y', o.q1[1] + 4.5).attr('text-anchor', 'middle').attr('font-size', 12 * (o.foc ? 1 : .8)).text(MODES[o.mode][0]).append('title').text(o.tip);
+    }
+  });
+  const placed = [], stops = new Set();
   LIST.forEach(x => x.legs.forEach(l => { if (l.next && l.next.kind === 'stop') stops.add(l.next.city); }));
   const main = new Set([T().origin, T().dest, T().retFrom, T().retTo]);
-  allPoints().map(c => ({ c, pt: proj(AP[c].c), vis: !globe || d3.geoDistance(AP[c].c, center) < Math.PI / 2 - 0.02 })).filter(o => o.vis && o.pt).sort((a, b) => a.pt[1] - b.pt[1]).forEach(({ c, pt }) => {
-    svg.append('circle').attr('cx', pt[0]).attr('cy', pt[1]).attr('r', main.has(c) ? 4.6 : 3.2).attr('fill', P.ink).attr('stroke', P.bg).attr('stroke-width', 1.5).append('title').text(placeLabel(c));
-    if (stops.has(c)) svg.append('circle').attr('cx', pt[0]).attr('cy', pt[1]).attr('r', 10).attr('fill', 'none').attr('stroke', '#f59e0b').attr('stroke-width', 2.2);
-    let dy = -7, dx = 8; while (placed.some(q => Math.abs(q[0] - (pt[0] + dx)) < 30 && Math.abs(q[1] - (pt[1] + dy)) < 12) && dy < 40) dy += 12;
+  allPoints().map(c => ({ c, pt: proj(AP[c].c), vis: visible(AP[c].c) })).filter(o => o.vis && o.pt).sort((a, b) => a.pt[1] - b.pt[1]).forEach(({ c, pt }) => {
+    if (stops.has(c)) svg.append('circle').attr('cx', pt[0]).attr('cy', pt[1]).attr('r', 11).attr('fill', 'none').attr('stroke', '#d19a3a').attr('stroke-width', 2.4);
+    svg.append('circle').attr('cx', pt[0]).attr('cy', pt[1]).attr('r', main.has(c) ? 5 : 3.4).attr('fill', main.has(c) ? '#e2574c' : P.ink).attr('stroke', P.bg).attr('stroke-width', 1.8).append('title').text(placeLabel(c));
+    let dy = -9, dx = 9; while (placed.some(q => Math.abs(q[0] - (pt[0] + dx)) < 46 && Math.abs(q[1] - (pt[1] + dy)) < 13) && dy < 60) dy += 13;
     placed.push([pt[0] + dx, pt[1] + dy]);
-    svg.append('text').attr('x', pt[0] + dx).attr('y', pt[1] + dy).attr('font-size', 11).attr('font-weight', 800).attr('fill', P.ink).style('paint-order', 'stroke').attr('stroke', P.bg).attr('stroke-width', 3.5).attr('stroke-linejoin', 'round').text(c);
+    const t = svg.append('text').attr('x', pt[0] + dx).attr('y', pt[1] + dy).attr('font-size', 12).attr('font-weight', 800).attr('fill', P.ink).style('paint-order', 'stroke').attr('stroke', isDark() ? '#0a1224' : '#fff').attr('stroke-width', 3.5).attr('stroke-linejoin', 'round');
+    t.text(c); if (main.has(c) || stops.has(c)) t.append('tspan').attr('font-weight', 500).attr('font-size', 10.5).text(' ' + AP[c].city.split(' ')[0]);
   });
   $('globeLegend').innerHTML = `<button class="map-btn ${GLOBE.focus === 'auto' ? 'on' : ''}" onclick="GLOBE.focus='auto';renderGlobe()">★ Recomendada</button>` + LIST.map((x, i) => `<button class="map-btn ${GLOBE.focus === x.it.id ? 'on' : ''}" onclick="GLOBE.focus='${esc(x.it.id)}';renderGlobe()"><span style="display:inline-block;width:.6rem;height:.6rem;border-radius:9999px;background:${x.color};margin-right:.3rem"></span>${i === 0 ? '★ ' : ''}${esc(x.it.name)} · ${eur(x.total)}</button>`).join('');
 }
