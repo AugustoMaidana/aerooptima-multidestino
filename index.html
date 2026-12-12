@@ -3,10 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){try{var t=localStorage.getItem('aerooptima.theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='dark')document.documentElement.classList.add('dark')}catch(e){}})()</script>
   <title>AeroOptima | BCN ⇄ Argentina + Stopover São Paulo</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2310b981'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle'%3E%E2%9C%88%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <style>
     html { scroll-behavior: smooth; }
     body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background:#f1f5f9; color:#0f172a; }
@@ -36,6 +39,61 @@
     .bar-fg { background:linear-gradient(90deg,#10b981,#34d399); height:100%; border-radius:9999px; transition:width .3s; }
     .leg-line { position:relative; }
     @media (prefers-reduced-motion: reduce) { * { transition:none !important; scroll-behavior:auto !important; } }
+    /* ===== Modo oscuro ===== */
+    html.dark body { background:#0a1120; color:#e2e8f0; }
+    html.dark .card { background:#101a2f; border-color:#1e2b47; box-shadow:0 1px 2px rgba(0,0,0,.4); }
+    html.dark .bg-white { background-color:#101a2f !important; }
+    html.dark .bg-slate-50 { background-color:#15213a !important; }
+    html.dark .bg-slate-100 { background-color:#1a2744 !important; }
+    html.dark .hover\:bg-slate-200:hover { background-color:#22314f !important; }
+    html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-300 { border-color:#26365a !important; }
+    html.dark .text-slate-900, html.dark .text-slate-800 { color:#f1f5f9 !important; }
+    html.dark .text-slate-700 { color:#cbd5e1 !important; }
+    html.dark .text-slate-600 { color:#b4c0d4 !important; }
+    html.dark .text-slate-500 { color:#93a1ba !important; }
+    html.dark .text-slate-400 { color:#7b8aa6 !important; }
+    html.dark .bg-emerald-50, html.dark .bg-emerald-100 { background-color:rgba(16,185,129,.14) !important; }
+    html.dark .bg-amber-50 { background-color:rgba(245,158,11,.12) !important; }
+    html.dark .bg-blue-50, html.dark .bg-blue-100 { background-color:rgba(59,130,246,.14) !important; }
+    html.dark .bg-rose-50 { background-color:rgba(244,63,94,.12) !important; }
+    html.dark .bg-purple-50, html.dark .bg-purple-100 { background-color:rgba(168,85,247,.14) !important; }
+    html.dark .border-emerald-100, html.dark .border-emerald-200, html.dark .border-emerald-300, html.dark .border-emerald-400 { border-color:rgba(16,185,129,.45) !important; }
+    html.dark .border-amber-100, html.dark .border-amber-200 { border-color:rgba(245,158,11,.4) !important; }
+    html.dark .border-blue-100, html.dark .border-blue-200 { border-color:rgba(59,130,246,.4) !important; }
+    html.dark .border-rose-200 { border-color:rgba(244,63,94,.45) !important; }
+    html.dark .border-purple-200 { border-color:rgba(168,85,247,.4) !important; }
+    html.dark .text-emerald-700, html.dark .text-emerald-800, html.dark .text-emerald-600 { color:#6ee7b7 !important; }
+    html.dark .text-amber-700, html.dark .text-amber-800 { color:#fcd34d !important; }
+    html.dark .text-blue-700, html.dark .text-blue-800 { color:#93c5fd !important; }
+    html.dark .text-rose-700 { color:#fda4af !important; }
+    html.dark .text-purple-700 { color:#d8b4fe !important; }
+    html.dark select, html.dark input[type=number] { background-color:#15213a; color:#e2e8f0; border-color:#2a3a5e; }
+    html.dark .price-input { background:#15213a; }
+    html.dark .price-input.edited { background:rgba(16,185,129,.16); }
+    html.dark .help { background:#26365a; color:#cbd5e1; }
+    html.dark .bar-bg { background:#26365a; }
+    html.dark .tab-btn { color:#b4c0d4; }
+    html.dark .tab-btn.on { background:#16a34a22; color:#6ee7b7; border-color:#10b981; }
+    html.dark pre, html.dark code.block { background:#0b1428 !important; color:#cbd5e1 !important; }
+    html.dark table th { background:#15213a; }
+    html.dark table td, html.dark table th { border-color:#26365a; }
+    /* ===== Mapa / laboratorio ===== */
+    .tab-btn { font-size:.75rem; font-weight:800; padding:.45rem .8rem; border-radius:.6rem; border:1px solid transparent; color:#475569; white-space:nowrap; }
+    .tab-btn:hover { background:rgba(16,185,129,.08); }
+    .tab-btn.on { background:#ecfdf5; color:#047857; border-color:#10b981; }
+    .map-btn { font-size:.72rem; font-weight:700; padding:.3rem .65rem; border-radius:.55rem; border:1px solid #cbd5e1; background:transparent; }
+    .map-btn:hover { border-color:#10b981; }
+    .map-btn.on { background:#10b981; color:#fff; border-color:#10b981; }
+    html.dark .map-btn { border-color:#2a3a5e; color:#cbd5e1; }
+    .arc-fly { stroke-dasharray:7 6; animation: dash 1.4s linear infinite; }
+    @keyframes dash { to { stroke-dashoffset:-26; } }
+    #globeSvg.cursor-grab { cursor:grab; } #globeSvg.cursor-grabbing { cursor:grabbing; }
+    table { border-collapse:collapse; }
+    .tbl th, .tbl td { padding:.35rem .55rem; border-bottom:1px solid #e2e8f0; text-align:right; white-space:nowrap; font-size:.75rem; }
+    .tbl th:first-child, .tbl td:first-child { text-align:left; }
+    .tbl th { background:#f8fafc; font-weight:800; color:#475569; }
+    pre.code { background:#0f172a; color:#d1fae5; border-radius:.75rem; padding:.75rem 1rem; font-size:.72rem; overflow:auto; line-height:1.5; }
+    @media (prefers-reduced-motion: reduce) { .arc-fly { animation:none; } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -53,6 +111,7 @@
       </div>
       <div class="flex items-center gap-2">
         <span id="syncStatus" class="text-xs bg-white/10 text-emerald-300 px-3 py-1.5 rounded-full" title="Estado del monitor automático de precios">📡 Precios de referencia</span>
+        <button id="themeBtn" onclick="toggleTheme()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition" title="Cambiar entre modo claro y oscuro">🌙</button>
         <button onclick="toggleHelp()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition" title="Cómo funciona esta página">❓ Ayuda</button>
         <button onclick="toggleAdvanced()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition" title="Ajustes para expertos">⚙️ Avanzado</button>
       </div>
@@ -169,33 +228,153 @@
     </p>
   </section>
 
-  <!-- ================= AVANZADO ================= -->
-  <section id="advancedPanel" class="hidden card p-5 bg-slate-900 text-slate-100 border-slate-700">
-    <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+  <!-- ================= LABORATORIO AVANZADO ================= -->
+  <section id="advancedPanel" class="hidden card p-4 sm:p-5">
+    <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-3 mb-3">
       <div>
-        <h3 class="text-sm font-bold text-emerald-400">⚙️ Ajuste fino del ranking</h3>
-        <p class="text-xs text-slate-400">No cambia los precios: solo decide qué ruta se considera "la mejor".</p>
+        <h3 class="text-base font-extrabold">🔬 Laboratorio avanzado</h3>
+        <p class="text-xs text-slate-500">Para investigar cómo se decide la mejor ruta. Los cambios se reflejan en toda la página.</p>
       </div>
-      <button onclick="toggleAdvanced()" class="text-xs text-slate-400 hover:text-white">Cerrar ✕</button>
+      <button onclick="toggleAdvanced()" class="text-xs font-bold text-slate-500 hover:text-slate-900">Cerrar ✕</button>
     </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-      <div>
-        <div class="flex justify-between text-xs mb-1"><span>⏳ Valor de tu tiempo
-          <span class="help dark" tabindex="0" data-tip="Cuánto pagarías por ahorrar una hora de viaje. Más alto = premia las rutas rápidas aunque cuesten más.">?</span></span><b id="timeValLabel" class="text-emerald-400">12 €/h</b></div>
-        <input id="timeValSlider" type="range" min="0" max="40" value="12" oninput="recalculate()" class="w-full accent-emerald-500" />
+    <div class="flex gap-1.5 overflow-x-auto pb-2" id="advTabs">
+      <button class="tab-btn on" data-tab="ajustes" onclick="showTab('ajustes')">🎚️ Ajustes</button>
+      <button class="tab-btn" data-tab="grafo" onclick="showTab('grafo')">🕸️ Grafo y Dijkstra</button>
+      <button class="tab-btn" data-tab="percentiles" onclick="showTab('percentiles')">📈 Percentiles e historial</button>
+      <button class="tab-btn" data-tab="desglose" onclick="showTab('desglose')">🧾 Puerta a puerta</button>
+      <button class="tab-btn" data-tab="datos" onclick="showTab('datos')">🔌 Datos y API</button>
+    </div>
+
+    <!-- AJUSTES -->
+    <div class="adv-tab mt-3" data-tab="ajustes">
+      <p class="text-xs text-slate-500 mb-3">No cambian los precios: solo deciden qué ruta se considera «la mejor».</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span class="font-bold">⏳ Valor de tu tiempo
+            <span class="help" tabindex="0" data-tip="Cuánto pagarías por ahorrar una hora de viaje. Más alto = premia las rutas rápidas aunque cuesten más.">?</span></span><b id="timeValLabel" class="text-emerald-600">12 €/h</b></div>
+          <input id="timeValSlider" type="range" min="0" max="40" value="12" oninput="recalculate()" class="w-full accent-emerald-500" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span class="font-bold">⚠️ Penalización billetes separados
+            <span class="help" tabindex="0" data-tip="Coste que le pones al riesgo de perder una conexión sin protección. Más alto = penaliza más las rutas con self-transfer.">?</span></span><b id="riskValLabel" class="text-amber-600">65 €</b></div>
+          <input id="riskValSlider" type="range" min="0" max="200" step="5" value="65" oninput="recalculate()" class="w-full accent-amber-500" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span class="font-bold">🕒 Margen mínimo entre vuelos
+            <span class="help l" tabindex="0" data-tip="Si el margen previsto de una ruta es menor que este valor, se marca con una alerta roja.">?</span></span><b id="mctLabel" class="text-rose-600">4,5 h</b></div>
+          <input id="mctSlider" type="range" min="2" max="8" step="0.5" value="4.5" oninput="recalculate()" class="w-full accent-rose-500" />
+        </div>
       </div>
-      <div>
-        <div class="flex justify-between text-xs mb-1"><span>⚠️ Penalización billetes separados
-          <span class="help dark" tabindex="0" data-tip="Coste que le pones al riesgo de perder una conexión sin protección. Más alto = penaliza más las rutas con self-transfer.">?</span></span><b id="riskValLabel" class="text-amber-400">65 €</b></div>
-        <input id="riskValSlider" type="range" min="0" max="200" step="5" value="65" oninput="recalculate()" class="w-full accent-amber-500" />
-      </div>
-      <div>
-        <div class="flex justify-between text-xs mb-1"><span>🕒 Margen mínimo entre vuelos
-          <span class="help dark l" tabindex="0" data-tip="Si el margen previsto de una ruta es menor que este valor, se marca con una alerta roja.">?</span></span><b id="mctLabel" class="text-rose-400">4,5 h</b></div>
-        <input id="mctSlider" type="range" min="2" max="8" step="0.5" value="4.5" oninput="recalculate()" class="w-full accent-rose-500" />
+      <pre class="code mt-4">Puntuación = Precio real por persona + (Horas × Valor/h) + Penalización · menor = mejor</pre>
+    </div>
+
+    <!-- GRAFO -->
+    <div class="adv-tab mt-3 hidden" data-tab="grafo">
+      <p class="text-xs text-slate-600">Cada ciudad es un <b>nodo</b> y cada vuelo o bus es una <b>arista</b> con su coste en «euros equivalentes»: precio + maleta + traslado + (horas × valor/h) + riesgo. El algoritmo de <b>Dijkstra</b> encuentra el camino de menor coste total. Puedes mezclar tramos libremente, no solo los 3 paquetes de las tarjetas.</p>
+      <div class="mt-3 rounded-xl border border-slate-200 overflow-x-auto"><svg id="graphSvg" viewBox="0 0 920 390" class="w-full min-w-[640px] h-auto"></svg></div>
+      <div id="graphSummary" class="mt-3 text-sm"></div>
+      <div class="grid lg:grid-cols-2 gap-4 mt-4">
+        <div>
+          <h4 class="text-xs font-extrabold uppercase text-slate-500 mb-1">🧮 Traza de relajación de nodos</h4>
+          <div class="overflow-auto max-h-80 rounded-lg border border-slate-200"><table class="tbl w-full" id="traceTable"></table></div>
+        </div>
+        <div>
+          <h4 class="text-xs font-extrabold uppercase text-slate-500 mb-1">🏁 Mejores combinaciones libres</h4>
+          <div class="overflow-auto max-h-80 rounded-lg border border-slate-200"><table class="tbl w-full" id="comboTable"></table></div>
+        </div>
       </div>
     </div>
-    <code class="block mt-4 text-[11px] text-emerald-300">Puntuación = Precio real por persona + (Horas × Valor/h) + Penalización · menor = mejor</code>
+
+    <!-- PERCENTILES -->
+    <div class="adv-tab mt-3 hidden" data-tab="percentiles">
+      <div class="flex flex-wrap items-center gap-3 mb-2">
+        <label class="text-xs font-bold">Ruta
+          <select id="pctRoute" onchange="PCT.route=this.value;PCT.today=null;renderPercentiles()" class="ml-1 text-sm border border-slate-300 rounded-lg px-2 py-1 bg-white">
+            <option value="BCN-ASU">BCN → ASU (ida)</option><option value="BCN-EZE">BCN → EZE (ida)</option><option value="GRU-BCN">GRU → BCN (vuelta)</option>
+          </select></label>
+        <label class="text-xs font-semibold flex items-center gap-1"><input type="checkbox" id="pctSim" onchange="PCT.forceSim=this.checked;PCT.today=null;renderPercentiles()" class="accent-emerald-600" /> Forzar simulación</label>
+        <span id="pctSource" class="chip bg-slate-100 text-slate-600"></span>
+      </div>
+      <p class="text-xs text-slate-600">Los <b>percentiles</b> dicen cuántas mediciones están por debajo de un precio. <b>P20</b> es el umbral de compra: solo el 20 % de los días fue más barato. P50 es la mediana; P80, un precio caro.</p>
+      <div class="grid lg:grid-cols-3 gap-4 mt-3">
+        <div class="lg:col-span-2"><div class="h-72"><canvas id="pctChart"></canvas></div></div>
+        <div><div class="h-72"><canvas id="histChart"></canvas></div></div>
+      </div>
+      <div class="grid lg:grid-cols-2 gap-4 mt-4">
+        <div class="rounded-xl border border-slate-200 p-3">
+          <h4 class="text-xs font-extrabold uppercase text-slate-500">🎯 ¿Es buen precio el de hoy?</h4>
+          <div class="flex items-center gap-3 mt-2">
+            <input id="todaySlider" type="range" class="flex-1 accent-emerald-500" oninput="PCT.today=+this.value;renderPercentiles(true)" />
+            <b id="todayVal" class="text-lg"></b>
+          </div>
+          <div id="todayVerdict" class="text-sm mt-1"></div>
+          <h4 class="text-xs font-extrabold uppercase text-slate-500 mt-3">📲 Así sería el aviso de Telegram</h4>
+          <pre class="code" id="tgPreview"></pre>
+        </div>
+        <div class="rounded-xl border border-slate-200 p-3">
+          <h4 class="text-xs font-extrabold uppercase text-slate-500">🗄️ Cómo se calcula (SQL equivalente)</h4>
+<pre class="code mt-2">SELECT route_id,
+  percentile_cont(0.10) WITHIN GROUP (ORDER BY price_eur) AS p10,
+  percentile_cont(0.20) WITHIN GROUP (ORDER BY price_eur) AS p20,
+  percentile_cont(0.50) WITHIN GROUP (ORDER BY price_eur) AS p50,
+  percentile_cont(0.80) WITHIN GROUP (ORDER BY price_eur) AS p80
+FROM snapshots
+GROUP BY route_id;</pre>
+          <p class="text-[11px] text-slate-500 mt-2">SQLite no trae <code>percentile_cont</code>: <code>tracker.py</code> hace el mismo cálculo en Python con interpolación lineal. Con menos de 5 mediciones esta pestaña usa una <b>simulación ilustrativa</b> de 180 días para que puedas entender el método.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESGLOSE -->
+    <div class="adv-tab mt-3 hidden" data-tab="desglose">
+      <p class="text-xs text-slate-600">Cada ruta separada en sus componentes (importes <b>por persona</b>, salvo el total de la reserva). Así ves qué parte es el «gancho» del billete y cuánto añaden maletas, traslados y tasas.</p>
+      <div class="overflow-x-auto mt-3 rounded-lg border border-slate-200"><table class="tbl w-full" id="breakTable"></table></div>
+    </div>
+
+    <!-- DATOS -->
+    <div class="adv-tab mt-3 hidden" data-tab="datos">
+      <p class="text-xs text-slate-600">Lo que el monitor automático ha guardado (<code>data/prices.json</code>) y la consulta que hace a la API de precios.</p>
+      <div class="grid lg:grid-cols-2 gap-4 mt-3">
+        <div><h4 class="text-xs font-extrabold uppercase text-slate-500 mb-1">📄 data/prices.json</h4><pre class="code max-h-96" id="dataJson"></pre></div>
+        <div><h4 class="text-xs font-extrabold uppercase text-slate-500 mb-1">🔌 Consulta a Travelpayouts</h4>
+<pre class="code">GET https://api.travelpayouts.com/aviasales/v3/prices_for_dates
+    ?origin=BCN&amp;destination=ASU
+    &amp;departure_date=2027-01-03
+    &amp;one_way=true&amp;currency=eur
+    &amp;sorting=price&amp;limit=10
+Header: X-Access-Token: ••••••••
+
+→ { "data": [ { "price": 462, "airline": "..." }, ... ] }
+El monitor se queda con el precio mínimo.</pre>
+          <p class="text-[11px] text-slate-500 mt-2">Son precios en caché de Aviasales (lo que otros usuarios vieron en las últimas horas): úsalos como orientación y verifica siempre en la web de la aerolínea.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MAPA ================= -->
+  <section class="card p-4 sm:p-5" id="mapa">
+    <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+      <div>
+        <h2 class="text-base font-extrabold">🌍 Mapa de vuelos y alternativas
+          <span class="help" tabindex="0" data-tip="Cada línea es un tramo de una ruta. La recomendada (★) va destacada y las alternativas, más tenues. Pasa el ratón por una línea para ver aerolínea y precio.">?</span></h2>
+        <p class="text-xs text-slate-500">Arrastra el globo para girarlo. Línea discontinua = bus. El círculo ámbar marca el stopover.</p>
+      </div>
+      <div class="flex flex-wrap gap-1.5 items-center">
+        <button id="btnGlobe" class="map-btn on" onclick="setMapMode('globe')">🌐 Globo</button>
+        <button id="btnFlat" class="map-btn" onclick="setMapMode('flat')">🗺️ Plano</button>
+        <span class="text-slate-300">|</span>
+        <button class="map-btn" onclick="setView('atlantico')">Atlántico</button>
+        <button class="map-btn" onclick="setView('europa')">🇪🇺 Europa</button>
+        <button class="map-btn" onclick="setView('sudamerica')">🌎 Sudamérica</button>
+      </div>
+    </div>
+    <div id="globeBox" class="rounded-xl overflow-hidden border border-slate-200"></div>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-xs">
+      <div id="globeLegend" class="flex flex-wrap gap-2"></div>
+      <label class="flex items-center gap-1 font-semibold"><input type="checkbox" id="chkAlt" checked onchange="GLOBE.showAlt=this.checked;renderGlobe()" class="accent-emerald-600" /> Mostrar alternativas</label>
+      <label class="flex items-center gap-1 font-semibold"><input type="checkbox" id="chkOpt" onchange="GLOBE.showOpt=this.checked;renderGlobe()" class="accent-amber-500" /> Resaltar la combinación óptima del grafo
+        <span class="help" tabindex="0" data-tip="Dibuja en ámbar el camino que encuentra Dijkstra mezclando tramos libremente (ver Avanzado → Grafo y Dijkstra).">?</span></label>
+    </div>
   </section>
 
   <!-- ================= RUTAS ================= -->
@@ -249,7 +428,7 @@
 <script>
 const LS_KEY = 'aerooptima.v4';
 const saved = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('aerooptima.v32') || '{}');
-const state = { bags: saved.bags ?? 1, prices: saved.prices || {}, useMonitor: saved.useMonitor ?? true, helpSeen: saved.helpSeen ?? false, monitor: {} };
+const state = { bags: saved.bags ?? 1, prices: saved.prices || {}, useMonitor: saved.useMonitor ?? true, helpSeen: saved.helpSeen ?? false, monitor: {}, history: {}, monitorRaw: null };
 
 const pad = n => String(n).padStart(2, '0');
 const isoOf = d => `2027-01-${pad(d)}`;
@@ -325,7 +504,7 @@ const priceOf = (r, l) => state.prices[`${r.id}.${l.key}`] ?? monitorPrice(l, ct
 
 function persist() { localStorage.setItem(LS_KEY, JSON.stringify({ bags: state.bags, prices: state.prices, useMonitor: state.useMonitor, helpSeen: state.helpSeen })); }
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); }
-function toggleAdvanced() { $('advancedPanel').classList.toggle('hidden'); }
+function toggleAdvanced() { $('advancedPanel').classList.toggle('hidden'); renderAdvanced(); if (!$('advancedPanel').classList.contains('hidden')) $('advancedPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function toggleHelp(force) {
   const p = $('helpPanel');
   const show = force === undefined ? p.classList.contains('hidden') : force;
@@ -371,6 +550,7 @@ function recalculate() {
   $('timeValLabel').textContent = `${tv} €/h`; $('riskValLabel').textContent = `${rv} €`; $('mctLabel').textContent = `${num(mct)} h`;
   const dest = $('destSelect').value;
   ctxDays = daysFor(flex, stop);
+  ctx = { pax, flex, stop, tv, rv, mct, dest };
   renderTrip(dest, stop, flex);
 
   const list = ROUTES.map(r => {
@@ -391,6 +571,9 @@ function recalculate() {
   lastComputed = list; lastPax = pax;
   renderRoutes(list, pax, stop);
   renderCharts(list);
+  DIJ = dijkstra();
+  renderGlobe();
+  renderAdvanced();
 }
 
 function whyBest(list) {
@@ -485,7 +668,7 @@ function renderCharts(list) {
     type: 'bar',
     data: { labels: list.map(r => r.short),
       datasets: [
-        { label: 'Billetes', data: list.map(r => Math.round(r.tickets)), backgroundColor: '#0f172a', borderRadius: 4 },
+        { label: 'Billetes', data: list.map(r => Math.round(r.tickets)), backgroundColor: pal().ink, borderRadius: 4 },
         { label: 'Maletas', data: list.map(r => Math.round(r.bagsPerPax)), backgroundColor: '#10b981', borderRadius: 4 },
         { label: 'Traslados', data: list.map(r => Math.round(r.groundPerPax)), backgroundColor: '#f59e0b', borderRadius: 4 } ] },
     options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
@@ -512,6 +695,8 @@ async function loadRepoData() {
     const res = await fetch('./data/prices.json', { cache: 'no-store' });
     if (!res.ok) return;
     const j = await res.json();
+    state.monitorRaw = j;
+    (j.routes || []).forEach(x => { if (x.history) state.history[x.id] = x.history; });
     if (j.updated_at) $('syncStatus').textContent = '📡 Monitor: ' + j.updated_at.slice(0, 10);
     if (j.routes && j.routes.length) {
       j.routes.forEach(x => {
@@ -533,9 +718,345 @@ async function loadRepoData() {
   } catch (e) { /* sin datos del monitor: se usan precios de referencia */ }
 }
 
+/* =====================================================================
+   TEMA CLARO / OSCURO
+   ===================================================================== */
+const isDark = () => document.documentElement.classList.contains('dark');
+const pal = () => isDark()
+  ? { text:'#cbd5e1', grid:'#26365a', ink:'#e2e8f0', ocean:'#0c1730', land:'#243350', landStroke:'#3a4a6e', graticule:'#1a2947', node:'#15213a', nodeStroke:'#5b6f99', edge:'#5b6f99', bg:'#101a2f' }
+  : { text:'#475569', grid:'#e2e8f0', ink:'#0f172a', ocean:'#dbeafe', land:'#f8fafc', landStroke:'#94a3b8', graticule:'#c3d4ee', node:'#ffffff', nodeStroke:'#94a3b8', edge:'#94a3b8', bg:'#ffffff' };
+
+function applyTheme(t, remember = true) {
+  document.documentElement.classList.toggle('dark', t === 'dark');
+  if (remember) localStorage.setItem('aerooptima.theme', t);
+  const b = $('themeBtn'); if (b) b.textContent = t === 'dark' ? '☀️' : '🌙';
+  if (window.Chart) { Chart.defaults.color = pal().text; Chart.defaults.borderColor = pal().grid; }
+}
+function toggleTheme() {
+  applyTheme(isDark() ? 'light' : 'dark');
+  [seasonalityChart, breakdownChart, pctChart, histChart].forEach(c => c && c.destroy());
+  seasonalityChart = breakdownChart = pctChart = histChart = null;
+  recalculate();
+}
+
+/* =====================================================================
+   GRAFO + DIJKSTRA
+   ===================================================================== */
+let ctx = { pax: 2, flex: 0, stop: 3, tv: 12, rv: 65, mct: 4.5, dest: 'RES' };
+let DIJ = null;
+const NODE_NAME = { BCN0: 'Barcelona (ida)', ASU: 'Asunción', EZE: 'Buenos Aires', DEST: 'Destino', GRU: 'São Paulo', BCN1: 'Barcelona (vuelta)' };
+const nodeName = n => n === 'DEST' ? (ctx.dest === 'RES' ? 'Resistencia' : 'Corrientes') : NODE_NAME[n];
+const NODE_POS = { BCN0: [60, 195], ASU: [265, 90], EZE: [265, 300], DEST: [465, 195], GRU: [655, 195], BCN1: [862, 195] };
+const EDGES_DEF = [
+  { id: 'o_asu', from: 'BCN0', to: 'ASU',  stage: 'out',  name: 'Air Europa (MAD)',      via: ['BCN','MAD','ASU'],       hours: 13,   src: [['asu','out']],                    bag: 45 },
+  { id: 'o_ita', from: 'BCN0', to: 'EZE',  stage: 'out',  name: 'ITA (FCO)',             via: ['BCN','FCO','EZE'],       hours: 13.5, src: [['ita','out']],                    bag: 37.5 },
+  { id: 'o_lvl', from: 'BCN0', to: 'EZE',  stage: 'out',  name: 'LEVEL directo',         via: ['BCN','EZE'],             hours: 10.5, src: [['level','out']],                  bag: 110 },
+  { id: 'r_bus', from: 'ASU',  to: 'DEST', stage: 'regO', name: 'Bus PIGUI',             via: ['ASU','DEST'],            hours: 9,    src: [['asu','regO']],                   ground: 14, risk: true, bus: true },
+  { id: 'r_arg', from: 'EZE',  to: 'DEST', stage: 'regO', name: 'Aerolíneas (AEP)',      via: ['EZE','AEP','DEST'],      hours: 2.5,  src: [['ita','regO'],['level','regO']], ground: 38, risk: true },
+  { id: 'b_arg', from: 'DEST', to: 'GRU',  stage: 'regB', name: 'Aerolíneas directo',    via: ['DEST','GRU'],            hours: 3,    src: [['ita','regB'],['level','regB']], ground: 20, stop: true },
+  { id: 'b_lat', from: 'DEST', to: 'GRU',  stage: 'regB', name: 'LATAM vía ASU',         via: ['DEST','ASU','GRU'],      hours: 4,    src: [['asu','regB']],                   ground: 14, stop: true },
+  { id: 'i_ib',  from: 'GRU',  to: 'BCN1', stage: 'in',   name: 'Iberia (MAD)',          via: ['GRU','MAD','BCN'],       hours: 8,    src: [['asu','in']],                     bag: 45 },
+  { id: 'i_ita', from: 'GRU',  to: 'BCN1', stage: 'in',   name: 'ITA/LATAM (FCO)',       via: ['GRU','FCO','BCN'],       hours: 8,    src: [['ita','in']],                     bag: 37.5 },
+  { id: 'i_lat', from: 'GRU',  to: 'BCN1', stage: 'in',   name: 'LATAM directo',         via: ['GRU','BCN'],             hours: 7,    src: [['level','in']],                   bag: 20 }
+];
+const PACKAGES = { asu: ['o_asu','r_bus','b_lat','i_ib'], ita: ['o_ita','r_arg','b_arg','i_ita'], level: ['o_lvl','r_arg','b_arg','i_lat'] };
+const routeById = id => ROUTES.find(r => r.id === id);
+function srcPrice(rid, key) { const r = routeById(rid); return priceOf(r, r.legs.find(l => l.key === key)); }
+
+function edgeCost(e) {
+  const price = Math.min(...e.src.map(([rid, key]) => srcPrice(rid, key)));
+  const money = price + (e.stage === 'out' ? ctx.flex : 0) + (e.ground || 0) + (e.stop && ctx.stop > 0 ? 22 : 0) + (e.bag ? e.bag * state.bags / ctx.pax : 0);
+  const time = e.hours * ctx.tv, risk = e.risk ? ctx.rv : 0;
+  return { price, money, time, risk, cost: money + time + risk };
+}
+
+function dijkstra() {
+  const edges = EDGES_DEF.map(e => ({ ...e, ...edgeCost(e) }));
+  const nodes = Object.keys(NODE_NAME);
+  const dist = {}, prev = {}, done = new Set(), trace = [];
+  nodes.forEach(n => dist[n] = Infinity); dist.BCN0 = 0;
+  while (done.size < nodes.length) {
+    let u = null;
+    nodes.forEach(n => { if (!done.has(n) && (u === null || dist[n] < dist[u])) u = n; });
+    if (u === null || dist[u] === Infinity) break;
+    done.add(u);
+    const relax = [];
+    edges.filter(e => e.from === u).forEach(e => {
+      const alt = dist[u] + e.cost, improved = alt < dist[e.to];
+      if (improved) { dist[e.to] = alt; prev[e.to] = e; }
+      relax.push({ e, alt, improved });
+    });
+    trace.push({ node: u, d: dist[u], relax });
+  }
+  const pathEdges = []; let cur = 'BCN1';
+  while (prev[cur]) { pathEdges.unshift(prev[cur]); cur = prev[cur].from; }
+  return { edges, dist, trace, pathEdges, total: dist.BCN1 };
+}
+
+function allCombos(edges) {
+  const out = [];
+  (function walk(node, acc) {
+    if (node === 'BCN1') { out.push(acc.slice()); return; }
+    edges.filter(e => e.from === node).forEach(e => { acc.push(e); walk(e.to, acc); acc.pop(); });
+  })('BCN0', []);
+  return out.map(p => ({ p, cost: p.reduce((s, e) => s + e.cost, 0), money: p.reduce((s, e) => s + e.money, 0), hours: p.reduce((s, e) => s + e.hours, 0) }))
+            .sort((a, b) => a.cost - b.cost);
+}
+
+function renderGraph() {
+  const P = pal(), svg = $('graphSvg'), best = new Set(DIJ.pathEdges.map(e => e.id));
+  const grp = {};
+  DIJ.edges.forEach(e => { const k = e.from + '>' + e.to; (grp[k] = grp[k] || []).push(e); });
+  let h = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="${P.edge}"/></marker>
+           <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#10b981"/></marker></defs>`;
+  const labels = [];
+  Object.values(grp).forEach(list => list.forEach((e, k) => {
+    const [x1, y1] = NODE_POS[e.from], [x2, y2] = NODE_POS[e.to];
+    const off = (k - (list.length - 1) / 2) * 78;
+    const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2 + off + (list.length === 1 ? 0 : 0);
+    const sx = x1 + 34, ex = x2 - 36;
+    const isBest = best.has(e.id);
+    h += `<path d="M${sx},${y1} Q${cx},${cy} ${ex},${y2}" fill="none" stroke="${isBest ? '#10b981' : P.edge}" stroke-width="${isBest ? 4.5 : 1.8}" ${e.bus ? 'stroke-dasharray="6 5"' : ''} opacity="${isBest ? 1 : .75}" marker-end="url(#${isBest ? 'arrB' : 'arr'})"><title>${e.name}: ${Math.round(e.price)} € billete · ${e.hours} h · puntuación ${Math.round(e.cost)}</title></path>`;
+    labels.push({ x: (sx + 2 * cx + ex) / 4, y: (y1 + 2 * cy + y2) / 4, e, isBest });
+  }));
+  labels.forEach(({ x, y, e, isBest }) => {
+    h += `<g font-size="11" text-anchor="middle" style="paint-order:stroke" stroke="${P.bg}" stroke-width="4" stroke-linejoin="round">
+      <text x="${x}" y="${y - 3}" fill="${isBest ? '#059669' : P.text}" font-weight="700">${e.name}</text>
+      <text x="${x}" y="${y + 11}" fill="${isBest ? '#059669' : P.text}" font-weight="800">${Math.round(e.cost)}</text></g>`;
+  });
+  Object.keys(NODE_POS).forEach(n => {
+    const [x, y] = NODE_POS[n], onPath = n === 'BCN0' || DIJ.pathEdges.some(e => e.to === n);
+    h += `<g><ellipse cx="${x}" cy="${y}" rx="38" ry="24" fill="${P.node}" stroke="${onPath ? '#10b981' : P.nodeStroke}" stroke-width="${onPath ? 3 : 1.5}"/>
+      <text x="${x}" y="${y - 2}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${P.ink}">${nodeName(n)}</text>
+      <text x="${x}" y="${y + 12}" text-anchor="middle" font-size="10" fill="${P.text}">acum. ${isFinite(DIJ.dist[n]) ? Math.round(DIJ.dist[n]) : '∞'}</text></g>`;
+  });
+  h += `<text x="12" y="378" font-size="10.5" fill="${P.text}">Valores en las aristas = puntuación en «euros equivalentes» (precio + maleta + traslado + horas×valor/h + riesgo). Verde = camino óptimo.</text>`;
+  svg.innerHTML = h;
+
+  const w = DIJ.pathEdges, money = w.reduce((s, e) => s + e.money, 0), hrs = w.reduce((s, e) => s + e.hours, 0);
+  const pkg = Object.entries(PACKAGES).find(([, ids]) => ids.join() === w.map(e => e.id).join());
+  $('graphSummary').innerHTML = `🏆 <b>Camino óptimo:</b> ${w.map(e => `<span class="chip bg-emerald-100 text-emerald-800">${e.name}</span>`).join(' ➜ ')}<br>
+    <span class="text-xs text-slate-500">Precio real ${eur(money)} / persona · ${hrs} h · puntuación ${Math.round(DIJ.total)}${pkg ? ' · coincide con la tarjeta «' + routeById(pkg[0]).name + '»' : ' · es una <b>combinación libre</b> que no coincide con ninguna tarjeta'}</span>`;
+
+  $('traceTable').innerHTML = `<tr><th>Paso</th><th>Nodo fijado</th><th>Acum.</th><th>Aristas relajadas</th></tr>` +
+    DIJ.trace.map((t, i) => `<tr><td>${i + 1}</td><td style="white-space:normal"><b>${nodeName(t.node)}</b></td><td>${Math.round(t.d)}</td>
+      <td style="text-align:left;white-space:normal">${t.relax.length ? t.relax.map(r => `<div>${r.e.name} → ${nodeName(r.e.to)}: <b>${Math.round(r.alt)}</b> ${r.improved ? '<span style="color:#059669">✔ mejora</span>' : '<span style="opacity:.6">✖ no mejora</span>'}</div>`).join('') : '<i>destino final</i>'}</td></tr>`).join('');
+
+  const combos = allCombos(DIJ.edges), ids = c => c.p.map(e => e.id).join();
+  $('comboTable').innerHTML = `<tr><th>#</th><th>Combinación</th><th>€/pers.</th><th>Horas</th><th>Punt.</th></tr>` +
+    combos.slice(0, 8).map((c, i) => {
+      const pk = Object.entries(PACKAGES).find(([, v]) => v.join() === ids(c));
+      return `<tr><td>${i + 1}</td><td style="text-align:left;white-space:normal">${c.p.map(e => e.name).join(' · ')}${pk ? ` <span class="chip bg-blue-100 text-blue-800">tarjeta ${routeById(pk[0]).short}</span>` : ''}</td><td>${Math.round(c.money)}</td><td>${c.hours}</td><td><b>${Math.round(c.cost)}</b></td></tr>`;
+    }).join('') + `<tr><td colspan="5" style="text-align:left;white-space:normal;opacity:.7">${combos.length} combinaciones posibles en total.</td></tr>`;
+}
+
+/* =====================================================================
+   PERCENTILES E HISTORIAL
+   ===================================================================== */
+let pctChart, histChart;
+const PCT = { route: 'BCN-ASU', forceSim: false, today: null };
+const REF_PRICE = { 'BCN-ASU': 817, 'BCN-EZE': 880, 'GRU-BCN': 796 };
+function pctCont(arr, q) {
+  const s = [...arr].sort((a, b) => a - b); if (!s.length) return null;
+  const pos = (s.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+  return s[lo] + (s[hi] - s[lo]) * (pos - lo);
+}
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function simSeries(id, base) {
+  const rnd = mulberry32([...id].reduce((s, c) => s * 31 + c.charCodeAt(0), 7)), out = [];
+  let x = base;
+  for (let i = 0; i < 180; i++) {
+    const noise = (rnd() + rnd() + rnd() - 1.5) * 0.09 * base;
+    x += 0.1 * (base - x) + noise;
+    if (rnd() < 0.03) x -= 0.12 * base;            // ofertas puntuales
+    if (i > 140) x += 0.004 * base;                // sube al acercarse la fecha
+    x = Math.max(0.6 * base, x); out.push(Math.round(x));
+  }
+  return out;
+}
+function renderPercentiles() {
+  const id = PCT.route, histRaw = state.history[id] || [], hist = histRaw.map(x => x[1]);
+  const real = !PCT.forceSim && hist.length >= 5;
+  const base = state.monitor[id]?.price ?? REF_PRICE[id];
+  const series = real ? hist : simSeries(id, base);
+  const labels = real ? histRaw.map(x => x[0]) : series.map((_, i) => `D${i - series.length + 1}`);
+  const q = { p10: pctCont(series, .1), p20: pctCont(series, .2), p50: pctCont(series, .5), p80: pctCont(series, .8) };
+  $('pctRoute').value = id; $('pctSim').checked = PCT.forceSim;
+  $('pctSource').textContent = real ? `📡 Datos reales del monitor · ${series.length} mediciones` : (hist.length ? `🧪 Simulación (solo ${hist.length} mediciones reales; hacen falta 5)` : '🧪 Simulación ilustrativa de 180 días');
+  $('pctSource').className = 'chip ' + (real ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
+
+  const lo = Math.min(...series), hi = Math.max(...series);
+  const sl = $('todaySlider'); sl.min = Math.floor(lo * 0.8); sl.max = Math.ceil(hi * 1.15);
+  if (PCT.today == null) PCT.today = series[series.length - 1];
+  sl.value = PCT.today;
+  const rank = Math.round(series.filter(v => v <= PCT.today).length / series.length * 100);
+  let verdict;
+  if (PCT.today <= q.p20) verdict = '<span class="text-emerald-600 font-bold">🟢 Zona de compra</span>: está entre el 20 % más barato.';
+  else if (PCT.today <= q.p50) verdict = '<span class="text-blue-600 font-bold">🔵 Precio normal-bajo</span>: aceptable, quizá puedas esperar.';
+  else if (PCT.today <= q.p80) verdict = '<span class="text-amber-600 font-bold">🟠 Precio normal-alto</span>: mejor esperar si hay margen.';
+  else verdict = '<span class="text-rose-600 font-bold">🔴 Caro</span>: está entre el 20 % más caro.';
+  $('todayVal').textContent = eur(PCT.today);
+  $('todayVerdict').innerHTML = `Percentil <b>${rank}</b> · ${verdict}`;
+  const meta = { 'BCN-ASU': ['BCN → ASU (ida)', 'BCN', 'ASU', '2027-01-03'], 'BCN-EZE': ['BCN → EZE (ida)', 'BCN', 'EZE', '2027-01-03'], 'GRU-BCN': ['GRU → BCN (vuelta)', 'GRU', 'BCN', '2027-01-31'] }[id];
+  $('tgPreview').textContent = PCT.today <= q.p20
+    ? `📉 BAJADA DE TARIFA (zona de compra)\n• Ruta: ${meta[0]}\n• Fecha: ${meta[3]}\n• Precio visto: ${PCT.today.toFixed(2)} € · umbral P20: ${q.p20.toFixed(2)} €\n• Mediciones: ${series.length}\n• Verificar en Google Flights\nPrecio en caché de Aviasales: confirma antes de comprar.`
+    : `(Con ${PCT.today.toFixed(0)} € no se enviaría ningún aviso)\n\nEl umbral de compra P20 es ${q.p20.toFixed(2)} €.\nMueve el deslizador por debajo de ese precio\npara ver cómo sería el mensaje.`;
+
+  const P = pal();
+  if (pctChart) pctChart.destroy();
+  const line = (label, v, color, dash) => ({ label, data: series.map(() => v), borderColor: color, borderDash: dash, borderWidth: 1.6, pointRadius: 0, fill: false });
+  pctChart = new Chart($('pctChart'), { type: 'line', data: { labels, datasets: [
+      { label: 'Precio (€)', data: series, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,.1)', fill: true, tension: .25, pointRadius: real ? 3 : 0, borderWidth: 2 },
+      line(`P10 ${Math.round(q.p10)}`, q.p10, '#94a3b8', [2, 4]), line(`P20 compra ${Math.round(q.p20)}`, q.p20, '#16a34a', [6, 4]),
+      line(`P50 ${Math.round(q.p50)}`, q.p50, '#3b82f6', [6, 4]), line(`P80 ${Math.round(q.p80)}`, q.p80, '#ef4444', [6, 4]),
+      { label: 'Hoy', data: series.map(() => PCT.today), borderColor: '#f59e0b', borderWidth: 1.5, pointRadius: 0, borderDash: [1, 3], fill: false } ] },
+    options: { responsive: true, maintainAspectRatio: false, animation: false, scales: { x: { ticks: { maxTicksLimit: 8 } } }, plugins: { legend: { labels: { boxWidth: 14, font: { size: 10 } } } } } });
+
+  const bins = 12, step = (hi - lo) / bins || 1, counts = Array(bins).fill(0);
+  series.forEach(v => counts[Math.min(bins - 1, Math.floor((v - lo) / step))]++);
+  if (histChart) histChart.destroy();
+  histChart = new Chart($('histChart'), { type: 'bar', data: { labels: counts.map((_, i) => Math.round(lo + step * i)),
+      datasets: [{ label: 'Nº de días', data: counts, backgroundColor: counts.map((_, i) => lo + step * (i + 1) <= q.p20 + step ? '#10b981' : (isDark() ? '#5b6f99' : '#94a3b8')), borderRadius: 3 }] },
+    options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, title: { display: true, text: 'Distribución de precios (verde = zona de compra)', font: { size: 11 } } } } });
+}
+
+/* =====================================================================
+   DESGLOSE PUERTA A PUERTA
+   ===================================================================== */
+function renderBreakdown() {
+  const flex = ctx.flex, stopTax = ctx.stop > 0 ? 22 : 0;
+  $('breakTable').innerHTML = `<tr><th>Ruta</th><th>Ida</th><th>Regional ida</th><th>Regional vuelta</th><th>Vuelta</th><th>Tasa stopover</th><th>Flexib.</th><th>Billetes</th><th>🧳 Maletas</th><th>🚕 Traslados</th><th>Real €/pers.</th><th>Total reserva</th><th>Horas</th><th>⏳ Tiempo</th><th>⚠️ Riesgo</th><th>Puntuación</th></tr>` +
+    lastComputed.map((r, i) => {
+      const L = k => priceOf(r, r.legs.find(l => l.key === k));
+      return `<tr${i === 0 ? ' style="font-weight:700"' : ''}><td>${i === 0 ? '★ ' : ''}${r.short}</td><td>${eur(L('out'))}</td><td>${eur(L('regO'))}</td><td>${eur(L('regB'))}</td><td>${eur(L('in'))}</td><td>${eur(stopTax)}</td><td>${eur(flex)}</td>
+        <td>${eur(r.tickets)}</td><td>${eur(r.bagsPerPax)}</td><td>${eur(r.groundPerPax)}</td><td><b>${eur(r.perPax)}</b></td><td>${eur(r.total)}</td><td>${r.hours}</td><td>${eur(r.hours * ctx.tv)}</td><td>${eur(ctx.rv)}</td><td><b>${Math.round(r.score)}</b></td></tr>`;
+    }).join('');
+}
+
+/* =====================================================================
+   PESTAÑAS DEL LABORATORIO
+   ===================================================================== */
+let advTab = 'ajustes';
+function showTab(t) {
+  advTab = t;
+  document.querySelectorAll('#advTabs .tab-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('.adv-tab').forEach(p => p.classList.toggle('hidden', p.dataset.tab !== t));
+  renderAdvanced();
+}
+function renderAdvanced() {
+  if ($('advancedPanel').classList.contains('hidden')) return;
+  if (advTab === 'grafo') renderGraph();
+  else if (advTab === 'percentiles') renderPercentiles();
+  else if (advTab === 'desglose') renderBreakdown();
+  else if (advTab === 'datos') $('dataJson').textContent = state.monitorRaw ? JSON.stringify(state.monitorRaw, null, 2) : 'Todavía no hay datos del monitor.\n(Se crearán cuando se ejecute el workflow con el token configurado.)';
+}
+
+/* =====================================================================
+   MAPA: GLOBO / PLANO
+   ===================================================================== */
+const GLOBE = { mode: 'globe', rot: [28, -8], showAlt: true, showOpt: false, focus: 'auto', land: null };
+const ROUTE_COLOR = { asu: '#10b981', ita: '#3b82f6', level: '#a855f7' };
+const AIRPORTS = { BCN: [2.078, 41.297], MAD: [-3.563, 40.472], FCO: [12.239, 41.8], EZE: [-58.536, -34.822], AEP: [-58.416, -34.559], ASU: [-57.52, -25.24], RES: [-59.056, -27.45], CNQ: [-58.762, -27.445], GRU: [-46.473, -23.435] };
+const GEO = {
+  asu:   [['BCN','MAD','ASU'], ['ASU','DEST'], ['DEST','ASU','GRU'], ['GRU','MAD','BCN']],
+  ita:   [['BCN','FCO','EZE'], ['EZE','AEP','DEST'], ['DEST','GRU'], ['GRU','FCO','BCN']],
+  level: [['BCN','EZE'], ['EZE','AEP','DEST'], ['DEST','GRU'], ['GRU','BCN']]
+};
+const LABEL_OFF = { BCN: [7, -6, 'start'], MAD: [-7, -6, 'end'], FCO: [8, 13, 'start'], EZE: [-8, 12, 'end'], ASU: [8, -4, 'start'], RES: [-8, 3, 'end'], CNQ: [8, 12, 'start'], GRU: [8, 12, 'start'] };
+const coordOf = c => AIRPORTS[c === 'DEST' ? ctx.dest : c];
+const VIEWS = { atlantico: [28, -8], europa: [-5, -40], sudamerica: [56, 24] };
+
+function setMapMode(m) { GLOBE.mode = m; $('btnGlobe').classList.toggle('on', m === 'globe'); $('btnFlat').classList.toggle('on', m === 'flat'); renderGlobe(); }
+function setView(v) {
+  GLOBE.mode = 'globe'; $('btnGlobe').classList.add('on'); $('btnFlat').classList.remove('on');
+  const from = GLOBE.rot.slice(), to = VIEWS[v], t0 = performance.now();
+  (function step(now) {
+    const k = Math.min(1, (now - t0) / 600), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    GLOBE.rot = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e]; renderGlobe();
+    if (k < 1) requestAnimationFrame(step);
+  })(performance.now());
+}
+function attachDrag(svg) {
+  let last = null;
+  svg.on('pointerdown', e => { if (GLOBE.mode !== 'globe') return; last = [e.clientX, e.clientY]; svg.node().setPointerCapture(e.pointerId); svg.classed('cursor-grabbing', true); });
+  svg.on('pointermove', e => { if (!last) return; const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY];
+    GLOBE.rot = [GLOBE.rot[0] + dx * 0.35, Math.max(-70, Math.min(70, GLOBE.rot[1] - dy * 0.35))]; renderGlobe(); });
+  svg.on('pointerup pointercancel', () => { last = null; svg.classed('cursor-grabbing', false); });
+}
+
+function renderGlobe() {
+  const box = $('globeBox'); if (!box) return;
+  if (!window.d3) { box.innerHTML = '<p class="p-6 text-sm text-slate-500">No se pudo cargar la librería del mapa (¿sin conexión a internet?). El resto de la página funciona igual.</p>'; return; }
+  const W = 800, H = 460, P = pal();
+  let svg = d3.select('#globeSvg');
+  if (svg.empty()) { box.innerHTML = `<svg id="globeSvg" viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none cursor-grab" style="touch-action:none"></svg>`; svg = d3.select('#globeSvg'); attachDrag(svg); }
+  svg.selectAll('*').remove();
+  svg.style('background', P.bg);
+  const globe = GLOBE.mode === 'globe';
+  const proj = globe ? d3.geoOrthographic().scale(212).translate([W / 2, H / 2]).rotate(GLOBE.rot).clipAngle(90) : d3.geoNaturalEarth1();
+  if (!globe) proj.fitExtent([[12, 12], [W - 12, H - 12]], { type: 'MultiPoint', coordinates: [[-88, -46], [32, 58], [-88, 58], [32, -46]] });
+  const path = d3.geoPath(proj);
+  svg.classed('cursor-grab', globe);
+  svg.append('path').datum({ type: 'Sphere' }).attr('d', path).attr('fill', P.ocean).attr('stroke', P.nodeStroke).attr('stroke-width', 1);
+  svg.append('path').datum(d3.geoGraticule10()).attr('d', path).attr('fill', 'none').attr('stroke', P.graticule).attr('stroke-width', .6);
+  if (GLOBE.land) svg.append('path').datum(GLOBE.land).attr('d', path).attr('fill', P.land).attr('stroke', P.landStroke).attr('stroke-width', .4);
+
+  const seg = (codes, cls, color, w, op, title, dash) => {
+    for (let i = 0; i < codes.length - 1; i++) {
+      const a = coordOf(codes[i]), b = coordOf(codes[i + 1]);
+      const p = svg.append('path').datum({ type: 'LineString', coordinates: [a, b] }).attr('d', path).attr('fill', 'none')
+        .attr('stroke', color).attr('stroke-width', w).attr('stroke-opacity', op).attr('stroke-linecap', 'round').attr('class', cls);
+      if (dash) p.attr('stroke-dasharray', dash);
+      p.append('title').text(title);
+    }
+  };
+  const focusId = GLOBE.focus === 'auto' ? (lastComputed[0] && lastComputed[0].id) : GLOBE.focus;
+  if (GLOBE.showOpt && DIJ) DIJ.pathEdges.forEach(e => seg(e.via, '', '#f59e0b', 9, .28, 'Combinación óptima (Dijkstra)'));
+  lastComputed.slice().reverse().forEach(r => {
+    const focus = r.id === focusId;
+    if (!focus && !GLOBE.showAlt) return;
+    GEO[r.id].forEach((codes, i) => {
+      const leg = r.legs[i], bus = leg.icon === '🚌';
+      seg(codes, focus && !bus ? 'arc-fly' : '', ROUTE_COLOR[r.id], focus ? 3 : 1.6, focus ? 1 : .5, `${r.short}: ${leg.label} · ${leg.carrier} · ${eur(priceOf(r, leg))}`, bus ? '3 5' : null);
+    });
+  });
+  if (GLOBE.showOpt && DIJ) DIJ.pathEdges.forEach(e => seg(e.via, '', '#f59e0b', 2, .95, 'Combinación óptima (Dijkstra): ' + e.name, e.bus ? '3 5' : null));
+
+  const center = [-GLOBE.rot[0], -GLOBE.rot[1]], seen = new Set();
+  Object.values(GEO).flat().flat().forEach(c => seen.add(c === 'DEST' ? ctx.dest : c));
+  seen.forEach(code => {
+    const c = AIRPORTS[code]; if (globe && d3.geoDistance(c, center) > Math.PI / 2 - 0.02) return;
+    const pt = proj(c); if (!pt) return;
+    const main = !['AEP', 'MAD', 'FCO'].includes(code);
+    svg.append('circle').attr('cx', pt[0]).attr('cy', pt[1]).attr('r', main ? 4.2 : 3).attr('fill', P.ink).attr('stroke', P.bg).attr('stroke-width', 1.5)
+      .append('title').text(code);
+    if (LABEL_OFF[code]) {
+      const [dx, dy, anchor] = LABEL_OFF[code];
+      svg.append('text').attr('x', pt[0] + dx).attr('y', pt[1] + dy).attr('text-anchor', anchor).attr('font-size', 11).attr('font-weight', 800).attr('fill', P.ink)
+        .style('paint-order', 'stroke').attr('stroke', P.bg).attr('stroke-width', 3.5).attr('stroke-linejoin', 'round').text(code);
+    }
+    if (code === 'GRU' && ctx.stop > 0) {
+      svg.append('circle').attr('cx', pt[0]).attr('cy', pt[1]).attr('r', 10).attr('fill', 'none').attr('stroke', '#f59e0b').attr('stroke-width', 2.2)
+        .append('title').text(`Stopover: ${ctx.stop} noches en São Paulo`);
+    }
+  });
+  // leyenda
+  const sel = (id) => GLOBE.focus === id ? 'ring-2 ring-emerald-500' : '';
+  $('globeLegend').innerHTML = `<button class="map-btn ${GLOBE.focus === 'auto' ? 'on' : ''}" onclick="GLOBE.focus='auto';renderGlobe()">★ Recomendada</button>` +
+    lastComputed.map((r, i) => `<button class="map-btn ${GLOBE.focus === r.id ? 'on' : ''}" onclick="GLOBE.focus='${r.id}';renderGlobe()" title="Destacar esta ruta">
+      <span style="display:inline-block;width:.6rem;height:.6rem;border-radius:9999px;background:${ROUTE_COLOR[r.id]};margin-right:.3rem"></span>${i === 0 ? '★ ' : ''}${r.short} · ${eur(r.total)}</button>`).join('');
+}
+function loadWorld() {
+  if (!window.d3 || !window.topojson) return;
+  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r => r.json())
+    .then(t => { GLOBE.land = topojson.feature(t, t.objects.countries); renderGlobe(); }).catch(() => {});
+}
+
+applyTheme(isDark() ? 'dark' : 'light', false);
 $('bagsCount').textContent = state.bags;
 recalculate();
 loadRepoData();
+loadWorld();
 if (!state.helpSeen) $('helpPanel').classList.remove('hidden');
 </script>
 </body>

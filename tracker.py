@@ -19,6 +19,14 @@ ROUTES = [
 ]
 
 
+def percentile_cont(values, q):
+    """Igual que percentile_cont(q) de SQL: interpolación lineal entre los valores ordenados."""
+    s = sorted(values)
+    pos = (len(s) - 1) * q
+    lo, hi = int(pos), min(int(pos) + 1, len(s) - 1)
+    return s[lo] + (s[hi] - s[lo]) * (pos - lo)
+
+
 def init_db():
     conn = sqlite3.connect(DB_PATH)
     conn.execute("""
@@ -99,15 +107,19 @@ def main():
 
         sorted_all = sorted(history + [price])
         if len(sorted_all) >= MIN_SAMPLES:
-            p20 = sorted_all[max(0, int(len(sorted_all) * 0.20) - 1)]
+            p20 = percentile_cont(sorted_all, 0.20)
         else:
             p20 = None  # aun no hay datos suficientes para un percentil fiable
 
+        hist_rows = conn.execute(
+            "SELECT substr(ts, 1, 10), price_eur FROM snapshots WHERE route_id = ? ORDER BY id DESC LIMIT 180", (r["id"],)
+        ).fetchall()[::-1]
         latest_summary.append({
             "id": r["id"], "label": r["label"], "origin": r["origin"], "dest": r["dest"],
             "date": r["date"], "price_eur": price,
             "p20_eur": round(p20, 2) if p20 is not None else None,
             "samples": len(sorted_all),
+            "history": [[d, p] for d, p in hist_rows],
         })
 
         # Menos ruido: solo avisa si el precio cambió respecto a la última medición Y
