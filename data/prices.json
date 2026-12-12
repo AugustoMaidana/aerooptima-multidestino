@@ -1,1 +1,23 @@
-{"updated_at": null, "routes": []}
+{
+  "updated_at": "2026-12-12T14:03:16.759975+00:00",
+  "routes": [
+    {
+      "id": "BCN-ASU-AE",
+      "label": "BCN → MAD → ASU (Air Europa)",
+      "price_eur": 817.0,
+      "p20_eur": 751.64
+    },
+    {
+      "id": "BCN-EZE-LV",
+      "label": "BCN → EZE Directo (LEVEL)",
+      "price_eur": 906.0,
+      "p20_eur": 833.52
+    },
+    {
+      "id": "GRU-BCN-IB",
+      "label": "GRU → MAD → BCN (Iberia Stopover)",
+      "price_eur": 796.0,
+      "p20_eur": 732.32
+    }
+  ]
+}
