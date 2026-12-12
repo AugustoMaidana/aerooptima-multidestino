@@ -8,10 +8,10 @@ TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 
+MIN_SAMPLES = 5  # mediciones minimas para calcular el percentil 20
 DB_PATH = "flights_history.db"
 JSON_PATH = "data/prices.json"
 
-# 'baseline' solo se usa para calcular un umbral inicial mientras hay pocos datos reales.
 ROUTES = [
     {"id": "BCN-ASU", "origin": "BCN", "dest": "ASU", "date": "2027-01-03", "baseline": 817.0, "label": "BCN → ASU (ida)"},
     {"id": "BCN-EZE", "origin": "BCN", "dest": "EZE", "date": "2027-01-03", "baseline": 906.0, "label": "BCN → EZE (ida)"},
@@ -88,23 +88,44 @@ def main():
             print(f"{r['id']}: sin datos de precio hoy")
             continue
 
+        # Historial anterior (sin contar el precio de hoy)
+        history = [row[0] for row in conn.execute(
+            "SELECT price_eur FROM snapshots WHERE route_id = ? ORDER BY id ASC", (r["id"],)
+        ).fetchall()]
+        last = history[-1] if history else None
+
         conn.execute("INSERT INTO snapshots (ts, route_id, price_eur) VALUES (?, ?, ?)", (now, r["id"], price))
         conn.commit()
 
-        rows = [row[0] for row in conn.execute(
-            "SELECT price_eur FROM snapshots WHERE route_id = ? ORDER BY price_eur ASC", (r["id"],)
-        ).fetchall()]
+        sorted_all = sorted(history + [price])
+        if len(sorted_all) >= MIN_SAMPLES:
+            p20 = sorted_all[max(0, int(len(sorted_all) * 0.20) - 1)]
+        else:
+            p20 = None  # aun no hay datos suficientes para un percentil fiable
 
-        p20 = rows[max(0, int(len(rows) * 0.20) - 1)] if len(rows) >= 5 else r["baseline"] * 0.92
-        latest_summary.append({"id": r["id"], "label": r["label"], "price_eur": price, "p20_eur": round(p20, 2)})
+        latest_summary.append({
+            "id": r["id"], "label": r["label"], "origin": r["origin"], "dest": r["dest"],
+            "date": r["date"], "price_eur": price,
+            "p20_eur": round(p20, 2) if p20 is not None else None,
+            "samples": len(sorted_all),
+        })
 
-        if price <= p20:
+        # Menos ruido: solo avisa si el precio cambió respecto a la última medición Y
+        #  a) es un mínimo nuevo del histórico, o
+        #  b) hay suficientes datos y está en la zona de compra (<= P20).
+        changed = last is None or abs(price - last) > 0.01
+        new_min = bool(history) and price < min(history)
+        in_buy_zone = p20 is not None and price <= p20
+        if changed and (new_min or in_buy_zone):
+            motivo = "mínimo histórico" if new_min else "zona de compra (P20)"
             gflights = f"https://www.google.com/travel/flights?q=Flights%20from%20{r['origin']}%20to%20{r['dest']}%20on%20{r['date']}%20oneway&curr=EUR"
+            umbral = f" · umbral P20: {p20:.2f} €" if p20 is not None else ""
             msg = (
-                f"📉 *BAJADA DE TARIFA (zona de compra)*\n"
+                f"📉 *BAJADA DE TARIFA ({motivo})*\n"
                 f"• Ruta: *{r['label']}*\n"
                 f"• Fecha: `{r['date']}`\n"
-                f"• Precio visto: *{price:.2f} €* (umbral P20: {p20:.2f} €)\n"
+                f"• Precio visto: *{price:.2f} €*{umbral}\n"
+                f"• Mediciones: {len(sorted_all)}\n"
                 f"• [Verificar en Google Flights]({gflights})\n"
                 f"_Precio en caché de Aviasales: confirma antes de comprar._"
             )
