@@ -122,6 +122,14 @@
     html.dark .bg-amber-100 { background-color:rgba(245,158,11,.16) !important; }
     html.dark .bg-rose-100 { background-color:rgba(244,63,94,.16) !important; }
     .hero { background: radial-gradient(900px 380px at 85% -10%, rgba(16,185,129,.16), transparent), radial-gradient(700px 300px at 0% 110%, rgba(59,130,246,.12), transparent), linear-gradient(135deg,#0d1626,#1c2739) !important; }
+    .btn.pri, .map-btn.on { background:#047857; border-color:#047857; color:#fff; }
+    .btn.pri:hover { background:#065f46; color:#fff; }
+    .sec-n { background:#047857; }
+    html.dark .btn.pri, html.dark .map-btn.on { background:#34d399; border-color:#34d399; color:#04261b; }
+    html.dark .btn.pri:hover { background:#6ee7b7; color:#04261b; }
+    html.dark .sec-n { background:#34d399; color:#04261b; }
+    html.dark .btn:hover { color:#6ee7b7; border-color:#34d399; }
+    html.dark .tab-btn.on { background:rgba(52,211,153,.14); color:#6ee7b7; border-color:#34d399; }
     .sec-h { display:flex; align-items:center; gap:.6rem; }
     .sec-n { width:1.9rem; height:1.9rem; border-radius:9999px; background:#10b981; color:#fff; display:grid; place-items:center; font-weight:900; font-size:.95rem; flex:none; }
     .sec-sub { font-size:.85rem; color:#64748b; margin-top:.15rem; }
@@ -350,7 +358,8 @@ const fmtDate = iso => { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '—'; con
 const nm = c => AP[c] ? AP[c].city : (c || '¿?');
 const placeLabel = c => AP[c] ? `${AP[c].code} · ${AP[c].city}, ${AP[c].country}` : (c || '');
 const MODES = { flight: ['✈️', 'Vuelo'], train: ['🚆', 'Tren'], bus: ['🚌', 'Bus'], transfer: ['🚐', 'Transfer privado'], taxi: ['🚕', 'Taxi / VTC'], car: ['🚗', 'Coche de alquiler'], ferry: ['⛴️', 'Ferry / barco'], metro: ['🚇', 'Metro / tranvía'] };
-const COLORS = ['#0f9f7e', '#4f7fd1', '#8a6bc4', '#d19a3a', '#c9605f', '#3a9bb3', '#c46d9a', '#7e9c3b'];
+const COLS_L = ['#0b8a6a', '#3f6fc4', '#7a58b8', '#b97a1c', '#b9494a', '#23869f', '#b05488', '#6a8a22'], COLS_D = ['#3ecf9f', '#74a5f5', '#b396ec', '#e8b65e', '#ee8c88', '#62c6dc', '#e592bd', '#a8c95f'];
+const colorOf = k => (document.documentElement.classList.contains('dark') ? COLS_D : COLS_L)[k % 8];
 const uid = () => Math.random().toString(36).slice(2, 8);
 
 function resolvePlace(txt) {
@@ -451,7 +460,7 @@ function computeIt(it) {
 }
 let LIST = [];
 function recalc(skipEditor) {
-  LIST = model.its.map((it, k) => Object.assign(computeIt(it), { k, color: COLORS[k % COLORS.length] })).sort((a, b) => a.score - b.score);
+  LIST = model.its.map((it, k) => Object.assign(computeIt(it), { k, color: colorOf(k) })).sort((a, b) => a.score - b.score);
   renderHeader(); renderCards(); renderCharts(); renderGlobe(); renderMonitorList();
   if (!$('advancedPanel').classList.contains('hidden')) renderAdvanced();
   persist();
@@ -601,7 +610,7 @@ function resetLegPrice(dir, i) { curIt()[dir].legs[i].edited = false; renderEdit
 function setName(el) { curIt().name = S(el.value, 40) || 'Alternativa'; renderEditor(); recalc(); }
 function renderEditor() {
   const it = curIt(); if (!it) return;
-  $('altTabs').innerHTML = model.its.map((x, k) => `<button class="alt-tab ${k === state.sel ? 'on' : ''}" style="border-color:${k === state.sel ? COLORS[k % COLORS.length] : 'transparent'}" onclick="state.sel=${k};renderEditor()"><i style="display:inline-block;width:.6rem;height:.6rem;border-radius:9999px;background:${COLORS[k % COLORS.length]};margin-right:.35rem"></i>${esc(x.name)}</button>`).join('');
+  $('altTabs').innerHTML = model.its.map((x, k) => `<button class="alt-tab ${k === state.sel ? 'on' : ''}" style="border-color:${k === state.sel ? colorOf(k) : 'transparent'}" onclick="state.sel=${k};renderEditor()"><i style="display:inline-block;width:.6rem;height:.6rem;border-radius:9999px;background:${colorOf(k)};margin-right:.35rem"></i>${esc(x.name)}</button>`).join('');
   const t = T(), calc = LIST.find(l => l.it === it) || computeIt(it);
   const fld = (dir, kind, i, key, val, type = 'number', extra = '', struct = false) => `<input class="fld sm" type="${type}" value="${esc(val)}" ${type === 'number' ? 'min="0" step="any"' : ''} ${extra} ${struct ? 'onchange' : 'oninput'}="upd('${dir}','${kind}',${i},'${key}',this,${struct})">`;
   const dirHtml = (dir) => {
@@ -863,13 +872,13 @@ function renderGlobe() {
     });
   });
   icons.sort((a, b) => a.foc - b.foc).forEach(o => {
-    const ang = Math.atan2(o.q2[1] - o.q1[1], o.q2[0] - o.q1[0]) * 180 / Math.PI, sz = (o.foc ? .8 : .56) * Math.max(.85, Math.min(1.6, GLOBE.scale / 330 + .5));
+    const ang = Math.atan2(o.q2[1] - o.q1[1], o.q2[0] - o.q1[0]) * 180 / Math.PI, sz = 1.0;
     if (o.mode === 'flight') {
       svg.append('path').attr('d', PLANE).attr('transform', `translate(${o.q1[0]},${o.q1[1]}) rotate(${ang}) scale(${sz})`)
-        .attr('fill', o.ida ? o.x.color : (isDark() ? '#0a1224' : '#ffffff')).attr('stroke', o.ida ? (isDark() ? '#0a1224' : '#ffffff') : o.x.color).attr('stroke-width', o.ida ? 1.1 : 1.8).attr('stroke-linejoin', 'round').attr('opacity', o.foc ? 1 : .65).append('title').text(o.tip);
+        .attr('fill', o.ida ? o.x.color : (isDark() ? '#0a1224' : '#ffffff')).attr('stroke', o.ida ? (isDark() ? '#0a1224' : '#ffffff') : o.x.color).attr('stroke-width', o.ida ? 1.1 : 1.8).attr('stroke-linejoin', 'round').attr('opacity', o.foc ? 1 : .7).append('title').text(o.tip);
     } else {
-      svg.append('circle').attr('cx', o.q1[0]).attr('cy', o.q1[1]).attr('r', 11 * (o.foc ? 1 : .8)).attr('fill', isDark() ? '#0a1224' : '#fff').attr('stroke', o.x.color).attr('stroke-width', 2).attr('opacity', o.foc ? 1 : .7);
-      svg.append('text').attr('x', o.q1[0]).attr('y', o.q1[1] + 4.5).attr('text-anchor', 'middle').attr('font-size', 12 * (o.foc ? 1 : .8)).text(MODES[o.mode][0]).append('title').text(o.tip);
+      svg.append('circle').attr('cx', o.q1[0]).attr('cy', o.q1[1]).attr('r', 11).attr('fill', isDark() ? '#0a1224' : '#fff').attr('stroke', o.x.color).attr('stroke-width', 2).attr('opacity', o.foc ? 1 : .7);
+      svg.append('text').attr('x', o.q1[0]).attr('y', o.q1[1] + 4.5).attr('text-anchor', 'middle').attr('font-size', 12).text(MODES[o.mode][0]).append('title').text(o.tip);
     }
   });
   const placed = [], stops = new Set();
