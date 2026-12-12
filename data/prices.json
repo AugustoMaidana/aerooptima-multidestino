@@ -1,23 +1,35 @@
 {
-  "updated_at": "2026-12-12T16:51:56.049437+00:00",
+  "updated_at": "2026-12-12T17:01:38.279315+00:00",
   "routes": [
     {
       "id": "BCN-ASU",
       "label": "BCN → ASU (ida)",
+      "origin": "BCN",
+      "dest": "ASU",
+      "date": "2027-01-03",
       "price_eur": 462.0,
-      "p20_eur": 751.64
+      "p20_eur": null,
+      "samples": 2
     },
     {
       "id": "BCN-EZE",
       "label": "BCN → EZE (ida)",
+      "origin": "BCN",
+      "dest": "EZE",
+      "date": "2027-01-03",
       "price_eur": 477.0,
-      "p20_eur": 833.52
+      "p20_eur": null,
+      "samples": 2
     },
     {
       "id": "GRU-BCN",
       "label": "GRU → BCN (vuelta)",
+      "origin": "GRU",
+      "dest": "BCN",
+      "date": "2027-01-31",
       "price_eur": 351.0,
-      "p20_eur": 732.32
+      "p20_eur": null,
+      "samples": 2
     }
   ]
 }
