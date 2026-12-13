@@ -143,14 +143,14 @@ class FetchPriceTests(unittest.TestCase):
 
     def test_parametros_y_cabecera(self):
         _, g, _ = self.call(Resp(200, prices_payload(10)))
-        kw = g.call_args.kwargs
+        kw = g.call_args[1]
         self.assertEqual(kw["params"]["origin"], "BCN")
         self.assertEqual(kw["params"]["destination"], "LIS")
         self.assertEqual(kw["params"]["departure_date"], "2027-03-01")
         self.assertEqual(kw["params"]["currency"], "eur")
         self.assertEqual(kw["headers"], {"X-Access-Token": "TOK_SECRETO"})
-        self.assertNotIn("TOK_SECRETO", g.call_args.args[0])  # el token va en cabecera, nunca en la URL
-        self.assertTrue(g.call_args.args[0].startswith("https://"))
+        self.assertNotIn("TOK_SECRETO", g.call_args[0][0])  # el token va en cabecera, nunca en la URL
+        self.assertTrue(g.call_args[0][0].startswith("https://"))
         self.assertGreater(kw["timeout"], 0)
 
     def test_errores_http_y_datos_vacios_devuelven_none(self):
@@ -189,8 +189,8 @@ class TelegramTests(unittest.TestCase):
         with mock.patch.object(tracker, "TELEGRAM_TOKEN", "T"), mock.patch.object(tracker, "TELEGRAM_CHAT_ID", "42"), \
                 mock.patch.object(tracker.requests, "post", return_value=Resp(200)) as p, contextlib.redirect_stdout(io.StringIO()):
             tracker.send_telegram("hola")
-        self.assertEqual(p.call_args.kwargs["json"]["chat_id"], "42")
-        self.assertIn("/botT/", p.call_args.args[0])
+        self.assertEqual(p.call_args[1]["json"]["chat_id"], "42")
+        self.assertIn("/botT/", p.call_args[0][0])
 
 
 class MainFlowTests(InDir):
