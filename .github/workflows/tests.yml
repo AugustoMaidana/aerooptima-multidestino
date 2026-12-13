@@ -1,0 +1,35 @@
+# Copia este archivo a .github/workflows/tests.yml (desde la web de GitHub: Add file → Create new file).              
+# Ejecuta todas las pruebas en cada push y pull request. No usa secretos ni puede publicar nada.
+name: Tests
+ 
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['data/prices.json', 'flights_history.db']   # los commits diarios del monitor no necesitan tests
+  pull_request:
+ 
+permissions:
+  contents: read
+ 
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests/python -v
+ 
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm 
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
