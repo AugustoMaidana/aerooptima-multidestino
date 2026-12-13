@@ -19,7 +19,7 @@ describe('Manual y tutorial', () => {
   });
   test('contiene todas las secciones esperadas', () => {
     const t = fs.readFileSync(path.join(ROOT, 'manual.html'), 'utf8');
-    for (const id of ['que', 'rapido', 'tutorial', 'argentina', 'conceptos', 'mapa', 'monitor', 'avanzado', 'faq']) assert.match(t, new RegExp(`id="${id}"`), id);
+    for (const id of ['que', 'rapido', 'tutorial', 'argentina', 'conceptos', 'mapa', 'misviajes', 'agenda', 'trucos', 'monitor', 'avanzado', 'faq']) assert.match(t, new RegExp(`id="${id}"`), id);
   });
   test('los totales de referencia del manual coinciden con la app (≈2.766 / 2.935 / 2.453)', async () => {
     const man = fs.readFileSync(path.join(ROOT, 'manual.html'), 'utf8'); const a = await h.open(); const t = await totals(a.page);

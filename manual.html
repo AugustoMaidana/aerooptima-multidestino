@@ -20,7 +20,7 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 </style></head><body>
 <header><div class="w"><a href="index.html" class="btn">← Volver a la herramienta</a><h1>📖 Manual y tutorial de AeroOptima</h1><p style="margin:0;opacity:.8">Planifica un viaje con escalas y stopovers, compara el precio real y vigila los precios cada día.</p></div></header>
 <div class="w">
-<nav><a href="#que">Qué es</a><a href="#rapido">Inicio rápido</a><a href="#tutorial">Tutorial paso a paso</a><a href="#argentina">Caso Argentina</a><a href="#conceptos">Conceptos</a><a href="#mapa">Leer el mapa</a><a href="#misviajes">Mis viajes</a><a href="#monitor">Monitor de precios</a><a href="#avanzado">Laboratorio</a><a href="#faq">Preguntas y problemas</a></nav>
+<nav><a href="#que">Qué es</a><a href="#rapido">Inicio rápido</a><a href="#tutorial">Tutorial paso a paso</a><a href="#argentina">Caso Argentina</a><a href="#conceptos">Conceptos</a><a href="#mapa">Leer el mapa</a><a href="#misviajes">Mis viajes</a><a href="#agenda">Agenda</a><a href="#trucos">Comodidades</a><a href="#monitor">Monitor de precios</a><a href="#avanzado">Laboratorio</a><a href="#faq">Preguntas y problemas</a></nav>
 
 <section id="que"><h2>¿Qué es AeroOptima?</h2>
 <p>Una herramienta gratuita para <b>comparar formas de hacer un viaje</b> (directo, con conexiones, con stopovers…) y quedarte con la mejor según el <b>coste real</b>: no solo el billete, sino también maletas, traslados, hotel del stopover, el valor de tu tiempo y el riesgo de reservas separadas.</p>
@@ -135,6 +135,23 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <p>«Copiar monitor_routes.json» incluye los vuelos del viaje abierto y de <b>todos los guardados</b> (máximo 30 rutas; si hay más se avisa). En <b>Avanzado → Datos y monitor</b> puedes elegir cuántos <b>meses de calendario</b> vigilar por ruta (1 a 6): el monitor guarda los precios por día de esos meses. El calendario muestra por defecto solo las rutas del viaje abierto; marca «Mostrar también las rutas de mis otros viajes guardados» para verlas todas.</p>
 <div class="tip">Más meses y rutas = más consultas (límite del monitor: 24 calendarios por ejecución).</div></section>
 
+<section id="agenda"><h2>🗓 Agenda de viajes</h2>
+<p>Bajo «Mis viajes» hay un calendario mensual con las fechas de tus viajes planeados: <b>cada viaje es una barra de color</b> que va de la salida al regreso (o un solo día si es solo ida). Usa ‹ › para cambiar de mes y <b>Hoy</b> para volver al mes actual; el día de hoy lleva un marco verde.</p>
+<ul><li>Incluye los viajes guardados y, con trama rayada, <b>el viaje que tienes en pantalla</b> si aún no lo has guardado (cambia al editar sus fechas).</li>
+<li>Pulsa una barra para <b>abrir ese viaje</b>. Si hay más de tres el mismo día verás «+N más».</li>
+<li>Debajo, <b>Próximos viajes</b> ordena los que aún no han terminado y dice cuánto falta («mañana», «en 45 días», «en curso») y cuántos días dura cada uno.</li>
+<li>Al abrir la web se muestra el mes del próximo viaje; si no hay ninguno, el de hoy. Los viajes ya pasados no aparecen en la lista.</li></ul></section>
+
+<section id="trucos"><h2>🧰 Comodidades y copias de seguridad</h2>
+<ul><li><b>↶ ↷ Deshacer / rehacer</b> (Ctrl+Z / Ctrl+Mayús+Z): recuerda hasta 60 cambios del viaje. Los campos de texto conservan su propio deshacer.</li>
+<li><b>💾 Guardar / 📂 Abrir</b>: copia de seguridad del viaje en un archivo <code>.json</code>. Al abrir un archivo el viaje <b>no</b> entra en «Mis viajes» hasta que pulses «Guardar como nuevo».</li>
+<li><b>🔗 Compartir</b>: enlace con el viaje dentro. Quien lo abre ve el viaje, pero nunca pisa sus viajes guardados.</li>
+<li><b>🖨 Imprimir</b>: vista limpia, sin botones, para papel o PDF.</li>
+<li><b>Aviso de precios antiguos</b>: si los datos del monitor tienen más de 3 días la web te lo dice.</li>
+<li><b>Versión</b>: aparece en la cabecera y el pie (y la del monitor). Si la web y el monitor tienen versiones distintas, haz <code>git pull</code> y vuelve a lanzar el monitor.</li>
+<li><b>Botones</b>: al pulsar uno se hunde y se ilumina un instante para confirmar que se ha pulsado.</li></ul>
+<div class="tip">Seguridad: todo se calcula en tu navegador; la web no envía tus datos a ningún sitio. Los archivos, enlaces y datos guardados se limpian antes de usarlos, así que uno manipulado no puede ejecutar código.</div></section>
+
 <section id="monitor"><h2>📡 Monitor automático de precios</h2>
 <p>Una tarea de GitHub Actions consulta cada día (08:00 UTC) los precios en caché de Aviasales (Travelpayouts) para los vuelos que le indiques, los guarda con su historial y te avisa por <b>Telegram</b> solo cuando merece la pena (mínimo histórico o zona de compra P20).</p>
 <h3>Vigilar los vuelos de tu viaje</h3>
@@ -169,7 +186,7 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <h3>Salió «Fecha no válida»</h3><p>Usa <code>dd/mm/aaaa</code> con una fecha real (por ejemplo 31/01/2027). Se conserva la fecha anterior.</p>
 <h3>Mi ciudad no está en la lista</h3><p>Escribe el nombre igualmente: funcionará para el cálculo, pero no aparecerá en el mapa ni en el monitor. Si hay un aeropuerto cercano en la lista, úsalo.</p>
 <h3>El monitor no actualiza mis tramos</h3><p>Comprueba que el origen, el destino y la <b>fecha</b> del tramo coinciden con una ruta de <code>monitor_routes.json</code>, que el workflow terminó en verde y que has pulsado 🔄. Si cambias la fecha del viaje, vuelve a exportar el JSON.</p>
-<h3>Perdí mi viaje</h3><p>Se guarda en este navegador. Si borras los datos del sitio se pierde: usa 🔗 Compartir o «Exportar viaje» como copia de seguridad.</p>
+<h3>Perdí mi viaje</h3><p>Se guarda en este navegador. Si borras los datos del sitio se pierde: guárdalo en 🗂 «Mis viajes» (también vive en el navegador) y haz copia con 💾 Guardar (archivo) o 🔗 Compartir.</p>
 <h3>Recibo demasiadas alertas de Telegram</h3><p>Solo se avisa si el precio cambió y es mínimo histórico o ≤ P20 (con ≥5 mediciones). Si aun así son muchas, reduce el número de rutas en <code>monitor_routes.json</code>.</p>
 <p class="mut">Herramienta de apoyo a la decisión: no sustituye la consulta final de precios, condiciones de equipaje, visados ni seguros.</p></section>
 </div></body></html>
