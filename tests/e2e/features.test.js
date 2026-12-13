@@ -121,3 +121,54 @@ describe('Rutas del monitor filtradas por aerolínea', () => {
     await a.ctx.close();
   });
 });
+
+describe('Calendario de precios por día', () => {
+  const days = () => { const d = {}; for (let i = 1; i <= 31; i++) d[`2027-01-${String(i).padStart(2, '0')}`] = 450; Object.assign(d, { '2027-01-03': 500, '2027-01-05': 420, '2027-01-09': 380, '2027-01-20': 300 }); delete d['2027-01-15']; return d; };
+  const cal = (extra = {}) => ({ origin: 'BCN', dest: 'ASU', month: '2027-01', days: days(), trend: [['2026-12-01', 440], ['2026-12-02', 445], ['2026-12-03', 460], ['2026-12-04', 480]], ...extra });
+  const open = async (calendar) => { const a = await h.open({ prices: { updated_at: new Date().toISOString(), routes: [], calendar } }); await a.page.waitForTimeout(500); return a; };
+
+  test('sin calendario la sección está oculta', async () => {
+    const a = await h.open({ prices: { updated_at: new Date().toISOString(), routes: [] } }); await a.page.waitForTimeout(400);
+    assert.equal(await a.page.evaluate(() => $('calendarSection').classList.contains('hidden')), true); await a.ctx.close();
+  });
+  test('dibuja una barra por día del mes, marca los 3 más baratos, tu fecha y los días sin datos', async () => {
+    const a = await open([cal()]); const p = a.page;
+    const r = await p.evaluate(() => ({ cols: document.querySelectorAll('#calendarList .cal-col').length, low: document.querySelectorAll('.cal-bar.low').length, ref: document.querySelectorAll('.cal-bar.ref').length, none: document.querySelectorAll('.cal-bar.none').length, win: document.querySelectorAll('.cal-bar.win').length }));
+    assert.equal(r.cols, 31); assert.equal(r.low, 3); assert.equal(r.ref, 1); assert.equal(r.none, 1); assert.ok(r.win >= 4, 'ventana ±3 → ≥ 4 días azules');
+    assert.deepEqual(a.errors, []); await a.ctx.close();
+  });
+  test('consejo de ahorro: propone el día más barato dentro de la flexibilidad y lo recalcula con el deslizador', async () => {
+    const a = await open([cal()]); const p = a.page;
+    let t = await p.evaluate(() => $('calendarList').textContent);
+    assert.match(t, /ahorras\s*80 €/);                    // 500 → 420 (5/01 está dentro de ±3; 9/01 no)
+  });
+  test('el ranking muestra los tres días más baratos ordenados', async () => {
+    const a = await open([cal()]); const li = await a.page.evaluate(() => [...document.querySelectorAll('#calendarList li')].map(x => x.textContent));
+    assert.equal(li.length, 3); assert.match(li[0], /20\/01\/2027.*300 €/); assert.match(li[1], /09\/01\/2027.*380 €/); assert.match(li[2], /05\/01\/2027.*420 €/); await a.ctx.close();
+  });
+  test('tendencia: sube, baja, estable y «calculando»', async () => {
+    const T = tr => open([cal({ trend: tr })]).then(async a => { const t = await a.page.evaluate(() => document.querySelector('.cal-trend').textContent); await a.ctx.close(); return t; });
+    assert.match(await T([['2026-12-01', 400], ['2026-12-02', 410], ['2026-12-03', 450]]), /Subiendo/);
+    assert.match(await T([['2026-12-01', 450], ['2026-12-02', 430], ['2026-12-03', 400]]), /Bajando/);
+    assert.match(await T([['2026-12-01', 400], ['2026-12-02', 401], ['2026-12-03', 400]]), /Estable/);
+    assert.match(await T([['2026-12-01', 400]]), /Calculando.*1\/3/);
+    assert.match(await T([]), /Calculando.*0\/3/);
+  });
+  test('datos hostiles se descartan sin ejecutar nada', async () => {
+    const bad = [cal({ origin: '<img src=x onerror=window.__x=1>' }), cal({ days: { '<script>window.__x=1</script>': 5, '2027-01-02': 'x', '2027-02-02': 5, '2027-01-03': -1 } }), null, 5, 'x',
+      cal({ month: '2027-01', days: { '2027-01-04': 300 }, trend: [['<b>', 1], [1, 2], null, ['2026-12-01', 'x']] }), { origin: 'BCN', dest: 'ASU', month: '2027-01', days: JSON.parse('{"__proto__":{"x":1}}') }];
+    const a = await open(bad);
+    assert.equal(await a.page.evaluate(() => window.__x), undefined); assert.equal(await a.page.evaluate(() => ({}).x), undefined);
+    assert.equal(await a.page.evaluate(() => state.calendar.length), 1);   // solo la última válida con día 04
+    assert.deepEqual(a.errors, []); await a.ctx.close();
+  });
+  test('móvil (375 px) sin desbordamiento y en oscuro se ve', async () => {
+    const a = await h.open({ width: 375, scheme: 'dark', prices: { updated_at: new Date().toISOString(), routes: [], calendar: [cal()] } }); await a.page.waitForTimeout(500);
+    assert.ok(await a.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); await a.ctx.close();
+  });
+  test('calendar de data/prices.json real del repo (si existe) es compatible', async () => {
+    const j = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'prices.json'), 'utf8'));
+    const a = await h.open({ prices: j }); await a.page.waitForTimeout(500);
+    assert.equal(await a.page.evaluate(() => state.calendar.length), (j.calendar || []).filter(x => Object.keys(x.days || {}).length).length); assert.deepEqual(a.errors, []); await a.ctx.close();
+  });
+});

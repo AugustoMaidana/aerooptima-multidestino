@@ -17,6 +17,7 @@ Comparador multi-tramo BCN ↔ Argentina (Resistencia/Corrientes) con stopover e
 - ↶ ↷ Deshacer / rehacer (Ctrl+Z, Ctrl+Mayús+Z).
 - 💾 Guardar / 📂 Abrir: copia de seguridad del viaje en un archivo `.json`.
 - 🖨 Imprimir: vista limpia para papel o PDF.
+- 📅 Calendario de precios por día con los días más baratos y la tendencia (lo rellena el monitor diario).
 - Aviso si los precios del monitor tienen más de 3 días.
 
 ## Manual

@@ -208,6 +208,72 @@ class TelegramTests(unittest.TestCase):
         self.assertIn("/botT/", p.call_args[0][0])
 
 
+class CalendarTests(unittest.TestCase):
+    def call(self, resp=None, exc=None, token="T", month="2027-01"):
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", token), mock.patch.object(tracker.requests, "get", side_effect=exc, return_value=resp) as g, \
+                contextlib.redirect_stdout(io.StringIO()):
+            return tracker.fetch_calendar("BCN", "ASU", month), g
+
+    def test_parsea_dias_validos_y_descarta_basura(self):
+        data = {"data": {"2027-01-03": {"price": 462.4}, "2027-01-04": {"price": "x"}, "2027-02-01": {"price": 100}, "2027-01-05": {"price": -3},
+                         "2027-01-06": {"price": 99999999}, "../etc": {"price": 5}, "2027-01-07T10:00:00": {"price": 400}, "2027-01-08": "texto"}}
+        days, g = self.call(Resp(200, data))
+        self.assertEqual(days, {"2027-01-03": 462.4, "2027-01-07": 400.0})
+        kw = g.call_args[1]
+        self.assertEqual(kw["params"]["departure_at"], "2027-01")
+        self.assertEqual(kw["params"]["group_by"], "departure_at")
+        self.assertEqual(kw["headers"], {"X-Access-Token": "T"})
+
+    def test_fallos_devuelven_none_sin_filtrar_el_token(self):
+        self.assertIsNone(self.call(Resp(500, {}))[0])
+        self.assertIsNone(self.call(Resp(200, {"data": []}))[0])
+        self.assertIsNone(self.call(Resp(200, {"data": {}}))[0])
+        self.assertIsNone(self.call(exc=RuntimeError("https://x?token=SECRETO"))[0])
+        self.assertIsNone(self.call(Resp(200, {"data": {}}), token="")[0])
+        self.assertIsNone(self.call(Resp(200, {"data": {}}), month="2027-1")[0])
+
+    R = lambda self, id, o, d, date, **k: dict(id=id, origin=o, dest=d, date=date, **k)
+
+    def build(self, routes, previous, payloads, today="2026-12-13"):
+        it = iter(payloads)
+        with mock.patch.object(tracker, "fetch_calendar", side_effect=lambda *a: next(it)) as f:
+            return tracker.build_calendar(routes, previous, today), f
+
+    def test_una_consulta_por_ruta_y_mes_y_sin_rutas_de_aerolinea(self):
+        routes = [self.R("a", "BCN", "ASU", "2027-01-03"), self.R("b", "BCN", "ASU", "2027-01-20"), self.R("c", "BCN", "ASU", "2027-01-03", airline="UX"),
+                  self.R("d", "BCN", "ASU", "2027-02-01")]
+        out, f = self.build(routes, None, [{"2027-01-03": 400.0}, {"2027-02-01": 500.0}])
+        self.assertEqual(f.call_count, 2)
+        self.assertEqual([(x["origin"], x["dest"], x["month"]) for x in out], [("BCN", "ASU", "2027-01"), ("BCN", "ASU", "2027-02")])
+
+    def test_tendencia_acumula_una_mediana_por_dia(self):
+        r = [self.R("a", "BCN", "ASU", "2027-01-03")]
+        c1, _ = self.build(r, None, [{"2027-01-03": 400.0, "2027-01-04": 500.0, "2027-01-05": 300.0}], "2026-12-10")
+        self.assertEqual(c1[0]["trend"], [["2026-12-10", 400.0]])
+        c2, _ = self.build(r, c1, [{"2027-01-03": 450.0}], "2026-12-11")
+        c3, _ = self.build(r, c2, [{"2027-01-03": 460.0}], "2026-12-11")   # mismo día: se reemplaza
+        self.assertEqual(c3[0]["trend"], [["2026-12-10", 400.0], ["2026-12-11", 460.0]])
+
+    def test_sin_datos_hoy_conserva_lo_anterior_y_limita_la_tendencia(self):
+        r = [self.R("a", "BCN", "ASU", "2027-01-03")]
+        prev = [{"origin": "BCN", "dest": "ASU", "month": "2027-01", "days": {"2027-01-03": 400.0}, "trend": [["2026-12-01", 400.0]]}]
+        out, _ = self.build(r, prev, [None])
+        self.assertEqual(out, prev)
+        self.assertEqual(self.build(r, None, [None])[0], [])
+        big = [{"origin": "BCN", "dest": "ASU", "month": "2027-01", "days": {}, "trend": [[f"2026-01-{i % 28 + 1:02d}", 1.0] for i in range(100)]}]
+        self.assertLessEqual(len(self.build(r, big, [{"2027-01-03": 5.0}])[0][0]["trend"]), 60)
+
+    def test_previous_corrupto_no_rompe(self):
+        r = [self.R("a", "BCN", "ASU", "2027-01-03")]
+        for bad in ("x", 5, [1, None, "a"], {"a": 1}):
+            self.assertEqual(len(self.build(r, bad, [{"2027-01-03": 5.0}])[0]), 1)
+
+    def test_limite_de_consultas(self):
+        routes = [self.R(f"r{i}", "BCN", "ASU", f"2027-{i % 12 + 1:02d}-01") for i in range(40)] + [self.R(f"s{i}", "MAD", "ASU", f"2027-{i % 12 + 1:02d}-01") for i in range(12)]
+        _, f = self.build(routes, None, [{"2027-01-01": 1.0}] * 100)
+        self.assertLessEqual(f.call_count, tracker.MAX_CALENDARS)
+
+
 class MainFlowTests(InDir):
     ROUTE = {"id": "BCN-LIS", "origin": "BCN", "dest": "LIS", "date": "2027-03-01", "baseline": 0.0, "label": "BCN a LIS"}
 
@@ -217,7 +283,8 @@ class MainFlowTests(InDir):
         routes = routes or [self.ROUTE]
         for p in prices:
             with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", token), mock.patch.object(tracker, "load_routes", return_value=routes), \
-                    mock.patch.object(tracker, "fetch_price", return_value=p), mock.patch.object(tracker, "send_telegram", side_effect=sent.append), \
+                    mock.patch.object(tracker, "fetch_price", return_value=p), mock.patch.object(tracker, "fetch_calendar", return_value=None), \
+                    mock.patch.object(tracker, "send_telegram", side_effect=sent.append), \
                     contextlib.redirect_stdout(io.StringIO()):
                 tracker.main()
         return sent
@@ -244,7 +311,7 @@ class MainFlowTests(InDir):
     def test_prices_json_esquema_y_historial(self):
         self.run_days([462, 470, 455])
         j = json.loads(Path("data/prices.json").read_text(encoding="utf-8"))
-        self.assertEqual(set(j), {"updated_at", "routes"})
+        self.assertEqual(set(j), {"updated_at", "routes", "calendar"})
         r = j["routes"][0]
         self.assertEqual(set(r), {"id", "label", "origin", "dest", "date", "price_eur", "p20_eur", "samples", "history"})
         self.assertEqual(r["price_eur"], 455)

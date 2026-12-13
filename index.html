@@ -41,6 +41,12 @@
     .bar-fg { background:linear-gradient(90deg,#10b981,#34d399); height:100%; border-radius:9999px; transition:width .3s; }
     .leg-line { position:relative; }
     @media (prefers-reduced-motion: reduce) { * { transition:none !important; scroll-behavior:auto !important; } }
+    .cal-days { display:flex; align-items:flex-end; gap:2px; height:7rem; }
+    .cal-col { flex:1 1 0; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:stretch; height:100%; }
+    .cal-bar { border-radius:3px 3px 0 0; background:#94a3b8; min-height:3px; }
+    .cal-bar.win { background:#60a5fa; } .cal-bar.low { background:#10b981; } .cal-bar.ref { outline:2px solid #d19a3a; outline-offset:1px; }
+    .cal-bar.none { background:repeating-linear-gradient(45deg,#cbd5e1 0 3px,transparent 3px 6px); height:3px; opacity:.7; }
+    .cal-n { font-size:9px; text-align:center; margin-top:2px; color:#64748b; }
     @media print {
       body { background:#fff !important; color:#000 !important; }
       header, #toast, #helpPanel, #advancedPanel, #editor, #altTabs, #globeLegend, button, .btn, input, select, textarea, details > summary, .help { display:none !important; }
@@ -317,6 +323,13 @@
   <div id="monitorList" class="mt-3 grid sm:grid-cols-3 gap-3"></div>
 </section>
 
+<section id="calendarSection" class="card p-5 hidden">
+  <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-extrabold text-lg">📅 Calendario de precios: ¿qué día sale más barato?</h2>
+    <label class="text-xs font-bold flex items-center gap-2" for="calFlex">Flexibilidad ±<span id="calFlexN">3</span> días <input id="calFlex" type="range" min="0" max="10" value="3" oninput="state.flex=+this.value;$('calFlexN').textContent=this.value;renderCalendar()"></label></div>
+  <p class="text-xs text-slate-500 mt-1">Cada barra es el vuelo más barato de ese día en la caché de Aviasales (orientativo: confirma antes de comprar). <span class="font-bold" style="color:#10b981">■</span> los 3 días más baratos del mes · <span class="font-bold" style="color:#60a5fa">■</span> dentro de tu flexibilidad · <span class="font-bold" style="color:#d19a3a">▭</span> tu fecha.</p>
+  <div id="calendarList" class="mt-3 grid gap-4" style="grid-template-columns:minmax(0,1fr)"></div>
+</section>
+
 <!-- LABORATORIO -->
 <section id="advancedPanel" class="card p-5 hidden">
   <h2 class="font-extrabold text-xl sec-h"><span class="sec-n">5</span>Laboratorio avanzado</h2><p class="sec-sub">Para investigar: grafo de rutas, percentiles de precio, desglose y datos del monitor.</p>
@@ -433,7 +446,7 @@ function clean(o) {
 let saved = {};
 try { saved = O(JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch (e) {}
 let model = clean(saved.trip ? saved : presetArg());
-const state = { tv: N(saved.tv, 0, 60, 12), rv: N(saved.rv, 0, 300, 65), mct: N(saved.mct, 1, 12, 4.5), useMonitor: saved.useMonitor !== false, sel: 0, monitor: [] };
+const state = { flex: 3, calendar: [], tv: N(saved.tv, 0, 60, 12), rv: N(saved.rv, 0, 300, 65), mct: N(saved.mct, 1, 12, 4.5), useMonitor: saved.useMonitor !== false, sel: 0, monitor: [] };
 try { // enlace compartido
   const m = location.hash.match(/^#t=(.+)$/);
   if (m) { const j = O(JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))))); model = clean(j); if (j.tv != null) { state.tv = N(j.tv, 0, 60, 12); state.rv = N(j.rv, 0, 300, 65); state.mct = N(j.mct, 1, 12, 4.5); } }
@@ -522,7 +535,7 @@ function scheduleHeavy() {
   requestAnimationFrame(() => { heavyQueued = false; renderHeavy(); });
 }
 function renderHeavy() {
-  renderCharts(); renderGlobe(); renderMonitorList();
+  renderCharts(); renderGlobe(); renderMonitorList(); renderCalendar();
   if (!$('advancedPanel').classList.contains('hidden')) renderAdvanced();
 }
 
@@ -732,9 +745,9 @@ function cleanMonitor(routes) {
 async function loadRepoData(manual) {
   try {
     const res = await fetch('./data/prices.json', { cache: 'no-store' }); if (!res.ok) return;
-    const j = await res.json(); state.monitorRaw = j; state.monitor = cleanMonitor(j.routes);
+    const j = await res.json(); state.monitorRaw = j; state.monitor = cleanMonitor(j.routes); state.calendar = cleanCalendar(j.calendar);
     if (j.updated_at) $('syncStatus').textContent = '📡 Monitor: ' + String(j.updated_at).slice(0, 10);
-    recalc(); renderSearch();
+    recalc(); renderSearch(); renderCalendar();
     const n = state.monitor.length, hit = LIST.reduce((a, x) => a + x.legs.filter(l => l.mon).length, 0);
     const age = Date.parse(j.updated_at) ? Math.floor((Date.now() - Date.parse(j.updated_at)) / 864e5) : null;
     const stale = age != null && age > 3 ? ` <span class="font-bold" style="color:#d19a3a">⚠ Datos con ${age} días: el monitor diario puede estar parado.</span>` : '';
@@ -761,6 +774,55 @@ function renderMonitorList() {
     const note = x.p20_eur == null ? `⏳ Recopilando datos (${x.samples || 1}/5)` : (buy ? '✅ Zona de compra' : '🎯 Umbral P20: ' + eur(x.p20_eur));
     return `<div class="rounded-xl border ${buy ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 bg-slate-50'} p-3"><div class="text-xs font-bold">${esc(x.label || x.origin + '→' + x.dest)} · ${esc(toDMY(x.date || ''))}${x.airline ? ' · ✈ ' + esc(x.airline) : ''}</div>
       <div class="text-xl font-black mt-1">${x.price_eur != null ? eur(x.price_eur) : '—'}</div><div class="text-xs ${buy ? 'text-emerald-700 font-bold' : 'text-slate-500'}">${note}</div></div>`;
+  }).join('');
+}
+/* ===== Calendario de precios por día ===== */
+function cleanCalendar(c) {
+  const ISO = /^\d{4}-\d{2}-\d{2}$/, price = v => typeof v === 'number' && v > 0 && v < 100000;
+  return (Array.isArray(c) ? c : []).slice(0, 24).map(O).filter(x => /^[A-Z]{3}$/.test(x.origin) && /^[A-Z]{3}$/.test(x.dest) && /^\d{4}-\d{2}$/.test(x.month)).map(x => {
+    const days = {}; Object.entries(O(x.days)).slice(0, 62).forEach(([d, p]) => { if (ISO.test(d) && d.startsWith(x.month) && price(p)) days[d] = p; });
+    const trend = (Array.isArray(x.trend) ? x.trend : []).slice(-60).filter(t => Array.isArray(t) && ISO.test(t[0]) && price(t[1])).map(t => [t[0], t[1]]);
+    return { origin: x.origin, dest: x.dest, month: x.month, days, trend };
+  }).filter(x => Object.keys(x.days).length);
+}
+function trendInfo(tr) {
+  const n = tr.length; if (n < 3) return { cls: '', txt: `⏳ Calculando tendencia (${n}/3 mediciones)` };
+  const base = tr[Math.max(0, n - 8)][1], last = tr[n - 1][1], pct = (last - base) / base * 100, span = Math.min(n - 1, 7);
+  if (Math.abs(pct) < 2) return { cls: '', txt: `➡️ Estable (${pct >= 0 ? '+' : ''}${pct.toFixed(1)} % en ${span} mediciones)` };
+  return pct > 0 ? { cls: 'up', txt: `📈 Subiendo +${pct.toFixed(1)} % en ${span} mediciones: conviene comprar pronto` } : { cls: 'down', txt: `📉 Bajando ${pct.toFixed(1)} % en ${span} mediciones: puedes esperar un poco` };
+}
+function renderCalendar() {
+  const sec = $('calendarSection'); if (!sec) return;
+  if (!state.calendar.length) return sec.classList.add('hidden');
+  sec.classList.remove('hidden');
+  const refs = {}; // fechas de tu viaje por tramo de vuelo
+  LIST.forEach(x => x.legs.forEach(l => { if (l.leg.mode === 'flight') (refs[l.from + '|' + l.to] = refs[l.from + '|' + l.to] || new Set()).add(l.date); }));
+  const f = state.flex, day = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
+  $('calendarList').innerHTML = state.calendar.map(c => {
+    const ds = Object.keys(c.days).sort(), vals = ds.map(d => c.days[d]), med = [...vals].sort((a, b) => a - b)[Math.floor(vals.length / 2)];
+    const [y, m] = c.month.split('-').map(Number), nd = new Date(Date.UTC(y, m, 0)).getUTCDate(), max = Math.max(...vals);
+    const mine = [...(refs[c.origin + '|' + c.dest] || [])].filter(d => d.startsWith(c.month)).sort(), ref = mine[0] || null;
+    const inWin = d => ref && Math.abs(day(d) - day(ref)) <= f;
+    const low3 = new Set([...ds].sort((a, b) => c.days[a] - c.days[b]).slice(0, 3));
+    const cols = Array.from({ length: nd }, (_, i) => {
+      const d = `${c.month}-${String(i + 1).padStart(2, '0')}`, p = c.days[d], wd = DOW[new Date(Date.UTC(y, m - 1, i + 1)).getUTCDay()];
+      const cls = p == null ? 'none' : [low3.has(d) ? 'low' : (inWin(d) ? 'win' : ''), d === ref ? 'ref' : ''].join(' ');
+      const h = p == null ? '' : `style="height:${Math.max(6, Math.round(p / max * 100))}%"`;
+      return `<div class="cal-col" title="${esc(toDMY(d))} (${wd}): ${p == null ? 'sin datos' : eur(p)}"><div class="cal-bar ${cls}" ${h}></div><div class="cal-n">${i + 1}</div></div>`;
+    }).join('');
+    const cheap = [...low3].sort((a, b) => c.days[a] - c.days[b]);
+    const tips = [];
+    cheap.forEach((d, i) => tips.push(`<li>${i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'} <b>${esc(toDMY(d))}</b> (${DOW[new Date(day(d) * 864e5).getUTCDay()]}) · <b>${eur(c.days[d])}</b>${med > c.days[d] ? ` · ${Math.round((1 - c.days[d] / med) * 100)} % bajo la mediana del mes` : ''}</li>`));
+    let adv = '';
+    if (ref) {
+      const win = ds.filter(inWin).sort((a, b) => c.days[a] - c.days[b]), best = win[0];
+      if (c.days[ref] == null) adv = `Para tu fecha ${esc(toDMY(ref))} no hay dato en la caché${best ? `; dentro de ±${f} días lo mejor es <b>${esc(toDMY(best))}</b> (${eur(c.days[best])})` : ''}.`;
+      else if (best && best !== ref && c.days[best] < c.days[ref]) adv = `💡 Tu fecha (${esc(toDMY(ref))}) sale a <b>${eur(c.days[ref])}</b>. Moviéndote a <b>${esc(toDMY(best))}</b> (${DOW[new Date(day(best) * 864e5).getUTCDay()]}) pagarías <b>${eur(c.days[best])}</b>: ahorras <b>${eur(c.days[ref] - c.days[best])}</b> por persona.`;
+      else adv = `✅ Tu fecha (${esc(toDMY(ref))}) ya es la más barata dentro de ±${f} días (${eur(c.days[ref])}).`;
+    } else adv = 'Este tramo no está en tu viaje actual; sirve como referencia.';
+    const t = trendInfo(c.trend);
+    return `<div class="rounded-xl border border-slate-200 p-3"><div class="flex flex-wrap items-center justify-between gap-2"><div class="text-sm font-extrabold">${esc(nm(c.origin))} → ${esc(nm(c.dest))} · ${esc(c.month.slice(5) + '/' + c.month.slice(0, 4))}</div><div class="text-xs font-bold cal-trend ${t.cls}">${esc(t.txt)}</div></div>
+      <div class="cal-days mt-3">${cols}</div><div class="text-xs mt-2">${adv}</div><ul class="text-xs mt-2 space-y-0.5">${tips.join('')}</ul></div>`;
   }).join('');
 }
 function monitorRoutes() {

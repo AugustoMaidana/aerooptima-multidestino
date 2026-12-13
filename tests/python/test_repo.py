@@ -37,6 +37,12 @@ class DataFiles(unittest.TestCase):
             self.assertTrue(r["p20_eur"] is None or r["samples"] >= 5, "P20 publicado con menos de 5 mediciones")
             self.assertLessEqual(len(r["history"]), 180)
             self.assertTrue(all(len(h) == 2 and ISO.match(h[0]) and h[1] > 0 for h in r["history"]))
+        for c in j.get("calendar", []):
+            self.assertRegex(c["origin"], IATA)
+            self.assertRegex(c["dest"], IATA)
+            self.assertRegex(c["month"], r"^\d{4}-\d{2}$")
+            self.assertTrue(c["days"] and all(ISO.match(d) and d.startswith(c["month"]) and 0 < p < 100000 for d, p in c["days"].items()))
+            self.assertLessEqual(len(c["trend"]), 60)
 
     def test_prices_json_solo_contiene_rutas_monitorizadas_o_historicas(self):
         j = json.loads((ROOT / "data/prices.json").read_text(encoding="utf-8"))

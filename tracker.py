@@ -139,6 +139,71 @@ def fetch_price(route):
         return None
 
 
+MAX_CALENDARS = 12      # consultas de calendario por ejecución (una por ruta + mes)
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+MONTH_RE = re.compile(r"^\d{4}-\d{2}$")
+
+
+def fetch_calendar(origin, dest, month):
+    """Precio más barato de cada día del mes (caché de Aviasales). Devuelve {fecha: precio} o None si falla."""
+    if not TRAVELPAYOUTS_TOKEN or not MONTH_RE.match(month or ""):
+        return None
+    params = {"origin": origin, "destination": dest, "departure_at": month, "group_by": "departure_at",
+              "one_way": "true", "currency": "eur", "limit": 1000}
+    try:
+        r = requests.get("https://api.travelpayouts.com/aviasales/v3/grouped_prices", params=params,
+                         headers={"X-Access-Token": TRAVELPAYOUTS_TOKEN}, timeout=20)
+        if r.status_code != 200:
+            print(f"Calendario {origin}-{dest} {month}: HTTP {r.status_code}")
+            return None
+        data = r.json().get("data") or {}
+        if not isinstance(data, dict):
+            return None
+        days = {}
+        for day, x in data.items():
+            day = str(day)[:10]
+            if not (DATE_RE.match(day) and day.startswith(month)):
+                continue
+            try:
+                p = float(x.get("price"))
+            except (TypeError, ValueError, AttributeError):
+                continue
+            if 0 < p < 100000:
+                days[day] = round(p, 2)
+        return days or None
+    except Exception as e:
+        print(f"Calendario {origin}-{dest} {month}: error ({type(e).__name__})")
+        return None
+
+
+def build_calendar(routes, previous, today):
+    """Calendario de precios por día para cada vuelo (origen, destino, mes) monitorizado, con la tendencia
+    de la mediana mensual. Si hoy no hay datos de una ruta se conserva lo último que se supo."""
+    prev = {}
+    for x in previous if isinstance(previous, list) else []:
+        if isinstance(x, dict):
+            prev[(x.get("origin"), x.get("dest"), x.get("month"))] = x
+    keys = []
+    for r in routes:
+        k = (r["origin"], r["dest"], r["date"][:7])
+        if not r.get("airline") and k not in keys:
+            keys.append(k)
+    out = []
+    for k in keys[:MAX_CALENDARS]:
+        days = fetch_calendar(*k)
+        old = prev.get(k) or {}
+        if days is None:
+            if old.get("days"):
+                out.append(old)
+            continue
+        vals = sorted(days.values())
+        median = vals[len(vals) // 2] if len(vals) % 2 else (vals[len(vals) // 2 - 1] + vals[len(vals) // 2]) / 2
+        trend = [t for t in (old.get("trend") or []) if isinstance(t, list) and len(t) == 2 and t[0] != today]
+        trend.append([today, round(median, 2)])
+        out.append({"origin": k[0], "dest": k[1], "month": k[2], "days": days, "trend": trend[-60:]})
+    return out
+
+
 def send_telegram(text):
     if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
         print(f"[AVISO LOCAL]\n{text}")
@@ -213,8 +278,14 @@ def main():
             )
             send_telegram(msg)
 
+    try:
+        with open(JSON_PATH, encoding="utf-8") as f:
+            previous_calendar = json.load(f).get("calendar")
+    except (OSError, ValueError, AttributeError):
+        previous_calendar = None
+    calendar = build_calendar(load_routes(), previous_calendar, now[:10])
     with open(JSON_PATH, "w", encoding="utf-8") as f:
-        json.dump({"updated_at": now, "routes": latest_summary}, f, indent=2, ensure_ascii=False)
+        json.dump({"updated_at": now, "routes": latest_summary, "calendar": calendar}, f, indent=2, ensure_ascii=False)
 
     conn.close()
 
