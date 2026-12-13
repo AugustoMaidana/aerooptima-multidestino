@@ -23,7 +23,10 @@ async function exercise(page) {   // recorre toda la interfaz que pinta datos de
   await page.evaluate(() => {
     if ($('advancedPanel').classList.contains('hidden')) toggleAdvanced();
     for (const t of ['grafo', 'percentiles', 'desglose', 'datos']) showTab(t);
-    toggleSearch(); try { copySummary(); } catch (e) {}
+    toggleSearch();
+    // el portapapeles real depende del navegador (permisos): se simula para que no salte el prompt() de respaldo
+    try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.resolve() }, configurable: true }); } catch (e) {}
+    try { copySummary(); } catch (e) {}
     // clic en todo lo clicable que generan las plantillas (onclick con datos interpolados)
     document.querySelectorAll('#globeLegend button, #cards button, #altTabs button, #editor button').forEach(b => { if (!/Eliminar|Quitar/.test(b.textContent)) b.click(); });
     document.querySelectorAll('[onmouseover],[onerror],[onload]').forEach(e => e.dispatchEvent(new Event('mouseover')));
