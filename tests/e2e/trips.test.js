@@ -191,8 +191,8 @@ describe('Monitor: rutas de todos los viajes y meses del calendario', () => {
     const many = Array.from({ length: 30 }, (_, i) => mkTrip({ id: 'm' + i, name: 'm' + i, trip: { origin: 'MAD', dest: ['LIS', 'ROM', 'PAR', 'AMS', 'BER', 'LON'][i % 6], dateOut: `2027-${String(i % 12 + 1).padStart(2, '0')}-${String(i % 9 + 1).padStart(2, '0')}`, dateBack: `2027-${String(i % 12 + 1).padStart(2, '0')}-${String(i % 9 + 11)}` } }));
     await seed(p, many);
     const n = await p.evaluate(() => monitorRoutes().length); assert.equal(n, 30);
-    assert.ok(await p.evaluate(() => state.monitorTotal > 30)); await p.evaluate(() => copyMonitor()); await p.waitForTimeout(200);
-    assert.match(await p.evaluate(() => $('toast').textContent), /recortó a 30 de \d+|JSON copiado/); await a.ctx.close();
+    assert.ok(await p.evaluate(() => state.monitorTotal > 30)); await p.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.resolve() }, configurable: true }); copyMonitor(); }); await p.waitForTimeout(200);
+    assert.match(await p.evaluate(() => $('toast').textContent), /recortó a 30 de \d+/); await a.ctx.close();
   });
   test('meses del calendario: por defecto ninguno extra; con 3 añade los dos siguientes y se recuerda', async () => {
     const a = await open(); const p = a.page;
