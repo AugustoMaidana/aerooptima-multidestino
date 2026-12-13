@@ -145,16 +145,22 @@ def fetch_price(route):
             print(f"{route['id']}: HTTP {r.status_code}")
             return None
         data = r.json().get("data") or []
-        prices = []
+        prices, other_days = [], set()
         for x in data:
             if route.get("airline") and (not isinstance(x, dict) or x.get("airline") != route["airline"]):
                 continue   # ruta vigilada solo para una aerolínea concreta
+            dep = x.get("departure_at") if isinstance(x, dict) else None
+            if isinstance(dep, str) and DATE_RE.match(dep[:10]) and dep[:10] != route["date"]:
+                other_days.add(dep[:10])   # la API a veces devuelve el vuelo más barato de OTRAS fechas: no vale para este día
+                continue
             try:
                 p = float(x.get("price"))
             except (TypeError, ValueError, AttributeError):
                 continue
             if 0 < p < 100000:  # descarta valores absurdos o corruptos
                 prices.append(p)
+        if not prices and other_days:
+            print(f"{route['id']} {route['date']}: solo hay resultados de otras fechas ({', '.join(sorted(other_days)[:4])}); se descartan")
         return min(prices) if prices else None
     except Exception as e:
         print(f"Error consultando Travelpayouts para {route['id']} ({type(e).__name__})")

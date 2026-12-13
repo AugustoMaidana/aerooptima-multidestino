@@ -151,6 +151,17 @@ class FetchPriceTests(unittest.TestCase):
             self.assertIsNone(tracker.fetch_price(dict(self.route, airline="IB")))
             self.assertEqual(tracker.fetch_price(self.route), 80)   # sin filtro: mínimo global
 
+    def test_solo_cuenta_vuelos_de_la_fecha_pedida(self):
+        data = {"data": [{"price": 462, "departure_at": "2027-01-04T10:00:00+01:00"}, {"price": 480, "departure_at": "2027-03-01T10:00:00+01:00"},
+                         {"price": 500, "departure_at": "2027-03-01T07:30:00+01:00"}, {"price": 530}, {"price": 700, "departure_at": "basura"}]}
+        val, _, out = self.call(Resp(200, data))
+        self.assertEqual(val, 480)          # la ruta es del 2027-03-01: el de 462 (4 de enero) se descarta; sin fecha válida se acepta
+        only_other = {"data": [{"price": 462, "departure_at": "2027-01-04T10:00:00+01:00"}]}
+        val, _, out = self.call(Resp(200, only_other))
+        self.assertIsNone(val)
+        self.assertIn("otras fechas", out)
+        self.assertIn("2027-01-04", out)
+
     def test_sin_token_no_hace_peticiones(self):
         val, g, _ = self.call(Resp(200, prices_payload(1)), token="")
         self.assertIsNone(val)
