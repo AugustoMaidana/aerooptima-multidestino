@@ -20,7 +20,7 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 </style></head><body>
 <header><div class="w"><a href="index.html" class="btn">← Volver a la herramienta</a><h1>📖 Manual y tutorial de AeroOptima</h1><p style="margin:0;opacity:.8">Planifica un viaje con escalas y stopovers, compara el precio real y vigila los precios cada día.</p></div></header>
 <div class="w">
-<nav><a href="#que">Qué es</a><a href="#rapido">Inicio rápido</a><a href="#tutorial">Tutorial paso a paso</a><a href="#argentina">Caso Argentina</a><a href="#conceptos">Conceptos</a><a href="#mapa">Leer el mapa</a><a href="#monitor">Monitor de precios</a><a href="#avanzado">Laboratorio</a><a href="#faq">Preguntas y problemas</a></nav>
+<nav><a href="#que">Qué es</a><a href="#rapido">Inicio rápido</a><a href="#tutorial">Tutorial paso a paso</a><a href="#argentina">Caso Argentina</a><a href="#conceptos">Conceptos</a><a href="#mapa">Leer el mapa</a><a href="#misviajes">Mis viajes</a><a href="#monitor">Monitor de precios</a><a href="#avanzado">Laboratorio</a><a href="#faq">Preguntas y problemas</a></nav>
 
 <section id="que"><h2>¿Qué es AeroOptima?</h2>
 <p>Una herramienta gratuita para <b>comparar formas de hacer un viaje</b> (directo, con conexiones, con stopovers…) y quedarte con la mejor según el <b>coste real</b>: no solo el billete, sino también maletas, traslados, hotel del stopover, el valor de tu tiempo y el riesgo de reservas separadas.</p>
@@ -124,6 +124,16 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <tr><td>Anillo naranja</td><td>Stopover (parada de varios días).</td></tr>
 <tr><td>Color</td><td>Identifica la alternativa. La recomendada va más gruesa; las demás, atenuadas.</td></tr></table>
 <p>Con <b>➤ Solo ida</b>, <b>↩ Solo vuelta</b> o <b>⇄ Ambas</b> filtras el sentido. Arrastra el globo para girarlo, usa la rueda (o ＋/−) para acercar, «Ajustar» para encuadrar todas las rutas, los botones de región o cambia a <b>Plano</b>. Pasa el ratón sobre una línea para ver compañía y precio. Toca un botón de alternativa para destacarla.</p></section>
+
+<section id="misviajes"><h2>🗂 Mis viajes: planificar el año con varios viajes guardados</h2>
+<p>En la sección <b>Mis viajes</b> (arriba de la herramienta) guardas hasta 30 viajes con nombre, <b>en tu navegador</b> (no se suben a ningún sitio).</p>
+<ol><li>Prepara un viaje y pulsa <b>💾 Guardar como nuevo</b> (con un nombre como «Navidad 2027»; si lo dejas vacío se pone uno automático).</li>
+<li>Mientras lo tengas abierto, <b>los cambios se guardan solos</b>. Con <b>Abrir</b> cambias a otro viaje; con <b>Dejar de editar</b>, «Nuevo viaje» o «Ejemplo» sueltas el abierto sin tocarlo.</li>
+<li>La lista se ordena por mes de salida y muestra ruta, fechas, pasajeros y el mejor total. Puedes renombrar, duplicar y eliminar (el borrado pide pulsar dos veces).</li></ol>
+<div class="warn">Los viajes viven en este navegador: si borras los datos del sitio, se pierden. Usa <b>Guardar</b> (archivo) para tener copia. Un enlace compartido nunca pisa un viaje guardado.</div>
+<h3>Vigilar los vuelos de todos tus viajes</h3>
+<p>«Copiar monitor_routes.json» incluye los vuelos del viaje abierto y de <b>todos los guardados</b> (máximo 30 rutas; si hay más se avisa). En <b>Avanzado → Datos y monitor</b> puedes elegir cuántos <b>meses de calendario</b> vigilar por ruta (1 a 6): el monitor guarda los precios por día de esos meses. El calendario muestra por defecto solo las rutas del viaje abierto; marca «Mostrar también las rutas de mis otros viajes guardados» para verlas todas.</p>
+<div class="tip">Más meses y rutas = más consultas (límite del monitor: 24 calendarios por ejecución).</div></section>
 
 <section id="monitor"><h2>📡 Monitor automático de precios</h2>
 <p>Una tarea de GitHub Actions consulta cada día (08:00 UTC) los precios en caché de Aviasales (Travelpayouts) para los vuelos que le indiques, los guarda con su historial y te avisa por <b>Telegram</b> solo cuando merece la pena (mínimo histórico o zona de compra P20).</p>

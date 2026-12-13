@@ -20,6 +20,7 @@ La versión actual aparece en la cabecera y en el pie de la web (también la del
 
 - ↶ ↷ Deshacer / rehacer (Ctrl+Z, Ctrl+Mayús+Z).
 - 💾 Guardar / 📂 Abrir: copia de seguridad del viaje en un archivo `.json`.
+- 🗂 Mis viajes: hasta 30 viajes con nombre en el navegador, con autoguardado; el monitor vigila los vuelos de todos (y varios meses del calendario por ruta, opción `months` en `monitor_routes.json`).
 - 🖨 Imprimir: vista limpia para papel o PDF.
 - 📅 Calendario de precios por día con los días más baratos y la tendencia (lo rellena el monitor diario).
 - Aviso si los precios del monitor tienen más de 3 días.

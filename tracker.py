@@ -10,7 +10,7 @@ TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 
-VERSION = "1.9.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.10.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -57,6 +57,10 @@ def valid_date(value):
         return False
 
 
+def valid_month(m):
+    return bool(MONTH_RE.match(m)) and 1 <= int(m[5:]) <= 12 and 2000 <= int(m[:4]) <= 2100
+
+
 def load_routes(path="monitor_routes.json"):
     """Usa monitor_routes.json (exportado desde la web) si existe y es válido; si no, las rutas por defecto.
     Cada entrada se valida de forma estricta: lo que llega aquí acaba en una URL y en un mensaje de Telegram."""
@@ -87,6 +91,9 @@ def load_routes(path="monitor_routes.json"):
                  "label": safe_label(x.get("label"), f"{o} → {d}")}
         if al:
             route["airline"] = al
+        months = [m for m in dict.fromkeys(x.get("months") if isinstance(x.get("months"), list) else []) if isinstance(m, str) and valid_month(m)][:6]
+        if months:
+            route["months"] = months   # meses extra del calendario para esta ruta (además del de su fecha)
         out.append(route)
     return out or ROUTES
 
@@ -169,7 +176,7 @@ def fetch_price(route):
 
 
 CALENDAR_SCHEMA = 2       # sube cuando cambia el significado de los datos del calendario (descarta lo anterior)
-MAX_CALENDARS = 12      # consultas de calendario por ejecución (una por ruta + mes)
+MAX_CALENDARS = 24      # consultas de calendario por ejecución (una por ruta + mes)
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MONTH_RE = re.compile(r"^\d{4}-\d{2}$")
 
@@ -241,9 +248,12 @@ def build_calendar(routes, previous, today, known=None, flex=None):
             prev[(x.get("origin"), x.get("dest"), x.get("month"))] = x
     keys = []
     for r in routes:
-        k = (r["origin"], r["dest"], r["date"][:7])
-        if not r.get("airline") and k not in keys:
-            keys.append(k)
+        if r.get("airline"):
+            continue
+        for mth in [r["date"][:7]] + list(r.get("months") or []):
+            k = (r["origin"], r["dest"], mth)
+            if k not in keys:
+                keys.append(k)
     out = []
     for k in keys[:MAX_CALENDARS]:
         days = fetch_calendar(*k)

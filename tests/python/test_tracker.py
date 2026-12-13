@@ -87,6 +87,15 @@ class LoadRoutesTests(InDir):
         for k in "BCD":
             self.assertNotIn("airline", r[k])
 
+    def test_meses_extra_validados(self):
+        self.write([self.ok(id="A", months=["2027-03", "2027-04", "2027-03", "2027-13", "x", 5, "2027-3", "1999-01", "2027-05"]),
+                    self.ok(id="B", months="2027-03"), self.ok(id="C", months=["2027-0%d" % i for i in range(1, 10)]), self.ok(id="D")])
+        r = {x["id"]: x for x in tracker.load_routes()}
+        self.assertEqual(r["A"]["months"], ["2027-03", "2027-04", "2027-05"])
+        self.assertNotIn("months", r["B"])
+        self.assertEqual(len(r["C"]["months"]), 6)
+        self.assertNotIn("months", r["D"])
+
     def test_descarta_entradas_invalidas(self):
         malas = [
             self.ok(id="../../etc/passwd"), self.ok(id="a b"), self.ok(id=""), self.ok(id="x" * 41), self.ok(id=5),
@@ -257,6 +266,13 @@ class CalendarTests(unittest.TestCase):
         out, f = self.build(routes, None, [{"2027-01-03": 400.0}, {"2027-02-01": 500.0}])
         self.assertEqual(f.call_count, 2)
         self.assertEqual([(x["origin"], x["dest"], x["month"]) for x in out], [("BCN", "ASU", "2027-01"), ("BCN", "ASU", "2027-02")])
+
+    def test_calendario_incluye_meses_extra_sin_repetir(self):
+        routes = [self.R("a", "BCN", "ASU", "2027-01-03", months=["2027-02", "2027-03"]), self.R("b", "BCN", "ASU", "2027-02-10", months=["2027-02", "2027-03"]),
+                  self.R("c", "BCN", "ASU", "2027-01-03", airline="UX", months=["2027-09"])]
+        out, f = self.build(routes, None, [{"2027-01-03": 1.0}, {"2027-02-03": 2.0}, {"2027-03-03": 3.0}])
+        self.assertEqual([x["month"] for x in out], ["2027-01", "2027-02", "2027-03"])
+        self.assertEqual(f.call_count, 3)
 
     def test_tendencia_acumula_una_mediana_por_dia(self):
         r = [self.R("a", "BCN", "ASU", "2027-01-03")]

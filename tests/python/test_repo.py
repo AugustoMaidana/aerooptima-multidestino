@@ -18,7 +18,7 @@ class DataFiles(unittest.TestCase):
         ids = [x["id"] for x in data]
         self.assertEqual(len(ids), len(set(ids)), "ids duplicados")
         for x in data:
-            self.assertEqual(set(x) - {"label", "airline"}, {"id", "origin", "dest", "date"})
+            self.assertEqual(set(x) - {"label", "airline", "months"}, {"id", "origin", "dest", "date"})
             self.assertRegex(x["origin"], IATA)
             self.assertRegex(x["dest"], IATA)
             self.assertRegex(x["date"], ISO)
