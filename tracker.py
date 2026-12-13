@@ -17,6 +17,8 @@ try:
     FLEX_DAYS = max(0, min(7, int(os.getenv("FLEX_DAYS", "3"))))
 except ValueError:
     FLEX_DAYS = 3
+MIN_SAVING_EUR = 15           # ahorro mínimo (€/persona) para avisar de un día más barato en tu ventana
+MIN_SAVING_PCT = 5
 _t0 = time.monotonic()
 _rate_limited = False
 
@@ -258,6 +260,54 @@ def build_calendar(routes, previous, today, known=None, flex=None):
     return out
 
 
+def window_alerts(routes, calendar, previous, flex=None):
+    """Días más baratos que el tuyo dentro de la ventana (precio exacto). Devuelve la lista de avisos NUEVOS y deja en
+    cada entrada del calendario `notified` {fecha_de_ruta: "mejor_fecha|precio"} para no repetir el mismo aviso."""
+    flex = FLEX_DAYS if flex is None else flex
+    old = {}
+    for x in previous if isinstance(previous, list) else []:
+        if isinstance(x, dict) and isinstance(x.get("notified"), dict):
+            old[(x.get("origin"), x.get("dest"), x.get("month"))] = x["notified"]
+    alerts = []
+    for c in calendar:
+        ex = c.get("exact") or {}
+        notified = {}
+        for r in routes:
+            if r.get("airline") or (r["origin"], r["dest"], r["date"][:7]) != (c["origin"], c["dest"], c["month"]):
+                continue
+            ref = ex.get(r["date"])
+            if ref is None:
+                continue
+            base = _date.fromisoformat(r["date"])
+            near = {d: p for d, p in ex.items() if d != r["date"] and abs((_date.fromisoformat(d) - base).days) <= flex}
+            if not near:
+                continue
+            best = min(near, key=lambda d: (near[d], d))
+            saving = ref - near[best]
+            if saving < MIN_SAVING_EUR or saving < ref * MIN_SAVING_PCT / 100:
+                continue
+            stamp = f"{best}|{near[best]:.2f}"
+            notified[r["date"]] = stamp
+            if old.get((c["origin"], c["dest"], c["month"]), {}).get(r["date"]) != stamp:
+                alerts.append({"route": r, "date": r["date"], "ref": ref, "best": best, "price": near[best], "saving": saving})
+        if notified:
+            c["notified"] = notified
+        else:
+            c.pop("notified", None)
+    return alerts
+
+
+def alert_text(alerts):
+    lines = ["💡 *Día más barato en tu ventana de fechas*"]
+    for a in alerts[:10]:
+        r = a["route"]
+        g = f"https://www.google.com/travel/flights?q=Flights%20from%20{r['origin']}%20to%20{r['dest']}%20on%20{a['best']}%20oneway&curr=EUR"
+        lines.append(f"• *{r['label']}*: el `{a['date']}` sale a {a['ref']:.0f} € y el `{a['best']}` a *{a['price']:.0f} €* "
+                     f"(ahorras {a['saving']:.0f} € por persona) · [Google Flights]({g})")
+    lines.append("_Precios en caché de Aviasales: confirma antes de comprar._")
+    return "\n".join(lines)
+
+
 def send_telegram(text):
     if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
         print(f"[AVISO LOCAL]\n{text}")
@@ -340,7 +390,11 @@ def main():
     except (OSError, ValueError, AttributeError):
         previous_calendar = None
     known = {(s["origin"], s["dest"], s["date"]): s["price_eur"] for s in latest_summary if not s.get("airline")}
-    calendar = build_calendar(load_routes(), previous_calendar, now[:10], known)
+    routes_now = load_routes()
+    calendar = build_calendar(routes_now, previous_calendar, now[:10], known)
+    new_alerts = window_alerts(routes_now, calendar, previous_calendar)
+    if new_alerts:
+        send_telegram(alert_text(new_alerts))
     with open(JSON_PATH, "w", encoding="utf-8") as f:
         json.dump({"updated_at": now, "routes": latest_summary, "calendar": calendar}, f, indent=2, ensure_ascii=False)
 

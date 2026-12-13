@@ -214,3 +214,52 @@ describe('Calendario de precios por día', () => {
     assert.ok(r.ms < 200, r.ms + ' ms'); assert.ok(r.same); await a.ctx.close();
   });
 });
+
+describe('Calendario: botón «Usar este día»', () => {
+  const days = () => { const d = {}; for (let i = 1; i <= 31; i++) d[`2027-01-${String(i).padStart(2, '0')}`] = 450; return d; };
+  const mk = (origin, dest, exact) => ({ origin, dest, month: '2027-01', days: days(), exact, trend: [] });
+  const open = async (calendar, opts = {}) => { const a = await h.open({ ...opts, prices: { updated_at: new Date().toISOString(), routes: [], calendar } }); await a.page.waitForTimeout(500); return a; };
+
+  test('en la ida mueve la fecha de salida, conserva la vuelta y se puede deshacer', async () => {
+    const a = await open([mk('BCN', 'ASU', { '2027-01-03': 491, '2027-01-02': 430 })]); const p = a.page;
+    assert.equal(await p.evaluate(() => model.trip.dateOut), '2027-01-03');
+    await p.click('#calendarList .cal-use'); await settle(p);
+    assert.equal(await p.evaluate(() => model.trip.dateOut), '2027-01-02');
+    assert.equal(await p.evaluate(() => model.trip.dateBack), '2027-01-31');
+    assert.equal(await p.evaluate(() => $('fOut').value), '02/01/2027');
+    assert.match(await p.evaluate(() => $('toast').textContent), /Ida movida al 02\/01\/2027/);
+    await p.click('#undoBtn'); await settle(p);
+    assert.equal(await p.evaluate(() => model.trip.dateOut), '2027-01-03');
+    assert.deepEqual(a.errors, []); await a.ctx.close();
+  });
+  test('en la vuelta mueve solo la fecha de regreso y no deja la vuelta antes de la ida', async () => {
+    const a = await open([mk('ASU', 'GRU', { '2027-01-31': 224, '2027-01-28': 200 })]); const p = a.page;
+    await p.click('#calendarList .cal-use'); await settle(p);
+    assert.equal(await p.evaluate(() => model.trip.dateBack), '2027-01-28'); assert.equal(await p.evaluate(() => model.trip.dateOut), '2027-01-03');
+    await p.evaluate(() => { model.trip.dateBack = '2027-01-05'; recalc(); });
+    await p.evaluate(() => useDay('ASU', 'GRU', '2027-01-05', '2027-01-01'));   // este tramo ya no sale ese día / dejaría la vuelta antes
+    assert.ok(await p.evaluate(() => model.trip.dateBack >= model.trip.dateOut)); await a.ctx.close();
+  });
+  test('si la ida pasa a ser posterior a la vuelta, la vuelta se desplaza el mismo número de días', async () => {
+    const a = await open([mk('BCN', 'ASU', { '2027-01-03': 500, '2027-01-30': 400 })], {}); const p = a.page;
+    await p.evaluate(() => { model.trip.dateBack = '2027-01-10'; recalc(); });
+    await p.evaluate(() => useDay('BCN', 'ASU', '2027-01-03', '2027-01-30'));
+    const t = await p.evaluate(() => model.trip); assert.equal(t.dateOut, '2027-01-30'); assert.ok(t.dateBack >= t.dateOut); assert.equal(t.dateBack, '2027-02-06'); await a.ctx.close();
+  });
+  test('argumentos manipulados o tramos inexistentes no hacen nada ni ejecutan código', async () => {
+    const a = await open([mk('BCN', 'ASU', { '2027-01-03': 491, '2027-01-02': 430 })]); const p = a.page;
+    const before = await p.evaluate(() => JSON.stringify(model.trip));
+    await p.evaluate(() => { useDay("a');window.__x=1;//", 'ASU', '2027-01-03', '2027-01-02'); useDay('BCN', 'ASU', 'x', 'y'); useDay('BCN', 'ASU', '2027-01-04', '2027-01-02'); useDay('BCN', 'ASU', '2027-01-03', '2027-01-03'); useDay('BCN', 'ASU', '2027-01-03', '2030-01-03'); useDay('LIS', 'JFK', '2027-01-03', '2027-01-02'); });
+    assert.equal(await p.evaluate(() => JSON.stringify(model.trip)), before); assert.equal(await p.evaluate(() => window.__x), undefined);
+    assert.deepEqual(a.errors, []); await a.ctx.close();
+  });
+  test('sin tramo de tu viaje en el calendario no se ofrecen botones', async () => {
+    const a = await open([mk('LIS', 'JFK', { '2027-01-03': 491, '2027-01-02': 430 })]);
+    assert.equal(await a.page.evaluate(() => document.querySelectorAll('.cal-use').length), 0); await a.ctx.close();
+  });
+  test('los botones tienen nombre accesible y son enfocables con teclado', async () => {
+    const a = await open([mk('BCN', 'ASU', { '2027-01-03': 491, '2027-01-02': 430 })]); const p = a.page;
+    const b = await p.evaluate(() => [...document.querySelectorAll('.cal-use')].map(x => [x.textContent.trim(), x.tabIndex, x.title]));
+    assert.ok(b.length >= 2 && b.every(([t, i, ti]) => /Usar este día/.test(t) && i === 0 && ti)); await a.ctx.close();
+  });
+});

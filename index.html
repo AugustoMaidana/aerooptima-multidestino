@@ -45,6 +45,8 @@
     .cal-col { flex:1 1 0; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:stretch; height:100%; }
     .cal-bar { border-radius:3px 3px 0 0; background:#94a3b8; min-height:3px; }
     .cal-bar.win { background:#60a5fa; } .cal-bar.low { background:#10b981; } .cal-bar.ref { outline:2px solid #d19a3a; outline-offset:1px; }
+    .cal-use { font-size:11px; font-weight:700; padding:1px 7px; margin-left:4px; border-radius:6px; border:1px solid currentColor; cursor:pointer; background:transparent; color:inherit; }
+    .cal-use:hover { background:rgba(16,185,129,.18); }
     .cal-bar.ex { box-shadow:inset 0 3px 0 rgba(255,255,255,.75); }
     .cal-bar.none { background:repeating-linear-gradient(45deg,#cbd5e1 0 3px,transparent 3px 6px); height:3px; opacity:.7; }
     .cal-n { font-size:9px; text-align:center; margin-top:2px; color:#64748b; }
@@ -787,6 +789,19 @@ function cleanCalendar(c) {
     return { origin: x.origin, dest: x.dest, month: x.month, days: Object.keys(days).length ? days : exact, exact, trend };
   }).filter(x => Object.keys(x.days).length);
 }
+/* «Usar este día»: mueve la ida (o la vuelta) de tu viaje para que ese tramo salga en la fecha elegida */
+function useDay(o, d, from, to) {
+  const ISO = /^\d{4}-\d{2}-\d{2}$/;
+  if (!/^[A-Z]{3}$/.test(o) || !/^[A-Z]{3}$/.test(d) || !ISO.test(from) || !ISO.test(to)) return;
+  const lg = LIST.flatMap(x => x.legs).filter(l => l.from === o && l.to === d && l.date === from && l.leg.mode === 'flight').sort((a, b) => (a.dir === 'ida' ? 0 : 1) - (b.dir === 'ida' ? 0 : 1))[0];
+  if (!lg) return toast('Ese tramo ya no está en tu viaje');
+  const day = x => Date.UTC(+x.slice(0, 4), +x.slice(5, 7) - 1, +x.slice(8, 10)) / 864e5, delta = Math.round(day(to) - day(from)), t = model.trip;
+  if (!delta || Math.abs(delta) > 62) return;
+  if (lg.dir === 'ida') { t.dateOut = addDays(t.dateOut, delta); if (t.round && t.dateBack < t.dateOut) t.dateBack = addDays(t.dateBack, delta); }
+  else { const nb = addDays(t.dateBack, delta); if (nb < t.dateOut) return toast('La vuelta quedaría antes de la ida'); t.dateBack = nb; }
+  syncTripFields(); renderEditor(); recalc();
+  toast(`${lg.dir === 'ida' ? 'Ida' : 'Vuelta'} movida al ${toDMY(lg.dir === 'ida' ? t.dateOut : t.dateBack)} (↶ para deshacer)`);
+}
 function trendInfo(tr) {
   const n = tr.length; if (n < 3) return { cls: '', txt: `⏳ Calculando tendencia (${n}/3 mediciones)` };
   const base = tr[Math.max(0, n - 8)][1], last = tr[n - 1][1], pct = (last - base) / base * 100, span = Math.min(n - 1, 7);
@@ -799,6 +814,7 @@ function renderCalendar() {
   sec.classList.remove('hidden');
   const refs = {}; // fechas de tu viaje por tramo de vuelo
   LIST.forEach(x => x.legs.forEach(l => { if (l.leg.mode === 'flight') (refs[l.from + '|' + l.to] = refs[l.from + '|' + l.to] || new Set()).add(l.date); }));
+  const useBtn = (c, ref, d) => ref && d !== ref ? ` <button type="button" class="cal-use" onclick="useDay('${c.origin}','${c.dest}','${ref}','${d}')" title="Cambia la fecha de tu viaje de ${esc(toDMY(ref))} a ${esc(toDMY(d))}">📅 Usar este día</button>` : '';
   const f = state.flex, day = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
   $('calendarList').innerHTML = state.calendar.map(c => {
     const ex = c.exact || {}, val = d => ex[d] != null ? ex[d] : c.days[d];
@@ -816,15 +832,15 @@ function renderCalendar() {
     }).join('');
     const cheap = [...low3].sort((a, b) => c.days[a] - c.days[b]);
     const tips = [], wtips = [];
-    cheap.forEach((d, i) => tips.push(`<li>${i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'} <b>${esc(toDMY(d))}</b> (${DOW[new Date(day(d) * 864e5).getUTCDay()]}) · <b>${eur(c.days[d])}</b>${med > c.days[d] ? ` · ${Math.round((1 - c.days[d] / med) * 100)} % bajo la mediana del mes` : ''}</li>`));
+    cheap.forEach((d, i) => tips.push(`<li>${i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'} <b>${esc(toDMY(d))}</b> (${DOW[new Date(day(d) * 864e5).getUTCDay()]}) · <b>${eur(c.days[d])}</b>${med > c.days[d] ? ` · ${Math.round((1 - c.days[d] / med) * 100)} % bajo la mediana del mes` : ''}${useBtn(c, ref, d)}</li>`));
     let adv = '';
     if (ref) {
       const src = Object.keys(ex).length ? ex : c.days;   // la consulta exacta es coherente con el precio de tu tramo
       const win = Object.keys(src).sort().filter(inWin).sort((a, b) => src[a] - src[b]), best = win[0];
       if (src[ref] == null) adv = `Para tu fecha ${esc(toDMY(ref))} no hay dato en la caché${best ? `; dentro de ±${f} días lo mejor es <b>${esc(toDMY(best))}</b> (${eur(src[best])})` : ''}.`;
-      else if (best && best !== ref && src[best] < src[ref]) adv = `💡 Tu fecha (${esc(toDMY(ref))}) sale a <b>${eur(src[ref])}</b>. Moviéndote a <b>${esc(toDMY(best))}</b> (${DOW[new Date(day(best) * 864e5).getUTCDay()]}) pagarías <b>${eur(src[best])}</b>: ahorras <b>${eur(src[ref] - src[best])}</b> por persona.`;
+      else if (best && best !== ref && src[best] < src[ref]) adv = `💡 Tu fecha (${esc(toDMY(ref))}) sale a <b>${eur(src[ref])}</b>. Moviéndote a <b>${esc(toDMY(best))}</b> (${DOW[new Date(day(best) * 864e5).getUTCDay()]}) pagarías <b>${eur(src[best])}</b>: ahorras <b>${eur(src[ref] - src[best])}</b> por persona.${useBtn(c, ref, best)}`;
       else adv = `✅ Tu fecha (${esc(toDMY(ref))}) ya es la más barata dentro de ±${f} días (${eur(src[ref])}).`;
-      if (Object.keys(ex).length) win.slice(0, 3).forEach((d, i) => wtips.push(`<li>🎯 <b>${esc(toDMY(d))}</b> (${DOW[new Date(day(d) * 864e5).getUTCDay()]}) · <b>${eur(ex[d])}</b>${d === ref ? ' · tu fecha' : ''}</li>`));
+      if (Object.keys(ex).length) win.slice(0, 3).forEach((d, i) => wtips.push(`<li>🎯 <b>${esc(toDMY(d))}</b> (${DOW[new Date(day(d) * 864e5).getUTCDay()]}) · <b>${eur(ex[d])}</b>${d === ref ? ' · tu fecha' : ''}${useBtn(c, ref, d)}</li>`));
     } else adv = 'Este tramo no está en tu viaje actual; sirve como referencia.';
     const t = trendInfo(c.trend);
     return `<div class="rounded-xl border border-slate-200 p-3"><div class="flex flex-wrap items-center justify-between gap-2"><div class="text-sm font-extrabold">${esc(nm(c.origin))} → ${esc(nm(c.dest))} · ${esc(c.month.slice(5) + '/' + c.month.slice(0, 4))}</div><div class="text-xs font-bold cal-trend ${t.cls}">${esc(t.txt)}</div></div>

@@ -326,6 +326,78 @@ class ExactWindowTests(unittest.TestCase):
         fp.assert_not_called()
 
 
+class WindowAlertsTests(unittest.TestCase):
+    R = dict(id="a", origin="BCN", dest="ASU", date="2027-01-10", label="BCN → ASU")
+
+    def cal(self, exact, notified=None):
+        c = {"origin": "BCN", "dest": "ASU", "month": "2027-01", "days": dict(exact), "exact": exact, "trend": []}
+        if notified:
+            c["notified"] = notified
+        return c
+
+    def test_avisa_cuando_hay_un_dia_mas_barato_y_no_repite(self):
+        c = [self.cal({"2027-01-10": 500.0, "2027-01-09": 430.0, "2027-01-12": 470.0})]
+        a = tracker.window_alerts([self.R], c, None, flex=3)
+        self.assertEqual(len(a), 1)
+        self.assertEqual((a[0]["best"], a[0]["price"], a[0]["saving"]), ("2027-01-09", 430.0, 70.0))
+        self.assertEqual(c[0]["notified"], {"2027-01-10": "2027-01-09|430.00"})
+        c2 = [self.cal({"2027-01-10": 500.0, "2027-01-09": 430.0, "2027-01-12": 470.0})]
+        self.assertEqual(tracker.window_alerts([self.R], c2, c, flex=3), [])          # mismo aviso: no se repite
+        self.assertEqual(c2[0]["notified"], c[0]["notified"])
+        c3 = [self.cal({"2027-01-10": 500.0, "2027-01-09": 430.0, "2027-01-11": 400.0})]
+        self.assertEqual(len(tracker.window_alerts([self.R], c3, c2, flex=3)), 1)     # aparece uno aún mejor
+
+    def test_sin_ahorro_suficiente_ventana_o_dato_no_avisa(self):
+        for ex in ({"2027-01-10": 500.0, "2027-01-09": 490.0},                        # < 15 €
+                   {"2027-01-10": 1000.0, "2027-01-09": 960.0},                       # < 5 %
+                   {"2027-01-10": 500.0, "2027-01-20": 100.0},                        # fuera de la ventana
+                   {"2027-01-09": 100.0},                                             # sin precio de tu fecha
+                   {"2027-01-10": 100.0, "2027-01-09": 200.0},                        # tu fecha ya es la mejor
+                   {"2027-01-10": 500.0}):
+            c = [self.cal(ex)]
+            self.assertEqual(tracker.window_alerts([self.R], c, None, flex=3), [], ex)
+            self.assertNotIn("notified", c[0])
+
+    def test_si_deja_de_haber_ahorro_se_olvida_y_puede_avisar_otra_vez(self):
+        c1 = [self.cal({"2027-01-10": 500.0, "2027-01-09": 430.0})]
+        tracker.window_alerts([self.R], c1, None, flex=3)
+        c2 = [self.cal({"2027-01-10": 500.0, "2027-01-09": 499.0})]
+        tracker.window_alerts([self.R], c2, c1, flex=3)
+        self.assertNotIn("notified", c2[0])
+        c3 = [self.cal({"2027-01-10": 500.0, "2027-01-09": 430.0})]
+        self.assertEqual(len(tracker.window_alerts([self.R], c3, c2, flex=3)), 1)
+
+    def test_rutas_de_aerolinea_y_previous_corrupto(self):
+        c = [self.cal({"2027-01-10": 500.0, "2027-01-09": 430.0})]
+        self.assertEqual(tracker.window_alerts([dict(self.R, airline="UX")], c, None, flex=3), [])
+        for bad in ("x", 5, [None, 1], [{"notified": 5}], {"a": 1}):
+            c = [self.cal({"2027-01-10": 500.0, "2027-01-09": 430.0})]
+            self.assertEqual(len(tracker.window_alerts([self.R], c, bad, flex=3)), 1)
+
+    def test_texto_del_aviso(self):
+        c = [self.cal({"2027-01-10": 500.0, "2027-01-09": 430.0})]
+        t = tracker.alert_text(tracker.window_alerts([self.R], c, None, flex=3))
+        for frag in ("BCN → ASU", "2027-01-10", "2027-01-09", "430", "70", "google.com/travel/flights", "caché"):
+            self.assertIn(frag, t)
+
+    def test_main_envia_un_solo_mensaje_y_no_repite_al_dia_siguiente(self):
+        import os
+        with tempfile.TemporaryDirectory() as d:
+            cwd = os.getcwd(); os.chdir(d)
+            try:
+                sent = []
+                def run():
+                    with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", "T"), mock.patch.object(tracker, "load_routes", return_value=[dict(self.R, baseline=0.0)]), \
+                            mock.patch.object(tracker, "fetch_price", side_effect=lambda r: {"2027-01-10": 500.0, "2027-01-09": 430.0}.get(r["date"])), \
+                            mock.patch.object(tracker, "fetch_calendar", return_value=None), mock.patch.object(tracker, "send_telegram", side_effect=sent.append), \
+                            contextlib.redirect_stdout(io.StringIO()):
+                        tracker.main()
+                run(); n1 = len([m for m in sent if "Día más barato" in m]); run(); n2 = len([m for m in sent if "Día más barato" in m])
+                self.assertEqual((n1, n2), (1, 1))
+            finally:
+                os.chdir(cwd)
+
+
 class ApiLimitsTests(unittest.TestCase):
     def setUp(self):
         tracker._t0, tracker._rate_limited = tracker.time.monotonic(), False
