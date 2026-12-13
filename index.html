@@ -45,6 +45,7 @@
     .cal-col { flex:1 1 0; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:stretch; height:100%; }
     .cal-bar { border-radius:3px 3px 0 0; background:#94a3b8; min-height:3px; }
     .cal-bar.win { background:#60a5fa; } .cal-bar.low { background:#10b981; } .cal-bar.ref { outline:2px solid #d19a3a; outline-offset:1px; }
+    .cal-bar.ex { box-shadow:inset 0 3px 0 rgba(255,255,255,.75); }
     .cal-bar.none { background:repeating-linear-gradient(45deg,#cbd5e1 0 3px,transparent 3px 6px); height:3px; opacity:.7; }
     .cal-n { font-size:9px; text-align:center; margin-top:2px; color:#64748b; }
     @media print {
@@ -326,7 +327,7 @@
 <section id="calendarSection" class="card p-5 hidden">
   <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-extrabold text-lg">📅 Calendario de precios: ¿qué día sale más barato?</h2>
     <label class="text-xs font-bold flex items-center gap-2" for="calFlex">Flexibilidad ±<span id="calFlexN">3</span> días <input id="calFlex" type="range" min="0" max="10" value="3" oninput="state.flex=+this.value;$('calFlexN').textContent=this.value;renderCalendar()"></label></div>
-  <p class="text-xs text-slate-500 mt-1">Cada barra es el vuelo más barato de ese día en la caché de Aviasales (orientativo: confirma antes de comprar). <span class="font-bold" style="color:#10b981">■</span> los 3 días más baratos del mes · <span class="font-bold" style="color:#60a5fa">■</span> dentro de tu flexibilidad · <span class="font-bold" style="color:#d19a3a">▭</span> tu fecha.</p>
+  <p class="text-xs text-slate-500 mt-1">Cada barra es el vuelo más barato de ese día en la caché de Aviasales (orientativo: confirma antes de comprar). <span class="font-bold" style="color:#10b981">■</span> los 3 días más baratos del mes · <span class="font-bold" style="color:#60a5fa">■</span> dentro de tu flexibilidad · <span class="font-bold" style="color:#d19a3a">▭</span> tu fecha · borde superior claro = precio exacto (la misma consulta que usa el monitor para tu tramo; es el más fiable).</p>
   <div id="calendarList" class="mt-3 grid gap-4" style="grid-template-columns:minmax(0,1fr)"></div>
 </section>
 
@@ -781,8 +782,9 @@ function cleanCalendar(c) {
   const ISO = /^\d{4}-\d{2}-\d{2}$/, price = v => typeof v === 'number' && v > 0 && v < 100000;
   return (Array.isArray(c) ? c : []).slice(0, 24).map(O).filter(x => /^[A-Z]{3}$/.test(x.origin) && /^[A-Z]{3}$/.test(x.dest) && /^\d{4}-\d{2}$/.test(x.month)).map(x => {
     const days = {}; Object.entries(O(x.days)).slice(0, 62).forEach(([d, p]) => { if (ISO.test(d) && d.startsWith(x.month) && price(p)) days[d] = p; });
+    const exact = {}; Object.entries(O(x.exact)).slice(0, 62).forEach(([d, p]) => { if (ISO.test(d) && d.startsWith(x.month) && price(p)) exact[d] = p; });
     const trend = (Array.isArray(x.trend) ? x.trend : []).slice(-60).filter(t => Array.isArray(t) && ISO.test(t[0]) && price(t[1])).map(t => [t[0], t[1]]);
-    return { origin: x.origin, dest: x.dest, month: x.month, days, trend };
+    return { origin: x.origin, dest: x.dest, month: x.month, days: Object.keys(days).length ? days : exact, exact, trend };
   }).filter(x => Object.keys(x.days).length);
 }
 function trendInfo(tr) {
@@ -799,30 +801,34 @@ function renderCalendar() {
   LIST.forEach(x => x.legs.forEach(l => { if (l.leg.mode === 'flight') (refs[l.from + '|' + l.to] = refs[l.from + '|' + l.to] || new Set()).add(l.date); }));
   const f = state.flex, day = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
   $('calendarList').innerHTML = state.calendar.map(c => {
+    const ex = c.exact || {}, val = d => ex[d] != null ? ex[d] : c.days[d];
     const ds = Object.keys(c.days).sort(), vals = ds.map(d => c.days[d]), med = [...vals].sort((a, b) => a - b)[Math.floor(vals.length / 2)];
-    const [y, m] = c.month.split('-').map(Number), nd = new Date(Date.UTC(y, m, 0)).getUTCDate(), max = Math.max(...vals);
+    const all = [...new Set([...ds, ...Object.keys(ex)])].map(val), hi = Math.max(...all), lo = Math.min(...all) * 0.7;
+    const [y, m] = c.month.split('-').map(Number), nd = new Date(Date.UTC(y, m, 0)).getUTCDate();
     const mine = [...(refs[c.origin + '|' + c.dest] || [])].filter(d => d.startsWith(c.month)).sort(), ref = mine[0] || null;
     const inWin = d => ref && Math.abs(day(d) - day(ref)) <= f;
     const low3 = new Set([...ds].sort((a, b) => c.days[a] - c.days[b]).slice(0, 3));
     const cols = Array.from({ length: nd }, (_, i) => {
-      const d = `${c.month}-${String(i + 1).padStart(2, '0')}`, p = c.days[d], wd = DOW[new Date(Date.UTC(y, m - 1, i + 1)).getUTCDay()];
-      const cls = p == null ? 'none' : [low3.has(d) ? 'low' : (inWin(d) ? 'win' : ''), d === ref ? 'ref' : ''].join(' ');
-      const h = p == null ? '' : `style="height:${Math.max(6, Math.round(p / max * 100))}%"`;
-      return `<div class="cal-col" title="${esc(toDMY(d))} (${wd}): ${p == null ? 'sin datos' : eur(p)}"><div class="cal-bar ${cls}" ${h}></div><div class="cal-n">${i + 1}</div></div>`;
+      const d = `${c.month}-${String(i + 1).padStart(2, '0')}`, p = val(d), wd = DOW[new Date(Date.UTC(y, m - 1, i + 1)).getUTCDay()];
+      const cls = p == null ? 'none' : [low3.has(d) ? 'low' : (inWin(d) ? 'win' : ''), d === ref ? 'ref' : '', ex[d] != null ? 'ex' : ''].join(' ');
+      const h = p == null ? '' : `style="height:${Math.max(8, Math.round((p - lo) / ((hi - lo) || 1) * 100))}%"`;
+      return `<div class="cal-col" title="${esc(toDMY(d))} (${wd}): ${p == null ? 'sin datos' : eur(p) + (ex[d] != null ? ' · consulta exacta' : '')}"><div class="cal-bar ${cls}" ${h}></div><div class="cal-n">${i + 1}</div></div>`;
     }).join('');
     const cheap = [...low3].sort((a, b) => c.days[a] - c.days[b]);
-    const tips = [];
+    const tips = [], wtips = [];
     cheap.forEach((d, i) => tips.push(`<li>${i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'} <b>${esc(toDMY(d))}</b> (${DOW[new Date(day(d) * 864e5).getUTCDay()]}) · <b>${eur(c.days[d])}</b>${med > c.days[d] ? ` · ${Math.round((1 - c.days[d] / med) * 100)} % bajo la mediana del mes` : ''}</li>`));
     let adv = '';
     if (ref) {
-      const win = ds.filter(inWin).sort((a, b) => c.days[a] - c.days[b]), best = win[0];
-      if (c.days[ref] == null) adv = `Para tu fecha ${esc(toDMY(ref))} no hay dato en la caché${best ? `; dentro de ±${f} días lo mejor es <b>${esc(toDMY(best))}</b> (${eur(c.days[best])})` : ''}.`;
-      else if (best && best !== ref && c.days[best] < c.days[ref]) adv = `💡 Tu fecha (${esc(toDMY(ref))}) sale a <b>${eur(c.days[ref])}</b>. Moviéndote a <b>${esc(toDMY(best))}</b> (${DOW[new Date(day(best) * 864e5).getUTCDay()]}) pagarías <b>${eur(c.days[best])}</b>: ahorras <b>${eur(c.days[ref] - c.days[best])}</b> por persona.`;
-      else adv = `✅ Tu fecha (${esc(toDMY(ref))}) ya es la más barata dentro de ±${f} días (${eur(c.days[ref])}).`;
+      const src = Object.keys(ex).length ? ex : c.days;   // la consulta exacta es coherente con el precio de tu tramo
+      const win = Object.keys(src).sort().filter(inWin).sort((a, b) => src[a] - src[b]), best = win[0];
+      if (src[ref] == null) adv = `Para tu fecha ${esc(toDMY(ref))} no hay dato en la caché${best ? `; dentro de ±${f} días lo mejor es <b>${esc(toDMY(best))}</b> (${eur(src[best])})` : ''}.`;
+      else if (best && best !== ref && src[best] < src[ref]) adv = `💡 Tu fecha (${esc(toDMY(ref))}) sale a <b>${eur(src[ref])}</b>. Moviéndote a <b>${esc(toDMY(best))}</b> (${DOW[new Date(day(best) * 864e5).getUTCDay()]}) pagarías <b>${eur(src[best])}</b>: ahorras <b>${eur(src[ref] - src[best])}</b> por persona.`;
+      else adv = `✅ Tu fecha (${esc(toDMY(ref))}) ya es la más barata dentro de ±${f} días (${eur(src[ref])}).`;
+      if (Object.keys(ex).length) win.slice(0, 3).forEach((d, i) => wtips.push(`<li>🎯 <b>${esc(toDMY(d))}</b> (${DOW[new Date(day(d) * 864e5).getUTCDay()]}) · <b>${eur(ex[d])}</b>${d === ref ? ' · tu fecha' : ''}</li>`));
     } else adv = 'Este tramo no está en tu viaje actual; sirve como referencia.';
     const t = trendInfo(c.trend);
     return `<div class="rounded-xl border border-slate-200 p-3"><div class="flex flex-wrap items-center justify-between gap-2"><div class="text-sm font-extrabold">${esc(nm(c.origin))} → ${esc(nm(c.dest))} · ${esc(c.month.slice(5) + '/' + c.month.slice(0, 4))}</div><div class="text-xs font-bold cal-trend ${t.cls}">${esc(t.txt)}</div></div>
-      <div class="cal-days mt-3">${cols}</div><div class="text-xs mt-2">${adv}</div><ul class="text-xs mt-2 space-y-0.5">${tips.join('')}</ul></div>`;
+      <div class="cal-days mt-3">${cols}</div><div class="text-xs mt-2">${adv}</div>${wtips.length ? `<div class="text-xs mt-2 font-bold">En tu ventana ±${f} días (precio exacto):</div><ul class="text-xs mt-1 space-y-0.5">${wtips.join('')}</ul>` : ''}<div class="text-xs mt-2 font-bold">Más baratos del mes (caché agregada):</div><ul class="text-xs mt-1 space-y-0.5">${tips.join('')}</ul></div>`;
   }).join('');
 }
 function monitorRoutes() {

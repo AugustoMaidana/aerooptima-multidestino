@@ -43,6 +43,7 @@ class DataFiles(unittest.TestCase):
             self.assertRegex(c["month"], r"^\d{4}-\d{2}$")
             self.assertTrue(c["days"] and all(ISO.match(d) and d.startswith(c["month"]) and 0 < p < 100000 for d, p in c["days"].items()))
             self.assertLessEqual(len(c["trend"]), 60)
+            self.assertTrue(all(ISO.match(d) and d.startswith(c["month"]) and 0 < p < 100000 for d, p in c.get("exact", {}).items()))
 
     def test_prices_json_solo_contiene_rutas_monitorizadas_o_historicas(self):
         j = json.loads((ROOT / "data/prices.json").read_text(encoding="utf-8"))

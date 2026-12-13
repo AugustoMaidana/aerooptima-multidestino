@@ -2,12 +2,23 @@ import os
 import re
 import json
 import sqlite3
+import time
 import requests
-from datetime import datetime, timezone
+from datetime import date as _date, datetime, timedelta, timezone
 
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
+
+API_URL = "https://api.travelpayouts.com/aviasales/v3/"
+API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
+MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
+try:
+    FLEX_DAYS = max(0, min(7, int(os.getenv("FLEX_DAYS", "3"))))
+except ValueError:
+    FLEX_DAYS = 3
+_t0 = time.monotonic()
+_rate_limited = False
 
 MIN_SAMPLES = 5  # mediciones minimas para calcular el percentil 20
 DB_PATH = "flights_history.db"
@@ -99,6 +110,18 @@ def init_db():
     return conn
 
 
+def api_get(endpoint, params):
+    """GET a Travelpayouts con límites de seguridad: tiempo total máximo y parada si la API responde 429."""
+    global _rate_limited
+    if _rate_limited or time.monotonic() - _t0 > API_DEADLINE_S:
+        return None
+    r = requests.get(API_URL + endpoint, params=params, headers={"X-Access-Token": TRAVELPAYOUTS_TOKEN}, timeout=20)
+    if r.status_code == 429:
+        _rate_limited = True
+        print("Travelpayouts: límite de peticiones (429), se detienen las consultas restantes")
+    return r
+
+
 def fetch_price(route):
     """Mejor precio (EUR) en caché de Aviasales para ese día, o None si no hay datos."""
     if not TRAVELPAYOUTS_TOKEN:
@@ -113,12 +136,9 @@ def fetch_price(route):
         "limit": 30 if route.get("airline") else 10,
     }
     try:
-        r = requests.get(
-            "https://api.travelpayouts.com/aviasales/v3/prices_for_dates",
-            params=params,
-            headers={"X-Access-Token": TRAVELPAYOUTS_TOKEN},
-            timeout=20,
-        )
+        r = api_get("prices_for_dates", params)
+        if r is None:
+            return None
         if r.status_code != 200:
             print(f"{route['id']}: HTTP {r.status_code}")
             return None
@@ -151,8 +171,9 @@ def fetch_calendar(origin, dest, month):
     params = {"origin": origin, "destination": dest, "departure_at": month, "group_by": "departure_at",
               "one_way": "true", "currency": "eur", "limit": 1000}
     try:
-        r = requests.get("https://api.travelpayouts.com/aviasales/v3/grouped_prices", params=params,
-                         headers={"X-Access-Token": TRAVELPAYOUTS_TOKEN}, timeout=20)
+        r = api_get("grouped_prices", params)
+        if r is None:
+            return None
         if r.status_code != 200:
             print(f"Calendario {origin}-{dest} {month}: HTTP {r.status_code}")
             return None
@@ -176,9 +197,34 @@ def fetch_calendar(origin, dest, month):
         return None
 
 
-def build_calendar(routes, previous, today):
-    """Calendario de precios por día para cada vuelo (origen, destino, mes) monitorizado, con la tendencia
-    de la mediana mensual. Si hoy no hay datos de una ruta se conserva lo último que se supo."""
+def exact_window(routes, known, flex):
+    """Precio exacto (misma consulta que el precio de la ruta) de cada día de la ventana fecha ± flex, sin salir del mes.
+    Devuelve {(origen, destino, mes): {fecha: precio}}. `known` = {(origen, destino, fecha): precio} ya consultados."""
+    out, seen, calls = {}, set(), 0
+    for r in routes:
+        if r.get("airline"):
+            continue
+        base = _date.fromisoformat(r["date"])
+        for off in range(-flex, flex + 1):
+            d = (base + timedelta(days=off)).isoformat()
+            if d[:7] != r["date"][:7] or (r["origin"], r["dest"], d) in seen:
+                continue
+            seen.add((r["origin"], r["dest"], d))
+            p = known.get((r["origin"], r["dest"], d))
+            if p is None and calls < MAX_EXACT_CALLS:
+                calls += 1
+                p = fetch_price(dict(r, date=d))
+            if p is not None:
+                out.setdefault((r["origin"], r["dest"], d[:7]), {})[d] = round(p, 2)
+    return out
+
+
+def build_calendar(routes, previous, today, known=None, flex=None):
+    """Calendario de precios por día para cada vuelo (origen, destino, mes) monitorizado: precios del mes (`days`),
+    precios exactos de la ventana de flexibilidad (`exact`) y tendencia de la mediana mensual.
+    Si hoy no hay datos de una ruta se conserva lo último que se supo."""
+    flex = FLEX_DAYS if flex is None else flex
+    exact = exact_window(routes, known or {}, flex) if TRAVELPAYOUTS_TOKEN else {}
     prev = {}
     for x in previous if isinstance(previous, list) else []:
         if isinstance(x, dict):
@@ -192,15 +238,23 @@ def build_calendar(routes, previous, today):
     for k in keys[:MAX_CALENDARS]:
         days = fetch_calendar(*k)
         old = prev.get(k) or {}
+        ex = exact.get(k) or {}
         if days is None:
-            if old.get("days"):
-                out.append(old)
+            base = old.get("days") or ex
+            if base:
+                e = {"origin": k[0], "dest": k[1], "month": k[2], "days": base, "trend": old.get("trend") or []}
+                if ex:
+                    e["exact"] = ex
+                out.append(e)
             continue
         vals = sorted(days.values())
         median = vals[len(vals) // 2] if len(vals) % 2 else (vals[len(vals) // 2 - 1] + vals[len(vals) // 2]) / 2
         trend = [t for t in (old.get("trend") or []) if isinstance(t, list) and len(t) == 2 and t[0] != today]
         trend.append([today, round(median, 2)])
-        out.append({"origin": k[0], "dest": k[1], "month": k[2], "days": days, "trend": trend[-60:]})
+        entry = {"origin": k[0], "dest": k[1], "month": k[2], "days": days, "trend": trend[-60:]}
+        if ex:
+            entry["exact"] = ex
+        out.append(entry)
     return out
 
 
@@ -217,6 +271,8 @@ def send_telegram(text):
 
 
 def main():
+    global _t0, _rate_limited
+    _t0, _rate_limited = time.monotonic(), False
     os.makedirs("data", exist_ok=True)
     conn = init_db()
     now = datetime.now(timezone.utc).isoformat()
@@ -283,7 +339,8 @@ def main():
             previous_calendar = json.load(f).get("calendar")
     except (OSError, ValueError, AttributeError):
         previous_calendar = None
-    calendar = build_calendar(load_routes(), previous_calendar, now[:10])
+    known = {(s["origin"], s["dest"], s["date"]): s["price_eur"] for s in latest_summary if not s.get("airline")}
+    calendar = build_calendar(load_routes(), previous_calendar, now[:10], known)
     with open(JSON_PATH, "w", encoding="utf-8") as f:
         json.dump({"updated_at": now, "routes": latest_summary, "calendar": calendar}, f, indent=2, ensure_ascii=False)
 

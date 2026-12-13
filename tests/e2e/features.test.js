@@ -171,4 +171,46 @@ describe('Calendario de precios por día', () => {
     const a = await h.open({ prices: j }); await a.page.waitForTimeout(500);
     assert.equal(await a.page.evaluate(() => state.calendar.length), (j.calendar || []).filter(x => Object.keys(x.days || {}).length).length); assert.deepEqual(a.errors, []); await a.ctx.close();
   });
+
+  test('precios exactos de la ventana: mandan sobre la caché del mes, se marcan y dan el consejo', async () => {
+    const exact = { '2027-01-02': 430, '2027-01-03': 491, '2027-01-04': 455, '2027-01-05': 470 };
+    const a = await open([cal({ exact })]); const p = a.page;
+    const r = await p.evaluate(() => ({ ex: document.querySelectorAll('.cal-bar.ex').length, txt: $('calendarList').textContent }));
+    assert.equal(r.ex, 4);
+    assert.match(r.txt, /Tu fecha \(03\/01\/2027\) sale a\s*491 €.*02\/01\/2027.*430 €.*ahorras\s*61 €/);
+    assert.match(r.txt, /En tu ventana ±3 días \(precio exacto\)/);
+    assert.match(r.txt, /Más baratos del mes/);
+    const li = await p.evaluate(() => [...document.querySelectorAll('#calendarList li')].slice(0, 3).map(x => x.textContent));
+    assert.match(li[0], /02\/01\/2027.*430 €/); assert.match(li[1], /04\/01\/2027.*455 €/); assert.match(li[2], /05\/01\/2027.*470 €/);
+    await a.ctx.close();
+  });
+  test('la ventana exacta respeta el deslizador de flexibilidad', async () => {
+    const a = await open([cal({ exact: { '2027-01-03': 491, '2027-01-05': 470, '2027-01-06': 400 } })]); const p = a.page;
+    await p.evaluate(() => { $('calFlex').value = 1; $('calFlex').dispatchEvent(new Event('input')); });
+    let t = await p.evaluate(() => $('calendarList').textContent);
+    assert.match(t, /ya es la más barata dentro de ±1 días|ahorras/); assert.doesNotMatch(t, /06\/01\/2027.*400 €.*ahorras/);
+    await p.evaluate(() => { $('calFlex').value = 3; $('calFlex').dispatchEvent(new Event('input')); });
+    assert.match(await p.evaluate(() => $('calendarList').textContent), /ahorras\s*91 €/);
+    await a.ctx.close();
+  });
+  test('exact hostil o fuera del mes se descarta', async () => {
+    const a = await open([cal({ exact: { '2027-02-01': 1, '<b>': 2, '2027-01-04': 'x', '2027-01-05': -3, '2027-01-06': 99999999 } })]);
+    assert.equal(await a.page.evaluate(() => Object.keys(state.calendar[0].exact).length), 0);
+    assert.deepEqual(a.errors, []); await a.ctx.close();
+  });
+  test('entrada solo con precios exactos (falló la consulta del mes) también se dibuja', async () => {
+    const a = await open([{ origin: 'BCN', dest: 'ASU', month: '2027-01', days: {}, exact: { '2027-01-03': 491, '2027-01-04': 455 }, trend: [] }]);
+    assert.equal(await a.page.evaluate(() => document.querySelectorAll('.cal-bar.ex').length), 2); await a.ctx.close();
+  });
+  test('las barras exageran las diferencias (escala desde un mínimo, no desde 0) pero nunca desaparecen', async () => {
+    const a = await open([cal()]); const hs = await a.page.evaluate(() => [...document.querySelectorAll('.cal-bar:not(.none)')].map(b => parseFloat(b.style.height)));
+    assert.ok(Math.min(...hs) >= 8 && Math.max(...hs) <= 100.5 && Math.max(...hs) - Math.min(...hs) > 30); await a.ctx.close();
+  });
+
+  test('rendimiento: 24 calendarios de 31 días se pintan en < 200 ms y sin crecer el DOM al repetir', async () => {
+    const many = Array.from({ length: 24 }, (_, i) => cal({ dest: ['ASU', 'GRU', 'EZE', 'RES'][i % 4], origin: ['BCN', 'MAD', 'LIS', 'FCO', 'CDG', 'AMS'][Math.floor(i / 4)], exact: { '2027-01-03': 400 } }));
+    const a = await open(many); const p = a.page;
+    const r = await p.evaluate(() => { const t = performance.now(); renderCalendar(); const ms = performance.now() - t; const n1 = document.querySelectorAll('#calendarList *').length; for (let i = 0; i < 20; i++) renderCalendar(); return { ms, same: n1 === document.querySelectorAll('#calendarList *').length }; });
+    assert.ok(r.ms < 200, r.ms + ' ms'); assert.ok(r.same); await a.ctx.close();
+  });
 });

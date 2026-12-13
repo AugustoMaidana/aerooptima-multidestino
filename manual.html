@@ -141,7 +141,9 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <p>Además del precio de tu fecha, el monitor guarda cada día el vuelo más barato de <b>cada día del mes</b> para cada ruta vigilada. La herramienta lo dibuja como barras: <b>verde</b> = los 3 días más baratos del mes, <b>azul</b> = días dentro de tu flexibilidad (deslizador ±días), <b>marco naranja</b> = tu fecha.</p>
 <ul><li>Debajo verás un consejo («moviéndote al día X ahorras Y €») y el ranking de los 3 días más baratos.</li>
 <li>La <b>tendencia</b> compara la mediana mensual entre mediciones: 📈 subiendo = conviene comprar pronto; 📉 bajando = puedes esperar. Necesita al menos 3 días de datos.</li>
-<li>Las rutas con aerolínea concreta (campo <code>airline</code>) no entran en el calendario.</li></ul></section>
+<li>Las rutas con aerolínea concreta (campo <code>airline</code>) no entran en el calendario.</li>
+<li><b>Precio exacto de tu ventana:</b> alrededor de la fecha de cada tramo (±3 días por defecto), el monitor consulta día a día con la misma consulta que usa para el precio de tu tramo. Esas barras llevan un borde superior claro y son las más fiables: el consejo de ahorro se calcula con ellas. La caché agregada del mes sirve para ver qué días sueltos pueden ser baratos.</li>
+<li>Para cambiar la ventana, añade en el workflow la variable <code>FLEX_DAYS</code> (0 a 7). Con 3 se hacen unas 40 consultas diarias; el monitor se detiene si la API responde «demasiadas peticiones» o tarda más de 7 minutos.</li></ul></section>
 
 <section id="avanzado"><h2>🔬 Laboratorio avanzado</h2>
 <ul><li><b>🎚️ Ajustes</b>: valor del tiempo, penalización de riesgo y margen mínimo.</li>

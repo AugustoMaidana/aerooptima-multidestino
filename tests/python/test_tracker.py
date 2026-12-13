@@ -274,6 +274,85 @@ class CalendarTests(unittest.TestCase):
         self.assertLessEqual(f.call_count, tracker.MAX_CALENDARS)
 
 
+class ExactWindowTests(unittest.TestCase):
+    R = lambda self, date, **k: dict(id="a", origin="BCN", dest="ASU", date=date, **k)
+
+    def run_window(self, routes, known=None, flex=2, price=lambda r: 100.0 + int(r["date"][-2:]), token="T"):
+        calls = []
+        def fp(r):
+            calls.append(r["date"]); return price(r)
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", token), mock.patch.object(tracker, "fetch_price", side_effect=fp):
+            return tracker.exact_window(routes, known or {}, flex), calls
+
+    def test_ventana_fecha_mas_menos_flex(self):
+        out, calls = self.run_window([self.R("2027-01-10")])
+        self.assertEqual(sorted(out[("BCN", "ASU", "2027-01")]), ["2027-01-08", "2027-01-09", "2027-01-10", "2027-01-11", "2027-01-12"])
+        self.assertEqual(len(calls), 5)
+
+    def test_no_sale_del_mes_ni_repite_fechas_ni_consulta_las_conocidas(self):
+        out, calls = self.run_window([self.R("2027-01-01"), self.R("2027-01-02")], known={("BCN", "ASU", "2027-01-01"): 77.0})
+        self.assertEqual(sorted(out[("BCN", "ASU", "2027-01")]), ["2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04"])
+        self.assertEqual(out[("BCN", "ASU", "2027-01")]["2027-01-01"], 77.0)
+        self.assertNotIn("2027-01-01", calls)
+        self.assertEqual(len(calls), len(set(calls)))
+
+    def test_flex_cero_y_rutas_con_aerolinea_o_sin_datos(self):
+        out, calls = self.run_window([self.R("2027-01-10"), self.R("2027-01-10", airline="UX")], flex=0)
+        self.assertEqual(calls, ["2027-01-10"])
+        out, _ = self.run_window([self.R("2027-01-10")], price=lambda r: None)
+        self.assertEqual(out, {})
+
+    def test_limite_de_consultas(self):
+        routes = [dict(id=f"r{i}", origin="BCN", dest="ASU", date=f"2027-{i % 12 + 1:02d}-15") for i in range(40)] \
+            + [dict(id=f"s{i}", origin="MAD", dest="ASU", date=f"2027-{i % 12 + 1:02d}-15") for i in range(40)]
+        _, calls = self.run_window(routes, flex=7)
+        self.assertLessEqual(len(calls), tracker.MAX_EXACT_CALLS)
+
+    def test_build_calendar_incluye_exact_aunque_falle_el_mes(self):
+        routes = [self.R("2027-01-10")]
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", "T"), mock.patch.object(tracker, "fetch_price", return_value=300.0), \
+                mock.patch.object(tracker, "fetch_calendar", return_value=None):
+            out = tracker.build_calendar(routes, None, "2026-12-13", flex=1)
+        self.assertEqual(out[0]["exact"], {"2027-01-09": 300.0, "2027-01-10": 300.0, "2027-01-11": 300.0})
+        self.assertEqual(out[0]["days"], out[0]["exact"])
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", "T"), mock.patch.object(tracker, "fetch_price", return_value=300.0), \
+                mock.patch.object(tracker, "fetch_calendar", return_value={"2027-01-20": 250.0}):
+            out = tracker.build_calendar(routes, None, "2026-12-13", flex=0)
+        self.assertEqual((out[0]["days"], out[0]["exact"]), ({"2027-01-20": 250.0}, {"2027-01-10": 300.0}))
+
+    def test_sin_token_no_hay_ventana(self):
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", ""), mock.patch.object(tracker, "fetch_price") as fp:
+            self.assertEqual(tracker.build_calendar([self.R("2027-01-10")], None, "2026-12-13"), [])
+        fp.assert_not_called()
+
+
+class ApiLimitsTests(unittest.TestCase):
+    def setUp(self):
+        tracker._t0, tracker._rate_limited = tracker.time.monotonic(), False
+    tearDown = setUp
+
+    def test_429_detiene_las_consultas_siguientes(self):
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", "T"), mock.patch.object(tracker.requests, "get", return_value=Resp(429, {})) as g, contextlib.redirect_stdout(io.StringIO()):
+            r = dict(id="a", origin="BCN", dest="ASU", date="2027-01-10")
+            self.assertIsNone(tracker.fetch_price(r))
+            self.assertIsNone(tracker.fetch_price(r))
+            self.assertIsNone(tracker.fetch_calendar("BCN", "ASU", "2027-01"))
+        self.assertEqual(g.call_count, 1)
+
+    def test_tiempo_maximo(self):
+        tracker._t0 = tracker.time.monotonic() - tracker.API_DEADLINE_S - 1
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", "T"), mock.patch.object(tracker.requests, "get") as g:
+            self.assertIsNone(tracker.fetch_price(dict(id="a", origin="BCN", dest="ASU", date="2027-01-10")))
+        g.assert_not_called()
+
+    def test_flex_days_acotado(self):
+        import importlib, os
+        for val, exp in (("5", 5), ("99", 7), ("-3", 0), ("abc", 3)):
+            with mock.patch.dict(os.environ, {"FLEX_DAYS": val}):
+                self.assertEqual(importlib.reload(tracker).FLEX_DAYS, exp)
+        importlib.reload(tracker)
+
+
 class MainFlowTests(InDir):
     ROUTE = {"id": "BCN-LIS", "origin": "BCN", "dest": "LIS", "date": "2027-03-01", "baseline": 0.0, "label": "BCN a LIS"}
 
