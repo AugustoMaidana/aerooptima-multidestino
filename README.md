@@ -12,6 +12,10 @@ Comparador multi-tramo BCN ↔ Argentina (Resistencia/Corrientes) con stopover e
 `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TRAVELPAYOUTS_TOKEN`.
 
 
+## Versión
+
+La versión actual aparece en la cabecera y en el pie de la web (también la del monitor). Al publicar cambios, súbela a la vez en `package.json`, `index.html` (`APP_VERSION`) y `tracker.py` (`VERSION`): un test comprueba que coinciden.
+
 ## Funciones útiles
 
 - ↶ ↷ Deshacer / rehacer (Ctrl+Z, Ctrl+Mayús+Z).

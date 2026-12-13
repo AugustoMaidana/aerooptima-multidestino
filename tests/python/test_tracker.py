@@ -268,11 +268,11 @@ class CalendarTests(unittest.TestCase):
 
     def test_sin_datos_hoy_conserva_lo_anterior_y_limita_la_tendencia(self):
         r = [self.R("a", "BCN", "ASU", "2027-01-03")]
-        prev = [{"origin": "BCN", "dest": "ASU", "month": "2027-01", "days": {"2027-01-03": 400.0}, "trend": [["2026-12-01", 400.0]]}]
+        prev = [{"v": tracker.CALENDAR_SCHEMA, "origin": "BCN", "dest": "ASU", "month": "2027-01", "days": {"2027-01-03": 400.0}, "trend": [["2026-12-01", 400.0]]}]
         out, _ = self.build(r, prev, [None])
         self.assertEqual(out, prev)
         self.assertEqual(self.build(r, None, [None])[0], [])
-        big = [{"origin": "BCN", "dest": "ASU", "month": "2027-01", "days": {}, "trend": [[f"2026-01-{i % 28 + 1:02d}", 1.0] for i in range(100)]}]
+        big = [{"v": tracker.CALENDAR_SCHEMA, "origin": "BCN", "dest": "ASU", "month": "2027-01", "days": {}, "trend": [[f"2026-01-{i % 28 + 1:02d}", 1.0] for i in range(100)]}]
         self.assertLessEqual(len(self.build(r, big, [{"2027-01-03": 5.0}])[0][0]["trend"]), 60)
 
     def test_previous_corrupto_no_rompe(self):
@@ -280,15 +280,14 @@ class CalendarTests(unittest.TestCase):
         for bad in ("x", 5, [1, None, "a"], {"a": 1}):
             self.assertEqual(len(self.build(r, bad, [{"2027-01-03": 5.0}])[0]), 1)
 
-    def test_no_se_conservan_datos_antiguos_copiados_de_exact(self):
+    def test_datos_de_versiones_antiguas_no_se_conservan(self):
         r = [self.R("a", "BCN", "ASU", "2027-01-03")]
-        bogus = {"1": 1}
-        prev = [{"origin": "BCN", "dest": "ASU", "month": "2027-01", "days": {"2027-01-01": 462.0}, "exact": {"2027-01-01": 462.0}, "trend": []}]
-        out, _ = self.build(r, prev, [None])
-        self.assertEqual(out, [])                         # sin datos del mes y sin exactos hoy: se descarta lo antiguo
-        prev[0]["days"] = {"2027-01-01": 462.0, "2027-01-02": 500.0}
-        out, _ = self.build(r, prev, [None])
-        self.assertEqual(out[0]["days"], prev[0]["days"])  # un mes real distinto de exact sí se conserva
+        prev = [{"origin": "BCN", "dest": "ASU", "month": "2027-01", "days": {"2027-01-01": 462.0}, "trend": [["2026-12-01", 462.0]]}]   # sin «v»
+        self.assertEqual(self.build(r, prev, [None])[0], [])
+        prev[0]["v"] = tracker.CALENDAR_SCHEMA
+        self.assertEqual(self.build(r, prev, [None])[0][0]["days"], {"2027-01-01": 462.0})   # esquema actual: sí
+        out, _ = self.build(r, [dict(prev[0], v=1)], [{"2027-01-05": 300.0}])
+        self.assertEqual(out[0]["trend"], [["2026-12-13", 300.0]])                            # y la tendencia vieja tampoco
 
     def test_limite_de_consultas(self):
         routes = [self.R(f"r{i}", "BCN", "ASU", f"2027-{i % 12 + 1:02d}-01") for i in range(40)] + [self.R(f"s{i}", "MAD", "ASU", f"2027-{i % 12 + 1:02d}-01") for i in range(12)]
@@ -484,7 +483,7 @@ class MainFlowTests(InDir):
     def test_prices_json_esquema_y_historial(self):
         self.run_days([462, 470, 455])
         j = json.loads(Path("data/prices.json").read_text(encoding="utf-8"))
-        self.assertEqual(set(j), {"updated_at", "routes", "calendar"})
+        self.assertEqual(set(j), {"updated_at", "tracker_version", "routes", "calendar"})
         r = j["routes"][0]
         self.assertEqual(set(r), {"id", "label", "origin", "dest", "date", "price_eur", "p20_eur", "samples", "history"})
         self.assertEqual(r["price_eur"], 455)

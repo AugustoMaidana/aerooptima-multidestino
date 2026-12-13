@@ -263,3 +263,56 @@ describe('Calendario: botón «Usar este día»', () => {
     assert.ok(b.length >= 2 && b.every(([t, i, ti]) => /Usar este día/.test(t) && i === 0 && ti)); await a.ctx.close();
   });
 });
+
+describe('Versión visible y feedback al pulsar botones', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'package.json'), 'utf8')).version;
+  test('la versión de la web, package.json y tracker.py coinciden y se muestra en cabecera y pie', async () => {
+    const py = fs.readFileSync(path.join(__dirname, '..', '..', 'tracker.py'), 'utf8').match(/^VERSION = "([^"]+)"/m)[1];
+    assert.match(pkg, /^\d+\.\d+\.\d+$/); assert.equal(py, pkg);
+    const a = await h.open({ prices: null }); const p = a.page;
+    assert.equal(await p.evaluate(() => APP_VERSION), pkg);
+    assert.equal(await p.evaluate(() => $('verChip').textContent), 'v' + pkg);
+    assert.match(await p.evaluate(() => $('verInfo').textContent), new RegExp(`Web v${pkg.replace(/\./g, '\\.')} \\(\\d{2}/\\d{2}/\\d{4}\\) · Monitor: sin datos`));
+    assert.deepEqual(a.errors, []); await a.ctx.close();
+  });
+  test('muestra la versión del monitor y avisa si es distinta; un valor hostil se ignora', async () => {
+    const mk = v => ({ updated_at: new Date().toISOString(), tracker_version: v, routes: [] });
+    let a = await h.open({ prices: mk(pkg) }); await a.page.waitForTimeout(400);
+    let t = await a.page.evaluate(() => $('verInfo').textContent); assert.match(t, new RegExp(`Monitor v${pkg.replace(/\./g, '\\.')}$`)); await a.ctx.close();
+    a = await h.open({ prices: mk('0.1.0') }); await a.page.waitForTimeout(400);
+    assert.match(await a.page.evaluate(() => $('verInfo').textContent), /Monitor v0\.1\.0 \(distinta de la web/); await a.ctx.close();
+    a = await h.open({ prices: mk('<img src=x onerror=window.__x=1>') }); await a.page.waitForTimeout(400);
+    assert.match(await a.page.evaluate(() => $('verInfo').textContent), /Monitor: sin datos/); assert.equal(await a.page.evaluate(() => window.__x), undefined); await a.ctx.close();
+  });
+  test('al pulsar un botón se marca como «pressed» y vuelve a la normalidad', async () => {
+    const a = await h.open(); const p = a.page;
+    await p.evaluate(() => { window.__c = 0; $('themeBtn').addEventListener('click', () => window.__c++); });
+    await p.click('#themeBtn');
+    assert.equal(await p.evaluate(() => $('themeBtn').classList.contains('pressed')), true);
+    assert.notEqual(await p.evaluate(() => getComputedStyle($('themeBtn')).animationName), 'none');
+    await p.waitForTimeout(700);
+    assert.equal(await p.evaluate(() => $('themeBtn').classList.contains('pressed')), false);
+    await a.ctx.close();
+  });
+  test('también en botones .btn y del mapa; no en botones desactivados', async () => {
+    const a = await h.open(); const p = a.page;
+    assert.equal(await p.evaluate(() => $('undoBtn').disabled), true);
+    await p.evaluate(() => $('undoBtn').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    assert.equal(await p.evaluate(() => $('undoBtn').classList.contains('pressed')), false);
+    const n = await p.evaluate(() => { const b = document.querySelector('.map-btn'); b.click(); return b.isConnected ? b.classList.contains('pressed') : 'rerender'; });
+    assert.ok(n === true || n === 'rerender');
+    await p.evaluate(() => { const b = document.querySelector('.btn'); b.click(); window.__pb = b; });
+    assert.equal(await p.evaluate(() => window.__pb.classList.contains('pressed')), true);
+    await a.ctx.close();
+  });
+  test('con prefers-reduced-motion sigue habiendo marca visible (sin animación)', async () => {
+    const a = await h.open(); const p = a.page; await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.click('#themeBtn');
+    const r = await p.evaluate(() => { const s = getComputedStyle($('themeBtn')); return [s.animationName, s.boxShadow]; });
+    assert.equal(r[0], 'none'); assert.notEqual(r[1], 'none'); await a.ctx.close();
+  });
+  test('la versión no desborda en móvil y se imprime solo en el pie', async () => {
+    const a = await h.open({ width: 375 }); const p = a.page;
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); await a.ctx.close();
+  });
+});

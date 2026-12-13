@@ -10,6 +10,7 @@ TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 
+VERSION = "1.9.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -167,6 +168,7 @@ def fetch_price(route):
         return None
 
 
+CALENDAR_SCHEMA = 2       # sube cuando cambia el significado de los datos del calendario (descarta lo anterior)
 MAX_CALENDARS = 12      # consultas de calendario por ejecución (una por ruta + mes)
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MONTH_RE = re.compile(r"^\d{4}-\d{2}$")
@@ -248,19 +250,19 @@ def build_calendar(routes, previous, today, known=None, flex=None):
         old = prev.get(k) or {}
         ex = exact.get(k) or {}
         if days is None:
-            old_days = old.get("days") if old.get("days") != old.get("exact") else None   # days copiado de exact (versión antigua): no es del mes
+            old_days = old.get("days") if old.get("v") == CALENDAR_SCHEMA else None   # datos de versiones antiguas pudieron ser erróneos
             base = old_days or ex
             if base:
-                e = {"origin": k[0], "dest": k[1], "month": k[2], "days": base, "trend": old.get("trend") or []}
+                e = {"v": CALENDAR_SCHEMA, "origin": k[0], "dest": k[1], "month": k[2], "days": base, "trend": old.get("trend") or []}
                 if ex:
                     e["exact"] = ex
                 out.append(e)
             continue
         vals = sorted(days.values())
         median = vals[len(vals) // 2] if len(vals) % 2 else (vals[len(vals) // 2 - 1] + vals[len(vals) // 2]) / 2
-        trend = [t for t in (old.get("trend") or []) if isinstance(t, list) and len(t) == 2 and t[0] != today]
+        trend = [t for t in ((old.get("trend") if old.get("v") == CALENDAR_SCHEMA else None) or []) if isinstance(t, list) and len(t) == 2 and t[0] != today]
         trend.append([today, round(median, 2)])
-        entry = {"origin": k[0], "dest": k[1], "month": k[2], "days": days, "trend": trend[-60:]}
+        entry = {"v": CALENDAR_SCHEMA, "origin": k[0], "dest": k[1], "month": k[2], "days": days, "trend": trend[-60:]}
         if ex:
             entry["exact"] = ex
         out.append(entry)
@@ -403,7 +405,7 @@ def main():
     if new_alerts:
         send_telegram(alert_text(new_alerts))
     with open(JSON_PATH, "w", encoding="utf-8") as f:
-        json.dump({"updated_at": now, "routes": latest_summary, "calendar": calendar}, f, indent=2, ensure_ascii=False)
+        json.dump({"updated_at": now, "tracker_version": VERSION, "routes": latest_summary, "calendar": calendar}, f, indent=2, ensure_ascii=False)
 
     conn.close()
 

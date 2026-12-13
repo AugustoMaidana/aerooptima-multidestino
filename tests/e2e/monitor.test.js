@@ -77,6 +77,7 @@ describe('Monitor de precios', () => {
   test('data/prices.json real del repo es compatible con la web', async () => {
     const real = fs.readFileSync(path.join(ROOT, 'data/prices.json'), 'utf8');
     const a = await h.open({ prices: real }); await a.page.waitForTimeout(300); await settle(a.page); assert.deepEqual(a.errors, []);
-    assert.ok(await a.page.isVisible('#monitorSection')); await a.ctx.close();
+    const hasRoutes = (JSON.parse(real).routes || []).length > 0;   // sin precios hoy la sección se oculta (es lo correcto)
+    assert.equal(await a.page.isVisible('#monitorSection'), hasRoutes); await a.ctx.close();
   });
 });
