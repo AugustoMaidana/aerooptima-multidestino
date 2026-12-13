@@ -44,7 +44,7 @@ async function launch() {
       page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
       page.on('dialog', d => { errors.push('dialog: ' + d.message()); d.dismiss(); });
       await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => {
-        const u = route.request().url(); external.push(u);
+        const u = route.request().url(); external.push(u); if (opts.blockCdn) return route.abort();
         const k = Object.keys(CDN).find(k => u.includes(k));
         if (!k) return route.abort();
         route.fulfill({ body: fs.readFileSync(CDN[k]), contentType: u.endsWith('.json') ? 'application/json' : 'text/javascript' });

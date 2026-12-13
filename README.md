@@ -1,5 +1,7 @@
 # AeroOptima Multi-Destino
 
+[![Tests](https://github.com/AugustoMaidana/aerooptima-multidestino/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/AugustoMaidana/aerooptima-multidestino/actions/workflows/tests.yml)
+
 Comparador multi-tramo BCN ↔ Argentina (Resistencia/Corrientes) con stopover en São Paulo (GRU), Enero 2027.
 
 - `index.html` – interfaz estática (GitHub Pages).
@@ -7,8 +9,15 @@ Comparador multi-tramo BCN ↔ Argentina (Resistencia/Corrientes) con stopover e
 - `.github/workflows/flight-alerts.yml` – ejecución diaria gratuita en GitHub Actions.
 
 ## Secrets (Settings → Secrets and variables → Actions)
-`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `KIWI_API_KEY` (opcional).
+`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TRAVELPAYOUTS_TOKEN`.
 
+
+## Funciones útiles
+
+- ↶ ↷ Deshacer / rehacer (Ctrl+Z, Ctrl+Mayús+Z).
+- 💾 Guardar / 📂 Abrir: copia de seguridad del viaje en un archivo `.json`.
+- 🖨 Imprimir: vista limpia para papel o PDF.
+- Aviso si los precios del monitor tienen más de 3 días.
 
 ## Manual
 

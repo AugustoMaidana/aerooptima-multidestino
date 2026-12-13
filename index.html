@@ -41,6 +41,12 @@
     .bar-fg { background:linear-gradient(90deg,#10b981,#34d399); height:100%; border-radius:9999px; transition:width .3s; }
     .leg-line { position:relative; }
     @media (prefers-reduced-motion: reduce) { * { transition:none !important; scroll-behavior:auto !important; } }
+    @media print {
+      body { background:#fff !important; color:#000 !important; }
+      header, #toast, #helpPanel, #advancedPanel, #editor, #altTabs, #globeLegend, button, .btn, input, select, textarea, details > summary, .help { display:none !important; }
+      .kpi, section, .card { break-inside:avoid; box-shadow:none !important; }
+      * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    }
     /* ===== Modo oscuro ===== */
     html.dark body { background:#0a1120; color:#e2e8f0; }
     html.dark .card { background:#101a2f; border-color:#1e2b47; box-shadow:0 1px 2px rgba(0,0,0,.4); }
@@ -158,7 +164,15 @@
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <span id="syncStatus" class="text-xs bg-white/10 text-emerald-300 px-3 py-1.5 rounded-full" title="Estado del monitor automático de precios">📡 Precios manuales</span>
+        <span class="inline-flex gap-1">
+          <button id="undoBtn" onclick="undo()" disabled class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition disabled:opacity-40" title="Deshacer el último cambio (Ctrl+Z)" aria-label="Deshacer">↶</button>
+          <button id="redoBtn" onclick="redo()" disabled class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition disabled:opacity-40" title="Rehacer (Ctrl+Mayús+Z)" aria-label="Rehacer">↷</button>
+        </span>
         <button onclick="shareLink()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition" title="Copia un enlace con tu viaje completo">🔗 Compartir</button>
+        <button onclick="exportTrip()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition" title="Descarga tu viaje como archivo .json (copia de seguridad)">💾 Guardar</button>
+        <button onclick="$('importFile').click()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition" title="Abre un viaje guardado (.json)">📂 Abrir</button>
+        <input id="importFile" type="file" accept=".json,application/json" class="hidden" aria-label="Abrir viaje guardado" onchange="importTrip(this)">
+        <button onclick="window.print()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition" title="Imprimir o guardar como PDF">🖨 Imprimir</button>
         <button id="themeBtn" onclick="toggleTheme()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition" title="Modo claro / oscuro">🌙</button>
         <a href="manual.html" target="_blank" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition">📖 Manual</a>
         <button onclick="toggleHelp()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition">❓ Ayuda</button>
@@ -424,7 +438,42 @@ try { // enlace compartido
   const m = location.hash.match(/^#t=(.+)$/);
   if (m) { const j = O(JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))))); model = clean(j); if (j.tv != null) { state.tv = N(j.tv, 0, 60, 12); state.rv = N(j.rv, 0, 300, 65); state.mct = N(j.mct, 1, 12, 4.5); } }
 } catch (e) {}
-function persist() { localStorage.setItem(LS_KEY, JSON.stringify({ trip: model.trip, its: model.its, tv: state.tv, rv: state.rv, mct: state.mct, useMonitor: state.useMonitor })); }
+/* Deshacer / rehacer: instantáneas del viaje (se agrupan las ediciones rápidas seguidas) */
+let HIST = [], HI = -1, histBusy = false, histT = 0;
+const snap = () => JSON.stringify({ trip: model.trip, its: model.its });
+function histPush() {
+  if (histBusy) return; const s = snap(); if (HIST[HI] === s) return; const now = Date.now();
+  if (HI > 0 && HI === HIST.length - 1 && now - histT < 800) HIST[HI] = s;
+  else { HIST = HIST.slice(0, HI + 1); HIST.push(s); if (HIST.length > 60) HIST.shift(); HI = HIST.length - 1; }
+  histT = now; histBtns();
+}
+function histBtns() { const u = $('undoBtn'), r = $('redoBtn'); if (u) u.disabled = HI <= 0; if (r) r.disabled = HI >= HIST.length - 1; }
+function histGo(i) {
+  if (i < 0 || i >= HIST.length) return; HI = i; histBusy = true;
+  try { model = clean(JSON.parse(HIST[i])); state.sel = Math.min(state.sel, model.its.length - 1); syncTripFields(); renderEditor(); recalc(); } finally { histBusy = false; }
+  histBtns();
+}
+function undo() { histGo(HI - 1); }
+function redo() { histGo(HI + 1); }
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); } else if (k === 'y') { e.preventDefault(); redo(); }
+});
+function importTrip(inp) {
+  const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+  if (f.size > 500000) return toast('Archivo demasiado grande');
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const j = O(JSON.parse(String(r.result)));
+      if (!j.trip || !Array.isArray(j.its)) return toast('No parece un viaje de AeroOptima');
+      model = clean(j); state.sel = 0; syncTripFields(); renderEditor(); recalc(); toast('Viaje abierto');
+    } catch (e) { toast('Archivo no válido'); }
+  };
+  r.onerror = () => toast('No se pudo leer el archivo'); r.readAsText(f);
+}
+function persist() { histPush(); localStorage.setItem(LS_KEY, JSON.stringify({ trip: model.trip, its: model.its, tv: state.tv, rv: state.rv, mct: state.mct, useMonitor: state.useMonitor })); }
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
 
 /* ===== Cálculo ===== */
@@ -687,7 +736,9 @@ async function loadRepoData(manual) {
     if (j.updated_at) $('syncStatus').textContent = '📡 Monitor: ' + String(j.updated_at).slice(0, 10);
     recalc(); renderSearch();
     const n = state.monitor.length, hit = LIST.reduce((a, x) => a + x.legs.filter(l => l.mon).length, 0);
-    $('monitorNote').innerHTML = n ? `📡 Monitor: última medición <b>${esc(toDMY(String(j.updated_at || '').slice(0, 10)))}</b> · ${n} ruta${n > 1 ? 's' : ''} vigilada${n > 1 ? 's' : ''} · ${hit} tramo${hit === 1 ? '' : 's'} de tu viaje usa${hit === 1 ? '' : 'n'} su precio.` : '';
+    const age = Date.parse(j.updated_at) ? Math.floor((Date.now() - Date.parse(j.updated_at)) / 864e5) : null;
+    const stale = age != null && age > 3 ? ` <span class="font-bold" style="color:#d19a3a">⚠ Datos con ${age} días: el monitor diario puede estar parado.</span>` : '';
+    $('monitorNote').innerHTML = n ? `📡 Monitor: última medición <b>${esc(toDMY(String(j.updated_at || '').slice(0, 10)))}</b> · ${n} ruta${n > 1 ? 's' : ''} vigilada${n > 1 ? 's' : ''} · ${hit} tramo${hit === 1 ? '' : 's'} de tu viaje usa${hit === 1 ? '' : 'n'} su precio.` + stale : '';
     if (manual) toast(n ? 'Precios actualizados (' + toDMY(String(j.updated_at || '').slice(0, 10)) + ')' : 'El monitor aún no tiene datos');
   } catch (e) { if (manual) toast('No se pudo leer el monitor'); }
 }
