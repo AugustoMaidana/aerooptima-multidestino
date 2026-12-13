@@ -136,6 +136,21 @@ describe('Superficie de red y dependencias', () => {
     for (const f of ['index.html', 'manual.html']) { const html = fs.readFileSync(path.join(ROOT, f), 'utf8'); const own = html.replace(/<script[^>]+src[^>]*><\/script>/g, '');
       assert.doesNotMatch(own, /\beval\s*\(|new Function\s*\(|document\.write\s*\(|setTimeout\s*\(\s*['"`]/, f); }
   });
+  test('CSP: existe, no rompe la página y bloquea conexiones, formularios, iframes y objetos a hosts ajenos', async () => {
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'); const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
+    for (const d of ['connect-src', 'object-src \'none\'', 'base-uri \'none\'', 'form-action \'none\'', 'frame-src \'none\'', 'img-src']) assert.ok(csp.includes(d), d);
+    assert.doesNotMatch(csp, /\*|http:/);
+    const a = await h.open({ blockCdn: false }); const p = a.page;
+    await p.addInitScript(() => { window.__v = []; document.addEventListener('securitypolicyviolation', e => window.__v.push(e.violatedDirective + ' ' + e.blockedURI)); });
+    await p.reload(); await p.waitForTimeout(600);
+    assert.deepEqual(await p.evaluate(() => window.__v), [], 'la propia web no debe violar su CSP');
+    const r = await p.evaluate(async () => { const out = {}; try { await fetch('https://evil.example/x'); out.fetch = 'ok'; } catch (e) { out.fetch = 'bloqueado'; }
+      const i = document.createElement('iframe'); i.src = 'https://evil.example/'; document.body.appendChild(i); const f = document.createElement('form'); f.action = 'https://evil.example/'; out.base = document.baseURI; await new Promise(s => setTimeout(s, 300)); return { ...out, v: window.__v.length }; });
+    assert.equal(r.fetch, 'bloqueado'); assert.ok(r.v >= 2); assert.deepEqual(a.errors.filter(e => !/evil\.example|Content Security|Refused/i.test(e)), []); await a.ctx.close();
+  });
+  test('el manual tiene su propia CSP sin scripts', () => {
+    const m = fs.readFileSync(path.join(ROOT, 'manual.html'), 'utf8'); assert.match(m, /Content-Security-Policy" content="default-src 'none'/); assert.doesNotMatch(m, /<script/i);
+  });
   test('política de referrer sin envío y sin secretos en el código', () => {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'); assert.match(html, /name="referrer" content="no-referrer"/);
     for (const f of ['index.html', 'manual.html', 'tracker.py', 'README.md', 'monitor_routes.json', 'data/prices.json']) {

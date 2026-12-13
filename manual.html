@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="es"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AeroOptima · Manual y tutorial</title>
 <style>
 :root{--bg:#f1f5f9;--fg:#0f172a;--card:#fff;--bd:#e2e8f0;--mut:#475569;--ac:#10b981;--code:#0f172a}
@@ -150,7 +150,7 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <li><b>Aviso de precios antiguos</b>: si los datos del monitor tienen más de 3 días la web te lo dice.</li>
 <li><b>Versión</b>: aparece en la cabecera y el pie (y la del monitor). Si la web y el monitor tienen versiones distintas, haz <code>git pull</code> y vuelve a lanzar el monitor.</li>
 <li><b>Botones</b>: al pulsar uno se hunde y se ilumina un instante para confirmar que se ha pulsado.</li></ul>
-<div class="tip">Seguridad: todo se calcula en tu navegador; la web no envía tus datos a ningún sitio. Los archivos, enlaces y datos guardados se limpian antes de usarlos, así que uno manipulado no puede ejecutar código.</div></section>
+<div class="tip">Seguridad: la web lleva una política de seguridad de contenido (CSP) que solo permite conectarse a sí misma y al CDN de mapas, y prohíbe formularios, iframes y objetos externos. Además todo se calcula en tu navegador; la web no envía tus datos a ningún sitio. Los archivos, enlaces y datos guardados se limpian antes de usarlos, así que uno manipulado no puede ejecutar código.</div></section>
 
 <section id="monitor"><h2>📡 Monitor automático de precios</h2>
 <p>Una tarea de GitHub Actions consulta cada día (08:00 UTC) los precios en caché de Aviasales (Travelpayouts) para los vuelos que le indiques, los guarda con su historial y te avisa por <b>Telegram</b> solo cuando merece la pena (mínimo histórico o zona de compra P20).</p>
