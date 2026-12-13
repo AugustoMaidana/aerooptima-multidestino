@@ -131,7 +131,7 @@ def fetch_price(route):
     params = {
         "origin": route["origin"],
         "destination": route["dest"],
-        "departure_date": route["date"],
+        "departure_at": route["date"],   # v3: el filtro de fecha se llama departure_at (con departure_date la API lo ignora y devuelve otras fechas)
         "one_way": "true",
         "currency": "eur",
         "sorting": "price",
@@ -248,7 +248,8 @@ def build_calendar(routes, previous, today, known=None, flex=None):
         old = prev.get(k) or {}
         ex = exact.get(k) or {}
         if days is None:
-            base = old.get("days") or ex
+            old_days = old.get("days") if old.get("days") != old.get("exact") else None   # days copiado de exact (versión antigua): no es del mes
+            base = old_days or ex
             if base:
                 e = {"origin": k[0], "dest": k[1], "month": k[2], "days": base, "trend": old.get("trend") or []}
                 if ex:

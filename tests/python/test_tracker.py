@@ -172,7 +172,8 @@ class FetchPriceTests(unittest.TestCase):
         kw = g.call_args[1]
         self.assertEqual(kw["params"]["origin"], "BCN")
         self.assertEqual(kw["params"]["destination"], "LIS")
-        self.assertEqual(kw["params"]["departure_date"], "2027-03-01")
+        self.assertEqual(kw["params"]["departure_at"], "2027-03-01")
+        self.assertNotIn("departure_date", kw["params"])
         self.assertEqual(kw["params"]["currency"], "eur")
         self.assertEqual(kw["headers"], {"X-Access-Token": "TOK_SECRETO"})
         self.assertNotIn("TOK_SECRETO", g.call_args[0][0])  # el token va en cabecera, nunca en la URL
@@ -278,6 +279,16 @@ class CalendarTests(unittest.TestCase):
         r = [self.R("a", "BCN", "ASU", "2027-01-03")]
         for bad in ("x", 5, [1, None, "a"], {"a": 1}):
             self.assertEqual(len(self.build(r, bad, [{"2027-01-03": 5.0}])[0]), 1)
+
+    def test_no_se_conservan_datos_antiguos_copiados_de_exact(self):
+        r = [self.R("a", "BCN", "ASU", "2027-01-03")]
+        bogus = {"1": 1}
+        prev = [{"origin": "BCN", "dest": "ASU", "month": "2027-01", "days": {"2027-01-01": 462.0}, "exact": {"2027-01-01": 462.0}, "trend": []}]
+        out, _ = self.build(r, prev, [None])
+        self.assertEqual(out, [])                         # sin datos del mes y sin exactos hoy: se descarta lo antiguo
+        prev[0]["days"] = {"2027-01-01": 462.0, "2027-01-02": 500.0}
+        out, _ = self.build(r, prev, [None])
+        self.assertEqual(out[0]["days"], prev[0]["days"])  # un mes real distinto de exact sí se conserva
 
     def test_limite_de_consultas(self):
         routes = [self.R(f"r{i}", "BCN", "ASU", f"2027-{i % 12 + 1:02d}-01") for i in range(40)] + [self.R(f"s{i}", "MAD", "ASU", f"2027-{i % 12 + 1:02d}-01") for i in range(12)]
