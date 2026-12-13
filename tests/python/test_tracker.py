@@ -80,6 +80,13 @@ class LoadRoutesTests(InDir):
         self.assertEqual([x["id"] for x in r], ["BCN-LIS"])
         self.assertEqual(r[0]["origin"], "BCN")
 
+    def test_aerolinea_opcional_validada(self):
+        self.write([self.ok(id="A", airline="UX"), self.ok(id="B", airline="ux"), self.ok(id="C", airline="<script>"), self.ok(id="D")])
+        r = {x["id"]: x for x in tracker.load_routes()}
+        self.assertEqual(r["A"]["airline"], "UX")
+        for k in "BCD":
+            self.assertNotIn("airline", r[k])
+
     def test_descarta_entradas_invalidas(self):
         malas = [
             self.ok(id="../../etc/passwd"), self.ok(id="a b"), self.ok(id=""), self.ok(id="x" * 41), self.ok(id=5),
@@ -135,6 +142,14 @@ class FetchPriceTests(unittest.TestCase):
 
     def test_devuelve_el_minimo(self):
         self.assertEqual(self.call(Resp(200, prices_payload(120, 99.5, 300)))[0], 99.5)
+
+    def test_filtra_por_aerolinea(self):
+        data = {"data": [{"price": 80, "airline": "FR"}, {"price": 120, "airline": "UX"}, {"price": 150, "airline": "UX"}, {"price": 90}, "basura"]}
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", "T"), mock.patch.object(tracker.requests, "get", return_value=Resp(200, data)) as g:
+            self.assertEqual(tracker.fetch_price(dict(self.route, airline="UX")), 120)
+            self.assertEqual(g.call_args[1]["params"]["limit"], 30)
+            self.assertIsNone(tracker.fetch_price(dict(self.route, airline="IB")))
+            self.assertEqual(tracker.fetch_price(self.route), 80)   # sin filtro: mínimo global
 
     def test_sin_token_no_hace_peticiones(self):
         val, g, _ = self.call(Resp(200, prices_payload(1)), token="")

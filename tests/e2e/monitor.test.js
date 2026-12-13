@@ -71,7 +71,7 @@ describe('Monitor de precios', () => {
   });
   test('monitor_routes.json del repositorio está sincronizado con el ejemplo Argentina', async () => {
     const a = await h.open(); const exp = await a.page.evaluate(() => monitorRoutes().map(x => `${x.origin}|${x.dest}|${x.date}`).sort());
-    const file = JSON.parse(fs.readFileSync(path.join(ROOT, 'monitor_routes.json'), 'utf8')).map(x => `${x.origin}|${x.dest}|${x.date}`).sort();
+    const file = JSON.parse(fs.readFileSync(path.join(ROOT, 'monitor_routes.json'), 'utf8')).filter(x => !x.airline).map(x => `${x.origin}|${x.dest}|${x.date}`).sort();
     assert.deepEqual(file, exp, 'Regenera monitor_routes.json desde Avanzado → Datos y monitor'); await a.ctx.close();
   });
   test('data/prices.json real del repo es compatible con la web', async () => {

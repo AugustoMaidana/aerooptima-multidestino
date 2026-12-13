@@ -103,3 +103,21 @@ describe('Robustez si fallan las librerías externas (CDN)', () => {
     await a.ctx.close();
   });
 });
+
+describe('Rutas del monitor filtradas por aerolínea', () => {
+  const r = (id, price, airline) => ({ id, label: id, origin: 'BCN', dest: 'ASU', date: '2027-01-03', price_eur: price, p20_eur: null, samples: 1, history: [], ...(airline ? { airline } : {}) });
+  test('una ruta de una aerolínea concreta se muestra pero NO sustituye al precio general de la web', async () => {
+    const a = await h.open({ prices: { updated_at: new Date().toISOString(), routes: [r('BCN-ASU-UX', 900, 'UX'), r('BCN-ASU', 400)] } });
+    await a.page.waitForTimeout(400);
+    const m = await a.page.evaluate(() => monitorFor('BCN', 'ASU', '2027-01-03'));
+    assert.equal(m.price_eur, 400);
+    assert.match(await a.page.evaluate(() => $('monitorList').textContent), /✈ UX/);
+    await a.ctx.close();
+  });
+  test('airline hostil se descarta', async () => {
+    const a = await h.open({ prices: { updated_at: new Date().toISOString(), routes: [r('X', 400, '<img src=x onerror=window.__x=1>')] } });
+    await a.page.waitForTimeout(400);
+    assert.equal(await a.page.evaluate(() => state.monitor[0].airline), ''); assert.equal(await a.page.evaluate(() => window.__x), undefined);
+    await a.ctx.close();
+  });
+});

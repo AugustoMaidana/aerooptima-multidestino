@@ -22,6 +22,7 @@ ROUTES = [
 
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
 IATA_RE = re.compile(r"^[A-Z]{3}$")
+AIRLINE_RE = re.compile(r"^[A-Z0-9]{2}$")   # código IATA de aerolínea (UX, IB, LV…)
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MAX_ROUTES = 30
 
@@ -66,8 +67,13 @@ def load_routes(path="monitor_routes.json"):
         if not valid_date(date):
             continue
         seen.add(rid)
-        out.append({"id": rid, "origin": o, "dest": d, "date": date, "baseline": 0.0,
-                    "label": safe_label(x.get("label"), f"{o} → {d}")})
+        al = x.get("airline")
+        al = al if isinstance(al, str) and AIRLINE_RE.match(al) else None
+        route = {"id": rid, "origin": o, "dest": d, "date": date, "baseline": 0.0,
+                 "label": safe_label(x.get("label"), f"{o} → {d}")}
+        if al:
+            route["airline"] = al
+        out.append(route)
     return out or ROUTES
 
 
@@ -104,7 +110,7 @@ def fetch_price(route):
         "one_way": "true",
         "currency": "eur",
         "sorting": "price",
-        "limit": 10,
+        "limit": 30 if route.get("airline") else 10,
     }
     try:
         r = requests.get(
@@ -119,6 +125,8 @@ def fetch_price(route):
         data = r.json().get("data") or []
         prices = []
         for x in data:
+            if route.get("airline") and (not isinstance(x, dict) or x.get("airline") != route["airline"]):
+                continue   # ruta vigilada solo para una aerolínea concreta
             try:
                 p = float(x.get("price"))
             except (TypeError, ValueError, AttributeError):
@@ -178,7 +186,7 @@ def main():
         ).fetchall()[::-1]
         latest_summary.append({
             "id": r["id"], "label": r["label"], "origin": r["origin"], "dest": r["dest"],
-            "date": r["date"], "price_eur": price,
+            "date": r["date"], "price_eur": price, **({"airline": r["airline"]} if r.get("airline") else {}),
             "p20_eur": round(p20, 2) if p20 is not None else None,
             "samples": len(sorted_all),
             "history": [[d, p] for d, p in hist_rows],

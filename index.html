@@ -481,7 +481,7 @@ const T = () => model.trip;
 const pathNodes = (it, dir) => { const t = T(); const a = dir === 'ida' ? t.origin : (t.retFrom || t.dest), b = dir === 'ida' ? t.dest : (t.retTo || t.origin); return [a, ...it[dir].stops.map(s => s.city), b]; };
 function monitorFor(o, d, date) {
   if (!state.useMonitor) return null;
-  return state.monitor.find(x => x.origin === o && x.dest === d && x.date === date && x.price_eur != null) || null;
+  return state.monitor.find(x => x.origin === o && x.dest === d && x.date === date && !x.airline && x.price_eur != null) || null;
 }
 function computeIt(it) {
   const t = T(), P = t.pax, rooms = Math.ceil(P / 2), res = { legs: [], tickets: 0, bags: 0, ground: 0, stay: 0, hours: 0, risk: 0, warns: [], nights: 0 };
@@ -725,7 +725,7 @@ function cleanMonitor(routes) {
   const price = v => { v = typeof v === 'number' ? v : NaN; return isFinite(v) && v > 0 && v < 100000 ? v : null; };
   return routes.filter(x => x && typeof x === 'object' && /^[A-Z]{3}$/.test(x.origin) && /^[A-Z]{3}$/.test(x.dest)).slice(0, 60).map(x => ({
     id: S(x.id, 40), label: S(x.label, 80), origin: x.origin, dest: x.dest, date: /^\d{4}-\d{2}-\d{2}$/.test(x.date) ? x.date : '',
-    price_eur: price(x.price_eur), p20_eur: price(x.p20_eur), samples: N(x.samples, 0, 100000, 0),
+    airline: /^[A-Z0-9]{2}$/.test(x.airline) ? x.airline : '', price_eur: price(x.price_eur), p20_eur: price(x.p20_eur), samples: N(x.samples, 0, 100000, 0),
     history: (Array.isArray(x.history) ? x.history : []).slice(-180).filter(h => Array.isArray(h) && price(h[1]) != null).map(h => [S(h[0], 10), h[1]])
   }));
 }
@@ -749,7 +749,7 @@ function renderSearch() {
   LIST.forEach(x => x.legs.forEach(l => { const k = `${l.leg.mode}|${l.from}|${l.to}|${l.date}`; if (!seen.has(k)) seen.set(k, l); }));
   $('searchTable').innerHTML = `<tr><th>Tramo</th><th>Fecha</th><th>Último precio</th><th>Buscar en</th></tr>` + [...seen.values()].map(l => {
     const fl = l.leg.mode === 'flight' && AP[l.from] && AP[l.to];
-    const m = state.monitor.find(x => x.origin === l.from && x.dest === l.to && x.date === l.date);
+    const m = state.monitor.find(x => x.origin === l.from && x.dest === l.to && x.date === l.date && !x.airline);
     return `<tr><td style="text-align:left">${MODES[l.leg.mode][0]} ${esc(nm(l.from))} → ${esc(nm(l.to))}</td><td>${toDMY(l.date)}</td><td>${m && m.price_eur != null ? eur(m.price_eur) + ' 📡' : '—'}</td><td style="text-align:left">${fl ? `<a class="underline text-emerald-600" target="_blank" rel="noopener" href="${gf(l.from, l.to, l.date)}">Google Flights</a> · <a class="underline text-emerald-600" target="_blank" rel="noopener" href="${sky(l.from, l.to, l.date)}">Skyscanner</a> · <a class="underline text-emerald-600" target="_blank" rel="noopener" href="https://www.kayak.es/flights/${l.from}-${l.to}/${l.date}">Kayak</a>` : `<a class="underline text-emerald-600" target="_blank" rel="noopener" href="${r2r(l.from, l.to)}">Rome2rio</a>`}</td></tr>`;
   }).join('');
 }
@@ -759,7 +759,7 @@ function renderMonitorList() {
   $('monitorList').innerHTML = state.monitor.map(x => {
     const buy = x.price_eur != null && x.p20_eur != null && x.price_eur <= x.p20_eur;
     const note = x.p20_eur == null ? `⏳ Recopilando datos (${x.samples || 1}/5)` : (buy ? '✅ Zona de compra' : '🎯 Umbral P20: ' + eur(x.p20_eur));
-    return `<div class="rounded-xl border ${buy ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 bg-slate-50'} p-3"><div class="text-xs font-bold">${esc(x.label || x.origin + '→' + x.dest)} · ${esc(toDMY(x.date || ''))}</div>
+    return `<div class="rounded-xl border ${buy ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 bg-slate-50'} p-3"><div class="text-xs font-bold">${esc(x.label || x.origin + '→' + x.dest)} · ${esc(toDMY(x.date || ''))}${x.airline ? ' · ✈ ' + esc(x.airline) : ''}</div>
       <div class="text-xl font-black mt-1">${x.price_eur != null ? eur(x.price_eur) : '—'}</div><div class="text-xs ${buy ? 'text-emerald-700 font-bold' : 'text-slate-500'}">${note}</div></div>`;
   }).join('');
 }
@@ -855,7 +855,7 @@ function renderPercentiles() {
   if (!flights.length) { sel.innerHTML = ''; $('pctInfo').textContent = 'Añade tramos de vuelo con ciudades válidas para ver percentiles.'; if (chPct) { chPct.destroy(); chPct = null; } return; }
   if (!flights.some(f => f.k === PCT.leg)) PCT.leg = flights[0].k;
   sel.innerHTML = flights.map(f => `<option value="${esc(f.k)}" ${f.k === PCT.leg ? 'selected' : ''}>${esc(nm(f.l.from))} → ${esc(nm(f.l.to))} · ${fmtDate(f.l.date)}</option>`).join('');
-  const f = flights.find(f => f.k === PCT.leg).l, mon = state.monitor.find(m => m.origin === f.from && m.dest === f.to);
+  const f = flights.find(f => f.k === PCT.leg).l, mon = state.monitor.find(m => m.origin === f.from && m.dest === f.to && !m.airline);
   let series, real = false;
   if (mon && mon.history && mon.history.length >= 5) { series = mon.history.map(h => h[1]); real = true; }
   else { const r = mulberry32([...(f.from + f.to + f.date)].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)); series = Array.from({ length: 60 }, () => Math.round(f.price * (0.82 + 0.4 * r() + 0.12 * r()))); }
