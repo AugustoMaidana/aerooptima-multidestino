@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
   <script>(function(){try{var t=localStorage.getItem('aerooptima.theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='dark')document.documentElement.classList.add('dark')}catch(e){}})()</script>
   <title>AeroOptima | Planificador de viajes con escalas y stopovers</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2310b981'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle'%3E%E2%9C%88%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <style>
@@ -29,7 +30,8 @@
     .help { position:relative; display:inline-grid; place-items:center; width:1.05rem; height:1.05rem; border-radius:9999px; background:#e2e8f0; color:#475569; font-size:.68rem; font-weight:800; cursor:help; vertical-align:middle; margin-left:.25rem; }
     .help:hover, .help:focus { background:#10b981; color:#fff; outline:none; }
     .help::after { content:attr(data-tip); position:absolute; z-index:50; left:50%; bottom:calc(100% + 8px); transform:translateX(-50%); width:max-content; max-width:15rem; background:#0f172a; color:#f8fafc; padding:.55rem .7rem; border-radius:.65rem; font-size:.72rem; font-weight:500; line-height:1.4; white-space:normal; text-align:left; opacity:0; pointer-events:none; transition:opacity .15s; box-shadow:0 8px 24px rgba(0,0,0,.25); text-transform:none; letter-spacing:0; }
-    .help:hover::after, .help:focus::after { opacity:1; }
+    .help::after { display:none; }   /* oculto del todo: un pseudo-elemento invisible sigue ampliando el scroll horizontal */
+    .help:hover::after, .help:focus::after { display:block; opacity:1; }
     .help.l::after { left:auto; right:-.4rem; transform:none; }
     .help.r::after { left:-.4rem; transform:none; }
     .help.dark { background:rgba(255,255,255,.18); color:#e2e8f0; }
@@ -131,7 +133,7 @@
     html.dark .btn:hover { color:#6ee7b7; border-color:#34d399; }
     html.dark .tab-btn.on { background:rgba(52,211,153,.14); color:#6ee7b7; border-color:#34d399; }
     .sec-h { display:flex; align-items:center; gap:.6rem; }
-    .sec-n { width:1.9rem; height:1.9rem; border-radius:9999px; background:#10b981; color:#fff; display:grid; place-items:center; font-weight:900; font-size:.95rem; flex:none; }
+    .sec-n { width:1.9rem; height:1.9rem; border-radius:9999px; background:#047857; color:#fff; display:grid; place-items:center; font-weight:900; font-size:.95rem; flex:none; }
     .sec-sub { font-size:.85rem; color:#64748b; margin-top:.15rem; }
     html.dark .sec-sub { color:#93a1ba; }
     .navbar { position:sticky; top:0; z-index:40; background:rgba(241,245,249,.92); backdrop-filter:blur(8px); border-bottom:1px solid #e2e8f0; }
@@ -396,30 +398,31 @@ function presetBlank() {
 const PRI = { cheap: [5, 30], balanced: [12, 65], comfort: [25, 120] };
 
 /* Sanitiza cualquier dato externo (localStorage / enlace compartido) */
-const S = (v, n = 60) => String(v ?? '').slice(0, n);
-const N = (v, lo, hi, d = 0) => { v = parseFloat(v); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+const S = (v, n = 60) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '').slice(0, n);
+const N = (v, lo, hi, d = 0) => { v = (typeof v === 'string' || typeof v === 'number') ? parseFloat(v) : NaN; return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+const O = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});   // cualquier cosa que no sea un objeto → objeto vacío
 const D = (v, d) => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : d;
 function cleanDir(x) {
-  const stops = (Array.isArray(x && x.stops) ? x.stops : []).slice(0, 6).map(s => stp({ city: S(s.city, 40), kind: s.kind === 'stop' ? 'stop' : 'conn', nights: N(s.nights, 0, 60), fee: N(s.fee, 0, 5000), hotel: N(s.hotel, 0, 5000) }));
-  let legs = (Array.isArray(x && x.legs) ? x.legs : []).slice(0, 7).map(l => leg({ mode: MODES[l.mode] ? l.mode : 'flight', carrier: S(l.carrier, 40), via: S(l.via, 30), price: N(l.price, 0, 50000, 0), hours: N(l.hours, 0, 200), wait: N(l.wait, 0, 200), bagFee: N(l.bagFee, 0, 2000), ground: N(l.ground, 0, 2000), sep: !!l.sep, dayOffset: N(l.dayOffset, 0, 10), notes: S(l.notes, 160), edited: !!l.edited }));
+  const stops = (Array.isArray(x && x.stops) ? x.stops : []).slice(0, 6).map(O).map(s => stp({ city: S(s.city, 40), kind: s.kind === 'stop' ? 'stop' : 'conn', nights: N(s.nights, 0, 60), fee: N(s.fee, 0, 5000), hotel: N(s.hotel, 0, 5000) }));
+  let legs = (Array.isArray(x && x.legs) ? x.legs : []).slice(0, 7).map(O).map(l => leg({ mode: MODES[l.mode] ? l.mode : 'flight', carrier: S(l.carrier, 40), via: S(l.via, 30), price: N(l.price, 0, 50000, 0), hours: N(l.hours, 0, 200), wait: N(l.wait, 0, 200), bagFee: N(l.bagFee, 0, 2000), ground: N(l.ground, 0, 2000), sep: !!l.sep, dayOffset: N(l.dayOffset, 0, 10), notes: S(l.notes, 160), edited: !!l.edited }));
   while (legs.length < stops.length + 1) legs.push(leg());
   legs = legs.slice(0, stops.length + 1);
   return { stops, legs };
 }
 function clean(o) {
-  const t = (o && o.trip) || {}, d0 = presetBlank().trip;
+  const t = O(o && o.trip), d0 = presetBlank().trip;
   const trip = { origin: S(t.origin, 40), dest: S(t.dest, 40), dateOut: D(t.dateOut, d0.dateOut), dateBack: D(t.dateBack, d0.dateBack), round: t.round !== false, retFrom: S(t.retFrom, 40), retTo: S(t.retTo, 40), pax: N(t.pax, 1, 9, 1), bags: N(t.bags, 0, 20, 0) };
-  const its = (Array.isArray(o && o.its) ? o.its : []).slice(0, 8).map((i, k) => ({ id: S(i.id, 12) || uid(), name: S(i.name, 40) || 'Alternativa ' + (k + 1), ida: cleanDir(i.ida), vuelta: cleanDir(i.vuelta) }));
+  const its = (Array.isArray(o && o.its) ? o.its : []).slice(0, 8).map(O).map((i, k) => ({ id: S(i.id, 12).replace(/[^A-Za-z0-9_-]/g, '') || uid(), name: S(i.name, 40) || 'Alternativa ' + (k + 1), ida: cleanDir(i.ida), vuelta: cleanDir(i.vuelta) }));
   if (!its.length) return presetBlank();
   return { trip, its };
 }
 let saved = {};
-try { saved = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch (e) {}
+try { saved = O(JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch (e) {}
 let model = clean(saved.trip ? saved : presetArg());
 const state = { tv: N(saved.tv, 0, 60, 12), rv: N(saved.rv, 0, 300, 65), mct: N(saved.mct, 1, 12, 4.5), useMonitor: saved.useMonitor !== false, sel: 0, monitor: [] };
 try { // enlace compartido
   const m = location.hash.match(/^#t=(.+)$/);
-  if (m) { const j = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))))); model = clean(j); if (j.tv != null) { state.tv = N(j.tv, 0, 60, 12); state.rv = N(j.rv, 0, 300, 65); state.mct = N(j.mct, 1, 12, 4.5); } }
+  if (m) { const j = O(JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))))); model = clean(j); if (j.tv != null) { state.tv = N(j.tv, 0, 60, 12); state.rv = N(j.rv, 0, 300, 65); state.mct = N(j.mct, 1, 12, 4.5); } }
 } catch (e) {}
 function persist() { localStorage.setItem(LS_KEY, JSON.stringify({ trip: model.trip, its: model.its, tv: state.tv, rv: state.rv, mct: state.mct, useMonitor: state.useMonitor })); }
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
@@ -461,9 +464,17 @@ function computeIt(it) {
 let LIST = [];
 function recalc(skipEditor) {
   LIST = model.its.map((it, k) => Object.assign(computeIt(it), { k, color: colorOf(k) })).sort((a, b) => a.score - b.score);
-  renderHeader(); renderCards(); renderCharts(); renderGlobe(); renderMonitorList();
+  renderHeader(); renderCards(); persist(); scheduleHeavy();
+}
+/* Lo costoso (gráficas, mapa, laboratorio) se agrupa en un único frame aunque cambies varios datos seguidos */
+let heavyQueued = false;
+function scheduleHeavy() {
+  if (heavyQueued) return; heavyQueued = true;
+  requestAnimationFrame(() => { heavyQueued = false; renderHeavy(); });
+}
+function renderHeavy() {
+  renderCharts(); renderGlobe(); renderMonitorList();
   if (!$('advancedPanel').classList.contains('hidden')) renderAdvanced();
-  persist();
 }
 
 /* ===== Enlaces de búsqueda ===== */
@@ -590,6 +601,7 @@ function copySummary() {
 function curIt() { return model.its[Math.min(state.sel, model.its.length - 1)]; }
 function editAlt(id) { state.sel = Math.max(0, model.its.findIndex(i => i.id === id)); renderEditor(); $('altTabs').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 function addAlt(kind) {
+  if (model.its.length >= 8) return toast('Máximo 8 alternativas: elimina o edita alguna');
   const it = { id: uid(), name: kind === 'direct' ? 'Directo' : kind === 'conn' ? 'Con conexión' : 'Con stopover', ida: { stops: [], legs: [leg()] }, vuelta: { stops: [], legs: [leg()] } };
   if (kind !== 'direct') ['ida', 'vuelta'].forEach(d => { it[d].stops.push(stp(kind === 'stop' ? { kind: 'stop', nights: 3 } : {})); it[d].legs.push(leg({ price: 150, hours: 4, sep: kind === 'conn' })); });
   model.its.push(it); state.sel = model.its.length - 1; renderEditor(); recalc(); toast('Alternativa añadida: elige la ciudad de la escala');
@@ -658,10 +670,20 @@ function renderEditor() {
 }
 
 /* ===== Monitor ===== */
+/* Los datos del monitor llegan de un archivo del repo: se validan igual que cualquier dato externo */
+function cleanMonitor(routes) {
+  if (!Array.isArray(routes)) return [];
+  const price = v => { v = typeof v === 'number' ? v : NaN; return isFinite(v) && v > 0 && v < 100000 ? v : null; };
+  return routes.filter(x => x && typeof x === 'object' && /^[A-Z]{3}$/.test(x.origin) && /^[A-Z]{3}$/.test(x.dest)).slice(0, 60).map(x => ({
+    id: S(x.id, 40), label: S(x.label, 80), origin: x.origin, dest: x.dest, date: /^\d{4}-\d{2}-\d{2}$/.test(x.date) ? x.date : '',
+    price_eur: price(x.price_eur), p20_eur: price(x.p20_eur), samples: N(x.samples, 0, 100000, 0),
+    history: (Array.isArray(x.history) ? x.history : []).slice(-180).filter(h => Array.isArray(h) && price(h[1]) != null).map(h => [S(h[0], 10), h[1]])
+  }));
+}
 async function loadRepoData(manual) {
   try {
     const res = await fetch('./data/prices.json', { cache: 'no-store' }); if (!res.ok) return;
-    const j = await res.json(); state.monitorRaw = j; state.monitor = (j.routes || []).filter(x => x && x.origin && x.dest);
+    const j = await res.json(); state.monitorRaw = j; state.monitor = cleanMonitor(j.routes);
     if (j.updated_at) $('syncStatus').textContent = '📡 Monitor: ' + String(j.updated_at).slice(0, 10);
     recalc(); renderSearch();
     const n = state.monitor.length, hit = LIST.reduce((a, x) => a + x.legs.filter(l => l.mon).length, 0);
@@ -684,7 +706,7 @@ function renderMonitorList() {
   const sec = $('monitorSection'); if (!state.monitor.length) return sec.classList.add('hidden');
   sec.classList.remove('hidden'); $('useMonitorChk').checked = state.useMonitor;
   $('monitorList').innerHTML = state.monitor.map(x => {
-    const buy = x.p20_eur != null && x.price_eur <= x.p20_eur;
+    const buy = x.price_eur != null && x.p20_eur != null && x.price_eur <= x.p20_eur;
     const note = x.p20_eur == null ? `⏳ Recopilando datos (${x.samples || 1}/5)` : (buy ? '✅ Zona de compra' : '🎯 Umbral P20: ' + eur(x.p20_eur));
     return `<div class="rounded-xl border ${buy ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 bg-slate-50'} p-3"><div class="text-xs font-bold">${esc(x.label || x.origin + '→' + x.dest)} · ${esc(toDMY(x.date || ''))}</div>
       <div class="text-xl font-black mt-1">${x.price_eur != null ? eur(x.price_eur) : '—'}</div><div class="text-xs ${buy ? 'text-emerald-700 font-bold' : 'text-slate-500'}">${note}</div></div>`;
@@ -738,7 +760,8 @@ function dijkstra(g) {
 }
 function allPaths(g) {
   const out = []; const adj = {}; g.edges.forEach(e => (adj[e.from] = adj[e.from] || []).push(e));
-  (function dfs(n, p, c) { if (out.length >= 4000) return; if (n === g.end) { out.push({ p: p.slice(), c }); return; } (adj[n] || []).forEach(e => { p.push(e); dfs(e.to, p, c + e.cost); p.pop(); }); })(g.start, [], 0);
+  const onPath = new Set([g.start]);  // evita ciclos (p. ej. una escala en la misma ciudad que el destino)
+  (function dfs(n, p, c) { if (out.length >= 4000) return; if (n === g.end) { out.push({ p: p.slice(), c }); return; } (adj[n] || []).forEach(e => { if (onPath.has(e.to)) return; onPath.add(e.to); p.push(e); dfs(e.to, p, c + e.cost); p.pop(); onPath.delete(e.to); }); })(g.start, [], 0);
   return out.sort((a, b) => a.c - b.c);
 }
 const nodeLabel = n => { const [d, c] = [n.slice(0, n.indexOf(':')), n.slice(n.indexOf(':') + 1)]; return nm(c) + (d === 'vuelta' ? ' ↩' : ''); };
@@ -764,7 +787,7 @@ function renderGraph() {
   h += `<text x="10" y="${H - 8}" font-size="10" fill="${P.text}">Valor de cada arista = «euros equivalentes» (precio + maleta + traslado + horas×valor/h + riesgo). Verde = camino óptimo.</text>`;
   const svg = $('graphSvg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.minWidth = Math.min(W, 900) + 'px'; svg.innerHTML = h;
   const paths = allPaths(g), names = DIJ.path.map(e => e.its.length ? e.its : null);
-  const owner = p => { const common = p.every(e => e.mode === 'junction' || e.its.length) ? p.filter(e => e.mode !== 'junction').map(e => e.its).reduce((a, b) => a.filter(x => b.includes(x))) : []; return common[0]; };
+  const owner = p => { const real = p.filter(e => e.mode !== 'junction'); if (!real.length || !real.every(e => e.its.length)) return undefined; return real.map(e => e.its).reduce((a, b) => a.filter(x => b.includes(x)))[0]; };
   $('graphSummary').innerHTML = DIJ.path.length ? `🏆 <b>Camino óptimo:</b> ${DIJ.path.filter(e => e.mode !== 'junction').map(e => `<span class="chip bg-emerald-100 text-emerald-800">${esc(e.name)}</span>`).join(' ➜ ')}<br><span class="text-xs text-slate-500">Puntuación ${Math.round(DIJ.total)}${owner(DIJ.path) ? ' · coincide con la alternativa «' + esc(owner(DIJ.path)) + '»' : ' · es una <b>combinación libre</b> de tramos de varias alternativas'}</span>` : 'No hay camino completo entre origen y destino con los tramos actuales.';
   $('traceTable').innerHTML = `<tr><th>Paso</th><th>Nodo fijado</th><th>Acum.</th><th>Aristas relajadas</th></tr>` + DIJ.trace.map((t, i) => `<tr><td>${i + 1}</td><td style="white-space:normal"><b>${esc(nodeLabel(t.node))}</b></td><td>${Math.round(t.d)}</td><td style="text-align:left;white-space:normal">${t.relax.map(r => `<div>${esc(r.e.name)} → ${esc(nodeLabel(r.e.to))}: <b>${Math.round(r.alt)}</b> ${r.improved ? '✔' : ''}</div>`).join('') || '—'}</td></tr>`).join('');
   $('comboTable').innerHTML = `<tr><th>#</th><th>Combinación</th><th>Punt.</th></tr>` + paths.slice(0, 8).map((c, i) => `<tr><td>${i + 1}</td><td style="text-align:left;white-space:normal">${c.p.filter(e => e.mode !== 'junction').map(e => esc(e.name)).join(' · ')}${owner(c.p) ? ` <span class="chip bg-blue-100 text-blue-800">${esc(owner(c.p))}</span>` : ''}</td><td>${Math.round(c.c)}</td></tr>`).join('') + `<tr><td colspan="3" style="text-align:left;white-space:normal;opacity:.7">${paths.length}${paths.length >= 4000 ? '+' : ''} combinaciones posibles.</td></tr>`;
@@ -823,7 +846,7 @@ function setView(v) {
 function attachDrag(svg) {
   let last = null;
   svg.on('pointerdown', e => { if (GLOBE.mode !== 'globe') return; last = [e.clientX, e.clientY]; svg.node().setPointerCapture(e.pointerId); });
-  svg.on('pointermove', e => { if (!last) return; const k = 0.35 * 215 / (GLOBE.scale || 215), dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY]; GLOBE.rot = [GLOBE.rot[0] + dx * k, Math.max(-75, Math.min(75, GLOBE.rot[1] - dy * k))]; renderGlobe(); });
+  svg.on('pointermove', e => { if (!last) return; const k = 0.35 * 215 / (GLOBE.scale || 215), dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY]; GLOBE.rot = [GLOBE.rot[0] + dx * k, Math.max(-75, Math.min(75, GLOBE.rot[1] - dy * k))]; if (!GLOBE.q) { GLOBE.q = 1; requestAnimationFrame(() => { GLOBE.q = 0; renderGlobe(); }); } });
   svg.on('pointerup pointercancel', () => { last = null; });
   svg.on('wheel', e => { if (GLOBE.mode !== 'globe') return; e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12); }, { passive: false });
 }

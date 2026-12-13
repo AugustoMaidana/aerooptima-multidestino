@@ -14,3 +14,8 @@ Comparador multi-tramo BCN ↔ Argentina (Resistencia/Corrientes) con stopover e
 
 Tutorial paso a paso: [manual.html](manual.html) (en la web publicada: `/manual.html`).
 `monitor_routes.json` define los vuelos que vigila el monitor diario.
+
+
+## Pruebas
+
+`npm test` ejecuta 200+ pruebas automáticas (funcionalidad, seguridad, rendimiento, accesibilidad y monitor). Detalle en [tests/README.md](tests/README.md).

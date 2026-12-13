@@ -1,0 +1,313 @@
+"""Pruebas del monitor (tracker.py): lógica de alertas, validación de rutas, seguridad y salida."""
+import contextlib
+import io
+import json
+import os
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+import tracker  # noqa: E402
+
+
+class Resp:
+    def __init__(self, status=200, payload=None):
+        self.status_code, self._p = status, payload
+
+    def json(self):
+        if self._p is None:
+            raise ValueError("sin json")
+        return self._p
+
+
+def prices_payload(*prices):
+    return {"data": [{"price": p} for p in prices]}
+
+
+class InDir(unittest.TestCase):
+    """Cada prueba corre en un directorio temporal (la BD y data/ se crean ahí)."""
+
+    def setUp(self):
+        self._old = os.getcwd()
+        self.tmp = tempfile.TemporaryDirectory()
+        os.chdir(self.tmp.name)
+        self.addCleanup(self.tmp.cleanup)
+        self.addCleanup(os.chdir, self._old)
+
+
+class PercentileTests(unittest.TestCase):
+    def test_valores_conocidos(self):
+        self.assertEqual(tracker.percentile_cont([10, 20, 30, 40], 0.5), 25)
+        self.assertEqual(tracker.percentile_cont([5], 0.2), 5)
+        self.assertEqual(tracker.percentile_cont([1, 2, 3, 4, 5], 0.2), 1.8)
+        self.assertEqual(tracker.percentile_cont([1, 2, 3, 4, 5], 0), 1)
+        self.assertEqual(tracker.percentile_cont([1, 2, 3, 4, 5], 1), 5)
+
+    def test_no_depende_del_orden_de_entrada(self):
+        self.assertEqual(tracker.percentile_cont([5, 1, 4, 2, 3], 0.2), tracker.percentile_cont([1, 2, 3, 4, 5], 0.2))
+
+    def test_monotono(self):
+        data = [3, 9, 1, 7, 5, 11, 2]
+        qs = [tracker.percentile_cont(data, q / 10) for q in range(11)]
+        self.assertEqual(qs, sorted(qs))
+
+
+class LoadRoutesTests(InDir):
+    def write(self, obj, name="monitor_routes.json"):
+        Path(name).write_text(obj if isinstance(obj, str) else json.dumps(obj), encoding="utf-8")
+
+    def ok(self, **kw):
+        d = {"id": "BCN-LIS", "origin": "BCN", "dest": "LIS", "date": "2027-03-01", "label": "BCN → LIS"}
+        d.update(kw)
+        return d
+
+    def test_sin_archivo_usa_las_rutas_por_defecto(self):
+        self.assertEqual(tracker.load_routes(), tracker.ROUTES)
+
+    def test_json_roto_o_de_tipo_incorrecto_usa_las_rutas_por_defecto(self):
+        for bad in ["{no json", "null", "5", '"x"', '{"a":1}', "[]"]:
+            self.write(bad)
+            self.assertEqual(tracker.load_routes(), tracker.ROUTES, bad)
+
+    def test_ruta_valida(self):
+        self.write([self.ok()])
+        r = tracker.load_routes()
+        self.assertEqual([x["id"] for x in r], ["BCN-LIS"])
+        self.assertEqual(r[0]["origin"], "BCN")
+
+    def test_descarta_entradas_invalidas(self):
+        malas = [
+            self.ok(id="../../etc/passwd"), self.ok(id="a b"), self.ok(id=""), self.ok(id="x" * 41), self.ok(id=5),
+            self.ok(origin="bcn"), self.ok(origin="BCNX"), self.ok(origin="B1N"), self.ok(origin="BC&"), self.ok(origin=None),
+            self.ok(dest="LIS&limit=1"), self.ok(dest="LIS#"), self.ok(origin="BCN", dest="BCN"),
+            self.ok(date="2027-02-30"), self.ok(date="2027-13-01"), self.ok(date="01/03/2027"), self.ok(date="2027-3-1"), self.ok(date=None),
+            "texto", 5, None, [], {"id": "x"},
+        ]
+        self.write(malas + [self.ok(id="BUENA")])
+        self.assertEqual([x["id"] for x in tracker.load_routes()], ["BUENA"])
+
+    def test_si_todas_son_invalidas_usa_las_rutas_por_defecto(self):
+        self.write([self.ok(origin="xx")])
+        self.assertEqual(tracker.load_routes(), tracker.ROUTES)
+
+    def test_ids_duplicados_y_limite_de_rutas(self):
+        self.write([self.ok(), self.ok()])
+        self.assertEqual(len(tracker.load_routes()), 1)
+        self.write([self.ok(id=f"R{i}") for i in range(100)])
+        self.assertEqual(len(tracker.load_routes()), tracker.MAX_ROUTES)
+
+    def test_etiqueta_sin_caracteres_markdown(self):
+        self.write([self.ok(label="[Pulsa aquí](http://evil.example) *negrita* `code` _it_ <b>x</b>")])
+        lab = tracker.load_routes()[0]["label"]
+        for ch in "*_`[]()<>\\":
+            self.assertNotIn(ch, lab)
+        self.assertLessEqual(len(lab), 60)
+
+    def test_etiqueta_vacia_o_no_texto_usa_valor_por_defecto(self):
+        for lab in [None, "", "***", 5]:
+            self.write([self.ok(label=lab)])
+            self.assertTrue(tracker.load_routes()[0]["label"])
+
+    def test_monitor_routes_del_repositorio_es_valido_y_se_acepta_completo(self):
+        data = json.loads((ROOT / "monitor_routes.json").read_text(encoding="utf-8"))
+        os.chdir(ROOT)
+        try:
+            loaded = tracker.load_routes()
+        finally:
+            os.chdir(self.tmp.name)
+        self.assertEqual(len(loaded), len(data), "alguna ruta de monitor_routes.json es rechazada por el validador")
+
+
+class FetchPriceTests(unittest.TestCase):
+    route = {"id": "BCN-LIS", "origin": "BCN", "dest": "LIS", "date": "2027-03-01"}
+
+    def call(self, resp=None, exc=None, token="TOK_SECRETO"):
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", token), mock.patch.object(tracker.requests, "get", side_effect=exc, return_value=resp) as g:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                val = tracker.fetch_price(self.route)
+        return val, g, out.getvalue()
+
+    def test_devuelve_el_minimo(self):
+        self.assertEqual(self.call(Resp(200, prices_payload(120, 99.5, 300)))[0], 99.5)
+
+    def test_sin_token_no_hace_peticiones(self):
+        val, g, _ = self.call(Resp(200, prices_payload(1)), token="")
+        self.assertIsNone(val)
+        g.assert_not_called()
+
+    def test_parametros_y_cabecera(self):
+        _, g, _ = self.call(Resp(200, prices_payload(10)))
+        kw = g.call_args.kwargs
+        self.assertEqual(kw["params"]["origin"], "BCN")
+        self.assertEqual(kw["params"]["destination"], "LIS")
+        self.assertEqual(kw["params"]["departure_date"], "2027-03-01")
+        self.assertEqual(kw["params"]["currency"], "eur")
+        self.assertEqual(kw["headers"], {"X-Access-Token": "TOK_SECRETO"})
+        self.assertNotIn("TOK_SECRETO", g.call_args.args[0])  # el token va en cabecera, nunca en la URL
+        self.assertTrue(g.call_args.args[0].startswith("https://"))
+        self.assertGreater(kw["timeout"], 0)
+
+    def test_errores_http_y_datos_vacios_devuelven_none(self):
+        for r in [Resp(401), Resp(500), Resp(200, {"data": []}), Resp(200, {}), Resp(200, {"data": None})]:
+            self.assertIsNone(self.call(r)[0])
+
+    def test_precios_corruptos_se_descartan(self):
+        payload = {"data": [{"price": "caro"}, {"price": None}, {"price": -5}, {"price": 0}, {"price": 1e9}, {"nada": 1}, {"price": "88.5"}, 5, None]}
+        self.assertEqual(self.call(Resp(200, payload))[0], 88.5)
+        self.assertIsNone(self.call(Resp(200, {"data": [{"price": -1}, {"price": "x"}]}))[0])
+
+    def test_excepciones_de_red_no_filtran_el_token(self):
+        for exc in [TimeoutError("timeout https://x?token=TOK_SECRETO"), ConnectionError("TOK_SECRETO"), ValueError("TOK_SECRETO")]:
+            val, _, out = self.call(exc=exc)
+            self.assertIsNone(val)
+            self.assertNotIn("TOK_SECRETO", out)
+
+    def test_json_invalido_devuelve_none(self):
+        self.assertIsNone(self.call(Resp(200, None))[0])
+
+
+class TelegramTests(unittest.TestCase):
+    def test_sin_credenciales_no_envia_nada(self):
+        with mock.patch.object(tracker, "TELEGRAM_TOKEN", None), mock.patch.object(tracker.requests, "post") as p, contextlib.redirect_stdout(io.StringIO()):
+            tracker.send_telegram("hola")
+        p.assert_not_called()
+
+    def test_error_de_red_no_filtra_el_token(self):
+        out = io.StringIO()
+        with mock.patch.object(tracker, "TELEGRAM_TOKEN", "123456:SECRETO_TELEGRAM"), mock.patch.object(tracker, "TELEGRAM_CHAT_ID", "1"), \
+                mock.patch.object(tracker.requests, "post", side_effect=ConnectionError("https://api.telegram.org/bot123456:SECRETO_TELEGRAM/sendMessage")), contextlib.redirect_stdout(out):
+            tracker.send_telegram("hola")  # no debe lanzar
+        self.assertNotIn("SECRETO_TELEGRAM", out.getvalue())
+
+    def test_envio_correcto(self):
+        with mock.patch.object(tracker, "TELEGRAM_TOKEN", "T"), mock.patch.object(tracker, "TELEGRAM_CHAT_ID", "42"), \
+                mock.patch.object(tracker.requests, "post", return_value=Resp(200)) as p, contextlib.redirect_stdout(io.StringIO()):
+            tracker.send_telegram("hola")
+        self.assertEqual(p.call_args.kwargs["json"]["chat_id"], "42")
+        self.assertIn("/botT/", p.call_args.args[0])
+
+
+class MainFlowTests(InDir):
+    ROUTE = {"id": "BCN-LIS", "origin": "BCN", "dest": "LIS", "date": "2027-03-01", "baseline": 0.0, "label": "BCN a LIS"}
+
+    def run_days(self, prices, routes=None, token="T"):
+        """Ejecuta main() una vez por precio y devuelve los mensajes de Telegram enviados."""
+        sent = []
+        routes = routes or [self.ROUTE]
+        for p in prices:
+            with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", token), mock.patch.object(tracker, "load_routes", return_value=routes), \
+                    mock.patch.object(tracker, "fetch_price", return_value=p), mock.patch.object(tracker, "send_telegram", side_effect=sent.append), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                tracker.main()
+        return sent
+
+    def test_primera_medicion_no_alerta(self):
+        self.assertEqual(self.run_days([462]), [])
+
+    def test_alertas_solo_en_minimos_o_zona_de_compra(self):
+        sent = self.run_days([462, 462, 470, 455, 480, 490, 300, 300, 520])
+        self.assertEqual(len(sent), 2)
+        self.assertIn("455.00", sent[0])
+        self.assertIn("300.00", sent[1])
+        self.assertIn("mínimo histórico", sent[0])
+
+    def test_sin_cambio_de_precio_no_alerta_aunque_sea_minimo(self):
+        self.assertEqual(self.run_days([300, 300, 300, 300, 300, 300]), [])
+
+    def test_zona_de_compra_p20_necesita_5_mediciones(self):
+        sent = self.run_days([100, 200, 200, 200, 150])   # 5.ª medición: 150 ≤ P20 = ? (100,150,200,200,200 → P20=140) → no
+        self.assertEqual(sent, [])
+        sent = self.run_days([100, 200, 200, 200, 120])   # historial acumulado en la BD de esta carpeta
+        self.assertTrue(all("mínimo" in m or "zona" in m for m in sent))
+
+    def test_prices_json_esquema_y_historial(self):
+        self.run_days([462, 470, 455])
+        j = json.loads(Path("data/prices.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(j), {"updated_at", "routes"})
+        r = j["routes"][0]
+        self.assertEqual(set(r), {"id", "label", "origin", "dest", "date", "price_eur", "p20_eur", "samples", "history"})
+        self.assertEqual(r["price_eur"], 455)
+        self.assertEqual(r["samples"], 3)
+        self.assertIsNone(r["p20_eur"])
+        self.assertEqual([p for _, p in r["history"]], [462, 470, 455])
+
+    def test_p20_se_publica_con_5_o_mas_mediciones(self):
+        self.run_days([100, 110, 120, 130, 140])
+        r = json.loads(Path("data/prices.json").read_text())["routes"][0]
+        self.assertEqual(r["p20_eur"], 108.0)
+        self.assertEqual(r["samples"], 5)
+
+    def test_historial_limitado_a_180_mediciones(self):
+        conn = tracker.init_db()
+        conn.executemany("INSERT INTO snapshots (ts, route_id, price_eur) VALUES (?,?,?)", [("2026-01-01T00:00:00", "BCN-LIS", 100.0 + i) for i in range(250)])
+        conn.commit(); conn.close()
+        self.run_days([500])
+        r = json.loads(Path("data/prices.json").read_text())["routes"][0]
+        self.assertEqual(len(r["history"]), 180)
+
+    def test_sin_token_no_guarda_nada_ni_envia(self):
+        sent = []
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", ""), mock.patch.object(tracker, "load_routes", return_value=[self.ROUTE]), \
+                mock.patch.object(tracker.requests, "get") as g, mock.patch.object(tracker, "send_telegram", side_effect=sent.append), contextlib.redirect_stdout(io.StringIO()):
+            tracker.main()
+        g.assert_not_called()
+        self.assertEqual(sent, [])
+        self.assertEqual(json.loads(Path("data/prices.json").read_text())["routes"], [])
+        n = sqlite3.connect(tracker.DB_PATH).execute("select count(*) from snapshots").fetchone()[0]
+        self.assertEqual(n, 0)
+
+    def test_ruta_sin_datos_hoy_se_omite_sin_borrar_el_historial(self):
+        self.run_days([300])
+        self.run_days([None])
+        n = sqlite3.connect(tracker.DB_PATH).execute("select count(*) from snapshots").fetchone()[0]
+        self.assertEqual(n, 1)
+
+    def test_varias_rutas_son_independientes(self):
+        r2 = dict(self.ROUTE, id="MAD-LIM", origin="MAD", dest="LIM", label="MAD a LIM")
+        self.run_days([300, 200], routes=[self.ROUTE, r2])
+        # (mismo precio para ambas rutas en cada ejecución: cada una lleva su propio historial)
+        ids = {r["id"] for r in json.loads(Path("data/prices.json").read_text())["routes"]}
+        self.assertEqual(ids, {"BCN-LIS", "MAD-LIM"})
+
+    def test_ids_hostiles_no_permiten_inyeccion_sql(self):
+        hostile = dict(self.ROUTE, id="x'; DROP TABLE snapshots;--")
+        self.run_days([100, 90], routes=[hostile])
+        con = sqlite3.connect(tracker.DB_PATH)
+        self.assertEqual(con.execute("select count(*) from snapshots").fetchone()[0], 2)
+        self.assertEqual(con.execute("select route_id from snapshots limit 1").fetchone()[0], hostile["id"])
+
+    def test_mensaje_de_alerta_contenido(self):
+        sent = self.run_days([500, 400])
+        self.assertEqual(len(sent), 1)
+        m = sent[0]
+        for esperado in ["BCN a LIS", "2027-03-01", "400.00", "google.com/travel/flights", "caché"]:
+            self.assertIn(esperado, m)
+
+    def test_esquema_de_la_base_de_datos(self):
+        tracker.init_db().close()
+        cols = [r[1] for r in sqlite3.connect(tracker.DB_PATH).execute("pragma table_info(snapshots)")]
+        self.assertEqual(cols, ["id", "ts", "route_id", "price_eur"])
+
+
+class SafeLabelTests(unittest.TestCase):
+    def test_casos(self):
+        self.assertEqual(tracker.safe_label("São Paulo → Barcelona", "d"), "São Paulo → Barcelona")
+        self.assertEqual(tracker.safe_label("a*b_c`d[e]f(g)h", "d"), "abcdefgh")
+        self.assertEqual(tracker.safe_label("x" * 200, "d"), "x" * 60)
+        self.assertEqual(tracker.safe_label(None, "defecto"), "defecto")
+
+    def test_valid_date(self):
+        for ok in ["2027-01-31", "2028-02-29"]:
+            self.assertTrue(tracker.valid_date(ok), ok)
+        for bad in ["2027-02-29", "2027-04-31", "2027-1-1", "27-01-01", "", None, 20270101, "2027-01-01\n"]:
+            self.assertFalse(tracker.valid_date(bad), bad)
+
+
+if __name__ == "__main__":
+    unittest.main()

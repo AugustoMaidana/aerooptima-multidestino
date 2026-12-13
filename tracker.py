@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import sqlite3
 import requests
@@ -19,21 +20,55 @@ ROUTES = [
 ]
 
 
-def load_routes():
-    """Usa monitor_routes.json (exportado desde la web) si existe; si no, las rutas por defecto."""
+ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
+IATA_RE = re.compile(r"^[A-Z]{3}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+MAX_ROUTES = 30
+
+
+def safe_label(text, default):
+    """Etiqueta sin caracteres especiales de Markdown (evita romper o falsear el mensaje de Telegram)."""
+    t = re.sub(r"[*_`\[\]()<>\\]", "", str(text or ""))[:60].strip()
+    return t or default
+
+
+def valid_date(value):
+    if not isinstance(value, str) or not DATE_RE.match(value):
+        return False
     try:
-        with open("monitor_routes.json", encoding="utf-8") as f:
+        datetime.strptime(value, "%Y-%m-%d")
+        return True
+    except ValueError:
+        return False
+
+
+def load_routes(path="monitor_routes.json"):
+    """Usa monitor_routes.json (exportado desde la web) si existe y es válido; si no, las rutas por defecto.
+    Cada entrada se valida de forma estricta: lo que llega aquí acaba en una URL y en un mensaje de Telegram."""
+    try:
+        with open(path, encoding="utf-8") as f:
             data = json.load(f)
-        out = []
-        for x in data[:30]:
-            if all(isinstance(x.get(k), str) for k in ("id", "origin", "dest", "date")):
-                out.append({"id": x["id"][:40], "origin": x["origin"][:3].upper(), "dest": x["dest"][:3].upper(),
-                            "date": x["date"], "baseline": 0.0, "label": str(x.get("label", x["id"]))[:60]})
-        if out:
-            return out
-    except (OSError, ValueError, AttributeError):
-        pass
-    return ROUTES
+    except (OSError, ValueError):
+        return ROUTES
+    if not isinstance(data, list):
+        return ROUTES
+    out, seen = [], set()
+    for x in data:
+        if len(out) >= MAX_ROUTES:
+            break
+        if not isinstance(x, dict):
+            continue
+        rid, o, d, date = x.get("id"), x.get("origin"), x.get("dest"), x.get("date")
+        if not (isinstance(rid, str) and ID_RE.match(rid) and rid not in seen):
+            continue
+        if not (isinstance(o, str) and IATA_RE.match(o) and isinstance(d, str) and IATA_RE.match(d) and o != d):
+            continue
+        if not valid_date(date):
+            continue
+        seen.add(rid)
+        out.append({"id": rid, "origin": o, "dest": d, "date": date, "baseline": 0.0,
+                    "label": safe_label(x.get("label"), f"{o} → {d}")})
+    return out or ROUTES
 
 
 def percentile_cont(values, q):
@@ -82,10 +117,17 @@ def fetch_price(route):
             print(f"{route['id']}: HTTP {r.status_code}")
             return None
         data = r.json().get("data") or []
-        prices = [float(x["price"]) for x in data if x.get("price") is not None]
+        prices = []
+        for x in data:
+            try:
+                p = float(x.get("price"))
+            except (TypeError, ValueError, AttributeError):
+                continue
+            if 0 < p < 100000:  # descarta valores absurdos o corruptos
+                prices.append(p)
         return min(prices) if prices else None
     except Exception as e:
-        print(f"Error consultando Travelpayouts para {route['id']}: {e}")
+        print(f"Error consultando Travelpayouts para {route['id']} ({type(e).__name__})")
         return None
 
 
@@ -94,8 +136,11 @@ def send_telegram(text):
         print(f"[AVISO LOCAL]\n{text}")
         return
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    resp = requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": text, "parse_mode": "Markdown"}, timeout=10)
-    print(f"Telegram: HTTP {resp.status_code}")
+    try:
+        resp = requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": text, "parse_mode": "Markdown"}, timeout=10)
+        print(f"Telegram: HTTP {resp.status_code}")
+    except Exception as e:  # el mensaje de la excepción puede incluir la URL (con el token): no lo mostramos
+        print(f"Telegram: error de red ({type(e).__name__})")
 
 
 def main():

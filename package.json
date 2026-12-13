@@ -1,0 +1,18 @@
+{
+  "name": "aerooptima-multidestino",
+  "private": true,
+  "description": "AeroOptima: planificador de viajes con escalas y stopovers + monitor de precios",
+  "scripts": {
+    "test": "npm run test:py && npm run test:e2e",
+    "test:py": "python3 -m unittest discover -s tests/python -v",
+    "test:e2e": "node --test --test-concurrency=1 --test-timeout=180000 \"tests/e2e/*.test.js\""
+  },
+  "devDependencies": {
+    "@tailwindcss/browser": "^4.0.0",
+    "chart.js": "^4.4.0",
+    "d3": "^7.9.0",
+    "playwright": "^1.40.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}
