@@ -501,7 +501,8 @@ class MainFlowTests(InDir):
         j = json.loads(Path("data/prices.json").read_text(encoding="utf-8"))
         self.assertEqual(set(j), {"updated_at", "tracker_version", "routes", "calendar"})
         r = j["routes"][0]
-        self.assertEqual(set(r), {"id", "label", "origin", "dest", "date", "price_eur", "p20_eur", "samples", "history"})
+        self.assertEqual(set(r), {"id", "label", "origin", "dest", "date", "price_eur", "source", "p20_eur", "samples", "history"})
+        self.assertEqual(r["source"], "dia")
         self.assertEqual(r["price_eur"], 455)
         self.assertEqual(r["samples"], 3)
         self.assertIsNone(r["p20_eur"])
@@ -537,6 +538,24 @@ class MainFlowTests(InDir):
         self.run_days([None])
         n = sqlite3.connect(tracker.DB_PATH).execute("select count(*) from snapshots").fetchone()[0]
         self.assertEqual(n, 1)
+
+    def test_sin_precio_del_dia_usa_el_del_calendario_del_mes_y_lo_marca(self):
+        cal = {"2027-03-01": 410.0, "2027-03-02": 380.0}
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", "T"), mock.patch.object(tracker, "load_routes", return_value=[self.ROUTE]), \
+                mock.patch.object(tracker, "fetch_price", return_value=None), mock.patch.object(tracker, "fetch_calendar", return_value=cal), \
+                mock.patch.object(tracker, "send_telegram"), contextlib.redirect_stdout(io.StringIO()) as out:
+            tracker.main()
+        r = json.loads(Path("data/prices.json").read_text())["routes"][0]
+        self.assertEqual((r["price_eur"], r["source"]), (410.0, "calendario"))
+        self.assertIn("Resumen: 1 rutas · 0 con precio del día exacto · 1 con precio tomado del calendario", out.getvalue())
+        self.assertEqual(sqlite3.connect(tracker.DB_PATH).execute("select count(*) from snapshots").fetchone()[0], 1)
+
+    def test_calendario_sin_ese_dia_no_inventa_precio(self):
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", "T"), mock.patch.object(tracker, "load_routes", return_value=[self.ROUTE]), \
+                mock.patch.object(tracker, "fetch_price", return_value=None), mock.patch.object(tracker, "fetch_calendar", return_value={"2027-03-09": 300.0}), \
+                mock.patch.object(tracker, "send_telegram"), contextlib.redirect_stdout(io.StringIO()):
+            tracker.main()
+        self.assertEqual(json.loads(Path("data/prices.json").read_text())["routes"], [])
 
     def test_varias_rutas_son_independientes(self):
         r2 = dict(self.ROUTE, id="MAD-LIM", origin="MAD", dest="LIM", label="MAD a LIM")

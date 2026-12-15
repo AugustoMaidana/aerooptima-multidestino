@@ -10,7 +10,7 @@ TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 
-VERSION = "1.11.1"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.11.2"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -350,11 +350,45 @@ def main():
     if not TRAVELPAYOUTS_TOKEN:
         print("Sin TRAVELPAYOUTS_TOKEN: no se registran precios.")
 
-    for r in load_routes():
-        price = fetch_price(r)
-        if price is None:
+    routes_all = load_routes()
+    exact_prices = {}                       # id -> (precio, origen del dato)
+    for r in routes_all:
+        p = fetch_price(r)
+        if p is not None:
+            exact_prices[r["id"]] = (p, "dia")
+
+    try:
+        with open(JSON_PATH, encoding="utf-8") as f:
+            previous_calendar = json.load(f).get("calendar")
+    except (OSError, ValueError, AttributeError):
+        previous_calendar = None
+    known = {(r["origin"], r["dest"], r["date"]): exact_prices[r["id"]][0] for r in routes_all if r["id"] in exact_prices and not r.get("airline")}
+    calendar = build_calendar(routes_all, previous_calendar, now[:10], known)
+
+    # Si la caché no tiene el día exacto, el calendario del mes suele traer ese día: se usa como precio de la ruta
+    by_key = {(c["origin"], c["dest"], c["month"]): c for c in calendar}
+    for r in routes_all:
+        if r["id"] in exact_prices or r.get("airline"):
+            continue
+        c = by_key.get((r["origin"], r["dest"], r["date"][:7]))
+        fresh = bool(c) and bool(c.get("trend")) and c["trend"][-1][0] == now[:10]   # solo datos consultados hoy, no los conservados de ayer
+        p = (c.get("days") or {}).get(r["date"]) if fresh else None
+        if isinstance(p, (int, float)) and 0 < p < 100000:
+            exact_prices[r["id"]] = (float(p), "calendario")
+
+    n_ok = sum(1 for v in exact_prices.values() if v[1] == "dia")
+    n_cal = sum(1 for v in exact_prices.values() if v[1] == "calendario")
+    print(f"Resumen: {len(routes_all)} rutas · {n_ok} con precio del día exacto · {n_cal} con precio tomado del calendario del mes · "
+          f"{len(routes_all) - n_ok - n_cal} sin datos · {len(calendar)} calendarios mensuales")
+
+    for r in routes_all:
+        got = exact_prices.get(r["id"])
+        if got is None:
             print(f"{r['id']}: sin datos de precio hoy")
             continue
+        price, source = got
+        if source == "calendario":
+            print(f"{r['id']} {r['date']}: sin precio del día exacto en la caché; se usa el del calendario del mes ({price:.2f} €)")
 
         # Historial anterior (sin contar el precio de hoy)
         history = [row[0] for row in conn.execute(
@@ -376,7 +410,7 @@ def main():
         ).fetchall()[::-1]
         latest_summary.append({
             "id": r["id"], "label": r["label"], "origin": r["origin"], "dest": r["dest"],
-            "date": r["date"], "price_eur": price, **({"airline": r["airline"]} if r.get("airline") else {}),
+            "date": r["date"], "price_eur": price, "source": source, **({"airline": r["airline"]} if r.get("airline") else {}),
             "p20_eur": round(p20, 2) if p20 is not None else None,
             "samples": len(sorted_all),
             "history": [[d, p] for d, p in hist_rows],
@@ -403,14 +437,7 @@ def main():
             )
             send_telegram(msg)
 
-    try:
-        with open(JSON_PATH, encoding="utf-8") as f:
-            previous_calendar = json.load(f).get("calendar")
-    except (OSError, ValueError, AttributeError):
-        previous_calendar = None
-    known = {(s["origin"], s["dest"], s["date"]): s["price_eur"] for s in latest_summary if not s.get("airline")}
-    routes_now = load_routes()
-    calendar = build_calendar(routes_now, previous_calendar, now[:10], known)
+    routes_now = routes_all
     new_alerts = window_alerts(routes_now, calendar, previous_calendar)
     if new_alerts:
         send_telegram(alert_text(new_alerts))

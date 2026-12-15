@@ -154,6 +154,15 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 
 <section id="monitor"><h2>📡 Monitor automático de precios</h2>
 <p>Una tarea de GitHub Actions consulta cada día (08:00 UTC) los precios en caché de Aviasales (Travelpayouts) para los vuelos que le indiques, los guarda con su historial y te avisa por <b>Telegram</b> solo cuando merece la pena (mínimo histórico o zona de compra P20).</p>
+<h3>Cómo funciona, qué datos carga y cuándo</h3>
+<ul><li><b>Cuándo:</b> el workflow «Monitor Diario» está programado a las 08:00 UTC, pero GitHub no garantiza la hora: en repositorios pequeños puede retrasarse horas o saltarse algún día. Para forzar una medición usa <b>Actions → Monitor Diario → Run workflow</b>.</li>
+<li><b>Qué consulta:</b> la API de Travelpayouts (caché de Aviasales), que guarda el vuelo más barato <i>que algún usuario vio</i> recientemente. No es una búsqueda en vivo: para muchas fechas concretas no hay ningún dato, y es normal.</li>
+<li><b>Tres tipos de dato:</b> (1) <b>precio del día exacto</b> de cada ruta de <code>monitor_routes.json</code>; (2) <b>calendario del mes</b> (el más barato de cada día) para el mes del tramo y los meses extra que elijas; (3) <b>ventana exacta</b>: ±3 días alrededor de tu fecha.</li>
+<li><b>Si no hay precio del día exacto</b> pero el calendario del mes sí trae ese día, el monitor usa ese precio (queda marcado <code>source: "calendario"</code>) y lo guarda en el historial. Si tampoco aparece en el calendario, la ruta dice «sin datos de precio hoy» y no se inventa nada.</li>
+<li><b>Dónde queda:</b> <code>flights_history.db</code> (historial de precios por ruta) y <code>data/prices.json</code> (lo que lee la web). El último paso del workflow los sube al repositorio como «chore: actualizar tarifas diarias».</li>
+<li><b>Cuándo hay «suficientes datos»:</b> la <b>tendencia</b> del calendario necesita 3 días distintos con datos; los <b>percentiles (P20) y alertas de zona de compra</b>, 5 mediciones de una ruta. Cada ejecución en un día distinto suma una medición, así que hacen falta unos 5 días de ejecuciones.</li>
+<li><b>Cómo usarlo:</b> exporta las rutas desde la web (Avanzado → Datos y monitor), súbelas, deja que corra a diario, y cada pocos días haz <code>git pull</code> y pulsa 🔄 Actualizar precios. Compra cuando la web marque ≤ P20 o recibas el aviso de Telegram, y confirma siempre el precio en Google Flights.</li>
+<li><b>Límites:</b> 30 rutas, 24 calendarios mensuales y unas 80 consultas de ventana por ejecución, con un máximo de 7 minutos; si la API responde «demasiadas peticiones» se detiene.</li></ul>
 <h3>Vigilar los vuelos de tu viaje</h3>
 <ol><li>En la herramienta: <b>⚙️ Avanzado → 🧩 Datos y monitor → Copiar monitor_routes.json</b>.</li>
 <li>En GitHub, en tu repositorio: <b>Add file → Create new file</b>, nómbralo <code>monitor_routes.json</code> y pega el contenido (si ya existe, edítalo). Pulsa <b>Commit changes</b>.</li>
