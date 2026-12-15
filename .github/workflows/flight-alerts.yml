@@ -2,7 +2,8 @@ name: Monitor Diario AeroOptima
 
 on:
   schedule:
-    - cron: '0 8 * * *'
+    - cron: '17 6 * * *'
+    - cron: '43 16 * * *'
   workflow_dispatch:
 
 permissions:
