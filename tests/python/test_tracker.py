@@ -1,4 +1,5 @@
 """Pruebas del monitor (tracker.py): lógica de alertas, validación de rutas, seguridad y salida."""
+from datetime import datetime, timezone
 import contextlib
 import io
 import json
@@ -499,7 +500,7 @@ class MainFlowTests(InDir):
     def test_prices_json_esquema_y_historial(self):
         self.run_days([462, 470, 455])
         j = json.loads(Path("data/prices.json").read_text(encoding="utf-8"))
-        self.assertEqual(set(j), {"updated_at", "tracker_version", "routes", "calendar"})
+        self.assertEqual(set(j), {"updated_at", "tracker_version", "routes", "calendar", "monthly"})
         r = j["routes"][0]
         self.assertEqual(set(r), {"id", "label", "origin", "dest", "date", "price_eur", "source", "p20_eur", "samples", "history"})
         self.assertEqual(r["source"], "dia")
@@ -556,6 +557,76 @@ class MainFlowTests(InDir):
                 mock.patch.object(tracker, "send_telegram"), contextlib.redirect_stdout(io.StringIO()):
             tracker.main()
         self.assertEqual(json.loads(Path("data/prices.json").read_text())["routes"], [])
+
+    def run_cal(self, cals, today="2026-12-20"):
+        """Una ejecución por calendario {fecha: precio} (sin precio de día exacto); devuelve los mensajes de Telegram."""
+        sent = []
+        for i, cal in enumerate(cals):
+            with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", "T"), mock.patch.object(tracker, "load_routes", return_value=[self.ROUTE]), \
+                    mock.patch.object(tracker, "fetch_price", return_value=None), mock.patch.object(tracker, "fetch_calendar", return_value=cal), \
+                    mock.patch.object(tracker, "send_telegram", side_effect=sent.append), \
+                    mock.patch.object(tracker, "datetime") as dt, contextlib.redirect_stdout(io.StringIO()):
+                dt.now.return_value = datetime(2026, 12, 20 + i, 8, 0, tzinfo=timezone.utc)
+                tracker.main()
+        return sent
+
+    def monthly(self):
+        return json.loads(Path("data/prices.json").read_text())["monthly"]
+
+    def test_minimo_mensual_se_guarda_aunque_no_haya_precio_del_dia_exacto(self):
+        self.run_cal([{"2027-03-09": 300.0, "2027-03-12": 280.0}])
+        m = self.monthly()
+        self.assertEqual(len(m), 1)
+        self.assertEqual((m[0]["origin"], m[0]["dest"], m[0]["month"], m[0]["price_eur"], m[0]["best_day"], m[0]["samples"]), ("BCN", "LIS", "2027-03", 280.0, "2027-03-12", 1))
+        self.assertEqual(json.loads(Path("data/prices.json").read_text())["routes"], [])
+
+    def test_minimo_mensual_acumula_una_medicion_por_dia_y_calcula_p20(self):
+        self.run_cal([{"2027-03-12": p} for p in (300, 310, 320, 330, 340)])
+        m = self.monthly()[0]
+        self.assertEqual(m["samples"], 5)
+        self.assertEqual(m["p20_eur"], 308.0)
+        self.assertEqual([p for _, p in m["history"]], [300, 310, 320, 330, 340])
+
+    def test_minimo_mensual_dos_ejecuciones_el_mismo_dia_cuentan_una_vez(self):
+        for p in (300, 290):
+            with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", "T"), mock.patch.object(tracker, "load_routes", return_value=[self.ROUTE]), \
+                    mock.patch.object(tracker, "fetch_price", return_value=None), mock.patch.object(tracker, "fetch_calendar", return_value={"2027-03-12": float(p)}), \
+                    mock.patch.object(tracker, "send_telegram"), contextlib.redirect_stdout(io.StringIO()):
+                tracker.main()
+        m = self.monthly()[0]
+        self.assertEqual((m["samples"], m["price_eur"]), (1, 290.0))
+
+    def test_minimo_mensual_avisa_solo_en_minimo_nuevo_y_en_un_solo_mensaje(self):
+        sent = self.run_cal([{"2027-03-12": 300.0}, {"2027-03-12": 310.0}, {"2027-03-12": 290.0}, {"2027-03-12": 290.0}, {"2027-03-12": 295.0}])
+        self.assertEqual(len(sent), 1)
+        self.assertIn("290", sent[0]); self.assertIn("mínimo histórico del mes", sent[0]); self.assertIn("2027-03-12", sent[0])
+
+    def test_minimo_mensual_no_usa_datos_de_ayer_si_hoy_falla_el_calendario(self):
+        self.run_cal([{"2027-03-12": 300.0}])
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", "T"), mock.patch.object(tracker, "load_routes", return_value=[self.ROUTE]), \
+                mock.patch.object(tracker, "fetch_price", return_value=None), mock.patch.object(tracker, "fetch_calendar", return_value=None), \
+                mock.patch.object(tracker, "send_telegram"), contextlib.redirect_stdout(io.StringIO()):
+            tracker.main()
+        m = self.monthly()
+        self.assertEqual(m[0]["samples"], 1)            # se conserva lo ya medido, sin añadir una medición falsa
+
+    def test_minimo_mensual_ignora_precios_absurdos(self):
+        self.run_cal([{"2027-03-12": 0, "2027-03-13": -5, "2027-03-14": 1e9, "2027-03-15": 250.0}])
+        self.assertEqual(self.monthly()[0]["price_eur"], 250.0)
+
+    def test_sin_token_no_hay_minimo_mensual(self):
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", ""), mock.patch.object(tracker, "load_routes", return_value=[self.ROUTE]), contextlib.redirect_stdout(io.StringIO()):
+            tracker.main()
+        self.assertEqual(self.monthly(), [])
+
+    def test_varias_rutas_y_meses_extra_llevan_su_propio_minimo(self):
+        r = dict(self.ROUTE, months=["2027-04"])
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", "T"), mock.patch.object(tracker, "load_routes", return_value=[r]), \
+                mock.patch.object(tracker, "fetch_price", return_value=None), \
+                mock.patch.object(tracker, "fetch_calendar", side_effect=lambda o, d, m: {m + "-10": 100.0 if m.endswith("03") else 200.0}), \
+                mock.patch.object(tracker, "send_telegram"), contextlib.redirect_stdout(io.StringIO()):
+            tracker.main()
+        self.assertEqual({(x["month"], x["price_eur"]) for x in self.monthly()}, {("2027-03", 100.0), ("2027-04", 200.0)})
 
     def test_varias_rutas_son_independientes(self):
         r2 = dict(self.ROUTE, id="MAD-LIM", origin="MAD", dest="LIM", label="MAD a LIM")

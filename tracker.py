@@ -10,7 +10,7 @@ TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 
-VERSION = "1.11.2"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.12.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -116,8 +116,62 @@ def init_db():
             price_eur REAL
         )
     """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS monthly (
+            day TEXT,
+            key TEXT,
+            price_eur REAL,
+            best_day TEXT,
+            PRIMARY KEY (day, key)
+        )
+    """)
     conn.commit()
     return conn
+
+
+def track_monthly(conn, calendar, today):
+    """Seguimiento del MÍNIMO MENSUAL de cada ruta y mes del calendario: el día más barato del mes según la caché.
+    Una medición por día (si se ejecuta dos veces el mismo día, la última sustituye a la primera). Con ≥5 mediciones
+    calcula el P20. Devuelve (resumen para prices.json, avisos de mínimo nuevo o zona de compra)."""
+    out, alerts = [], []
+    for c in calendar:
+        key = f"{c['origin']}-{c['dest']}@{c['month']}"
+        fresh = bool(c.get("trend")) and c["trend"][-1][0] == today          # solo precios consultados hoy
+        days = {d: p for d, p in (c.get("days") or {}).items() if isinstance(p, (int, float)) and 0 < p < 100000}
+        if fresh and days:
+            best = min(days, key=lambda d: (days[d], d))
+            price = float(days[best])
+            history = [x[0] for x in conn.execute("SELECT price_eur FROM monthly WHERE key = ? AND day < ? ORDER BY day", (key, today))]
+            conn.execute("INSERT OR REPLACE INTO monthly (day, key, price_eur, best_day) VALUES (?, ?, ?, ?)", (today, key, price, best))
+            conn.commit()
+            sorted_all = sorted(history + [price])
+            p20 = percentile_cont(sorted_all, 0.20) if len(sorted_all) >= MIN_SAMPLES else None
+            last = history[-1] if history else None
+            changed = last is None or abs(price - last) > 0.01
+            new_min = bool(history) and price < min(history)
+            in_zone = p20 is not None and price <= p20
+            if changed and (new_min or in_zone):
+                alerts.append({"origin": c["origin"], "dest": c["dest"], "month": c["month"], "price": price, "best_day": best,
+                               "motivo": "mínimo histórico del mes" if new_min else "zona de compra (P20)", "p20": p20, "n": len(sorted_all)})
+        rows = conn.execute("SELECT day, price_eur, best_day FROM monthly WHERE key = ? ORDER BY day DESC LIMIT 180", (key,)).fetchall()[::-1]
+        if not rows:
+            continue
+        vals = sorted(x[1] for x in rows)
+        p20 = percentile_cont(vals, 0.20) if len(vals) >= MIN_SAMPLES else None
+        out.append({"origin": c["origin"], "dest": c["dest"], "month": c["month"], "price_eur": rows[-1][1], "best_day": rows[-1][2],
+                    "p20_eur": round(p20, 2) if p20 is not None else None, "samples": len(vals), "history": [[d, p] for d, p, _ in rows]})
+    return out, alerts
+
+
+def monthly_alert_text(alerts):
+    lines = ["📉 *MÍNIMO DEL MES (caché de Aviasales)*"]
+    for a in alerts[:10]:
+        extra = f" · P20 {a['p20']:.0f} €" if a.get("p20") is not None else ""
+        lines.append(f"• *{a['origin']} → {a['dest']}* {a['month']}: *{a['price']:.0f} €* el `{a['best_day']}` — {a['motivo']} ({a['n']} mediciones{extra})")
+    if len(alerts) > 10:
+        lines.append(f"… y {len(alerts) - 10} más")
+    lines.append("_Precio en caché: confirma en Google Flights antes de comprar._")
+    return "\n".join(lines)
 
 
 def api_get(endpoint, params):
@@ -438,11 +492,14 @@ def main():
             send_telegram(msg)
 
     routes_now = routes_all
+    monthly, month_alerts = track_monthly(conn, calendar, now[:10])
+    if month_alerts:
+        send_telegram(monthly_alert_text(month_alerts))
     new_alerts = window_alerts(routes_now, calendar, previous_calendar)
     if new_alerts:
         send_telegram(alert_text(new_alerts))
     with open(JSON_PATH, "w", encoding="utf-8") as f:
-        json.dump({"updated_at": now, "tracker_version": VERSION, "routes": latest_summary, "calendar": calendar}, f, indent=2, ensure_ascii=False)
+        json.dump({"updated_at": now, "tracker_version": VERSION, "routes": latest_summary, "calendar": calendar, "monthly": monthly}, f, indent=2, ensure_ascii=False)
 
     conn.close()
 
