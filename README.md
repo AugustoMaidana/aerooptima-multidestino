@@ -20,6 +20,7 @@ La versión actual aparece en la cabecera y en el pie de la web (también la del
 
 - ↶ ↷ Deshacer / rehacer (Ctrl+Z, Ctrl+Mayús+Z).
 - 💾 Guardar / 📂 Abrir: copia de seguridad del viaje en un archivo `.json`.
+- 🧩 Combinador de fechas ida + vuelta (la pareja de días más barata con tu estancia) y 🚦 semáforo comprar / esperar por ruta y mes.
 - 📌 Mínimo mensual: el monitor guarda cada día el precio más barato del mes de cada ruta (tabla `monthly`), con P20 y aviso de Telegram por mínimo nuevo.
 - 🗓 Agenda mensual con las fechas de los próximos viajes (guardados y en pantalla).
 - 🗂 Mis viajes: hasta 30 viajes con nombre en el navegador, con autoguardado; el monitor vigila los vuelos de todos (y varios meses del calendario por ruta, opción `months` en `monitor_routes.json`).

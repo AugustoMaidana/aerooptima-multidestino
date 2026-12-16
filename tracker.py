@@ -10,7 +10,7 @@ TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 
-VERSION = "1.12.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.13.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución

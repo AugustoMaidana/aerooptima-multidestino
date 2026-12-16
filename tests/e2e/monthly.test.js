@@ -22,7 +22,7 @@ describe('Seguimiento del mínimo mensual (web)', () => {
     const hist = [['2026-12-11', 700], ['2026-12-12', 690], ['2026-12-13', 680], ['2026-12-14', 640], ['2026-12-15', 560]];
     const a = await open([mon({ price_eur: 560, p20_eur: 660, samples: 5, history: hist })]); const t = await line(a.page);
     assert.match(t, /umbral P20 660 €/); assert.match(t, /zona de compra/); await a.ctx.close();
-    const b = await open([mon({ price_eur: 700, best_day: '2027-01-01', p20_eur: 660, samples: 5, history: hist.slice().reverse() })]); assert.doesNotMatch(await line(b.page), /zona de compra/); await b.ctx.close();
+    const b = await open([mon({ price_eur: 700, best_day: '2027-01-01', p20_eur: 660, samples: 5, history: hist.slice().reverse() })]); assert.doesNotMatch(await line(b.page), /✅ zona de compra/); await b.ctx.close();
   });
   test('una sola medición no muestra evolución ni récord', async () => {
     const a = await open([mon({ samples: 1, history: [['2026-12-15', 562]] })]); const t = await line(a.page);

@@ -62,6 +62,10 @@
     .ag-up b { overflow-wrap:anywhere; min-width:0; max-width:100%; } .ag-dot { width:.7rem; height:.7rem; border-radius:50%; flex:none; }
     html.dark .ag-d, html.dark .ag-up { border-color:#1e2b47; } html.dark .ag-h, html.dark .ag-n, html.dark .ag-more { color:#94a3b8; }
     @media (max-width:520px){ .ag-e{font-size:.52rem;padding:0 1px} .ag-d{min-height:3rem} }
+    .combo-box { border:1px solid #10b981; border-radius:.75rem; padding:.6rem .8rem; background:rgba(16,185,129,.07); }
+    .verdict { display:inline-block; font-weight:800; padding:.1rem .45rem; border-radius:.4rem; border:1px solid #cbd5e1; }
+    .verdict.buy { background:rgba(16,185,129,.18); border-color:#10b981; } .verdict.wait { background:rgba(239,68,68,.14); border-color:#ef4444; } .verdict.watch { background:rgba(245,158,11,.16); border-color:#f59e0b; }
+    html.dark .verdict { border-color:#334155; } html.dark .verdict.buy { border-color:#10b981; } html.dark .verdict.wait { border-color:#ef4444; } html.dark .verdict.watch { border-color:#f59e0b; }
     html.dark .trip-row { border-color:#1e2b47; } html.dark .trip-meta { color:#94a3b8; }
     .cal-days { display:flex; align-items:flex-end; gap:2px; height:7rem; }
     .cal-col { flex:1 1 0; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:stretch; height:100%; }
@@ -372,6 +376,7 @@
   <p class="text-xs text-slate-500 mt-1">Cada barra es el vuelo más barato de ese día en la caché de Aviasales (orientativo: confirma antes de comprar). <span class="font-bold" style="color:#10b981">■</span> los 3 días más baratos del mes · <span class="font-bold" style="color:#60a5fa">■</span> dentro de tu flexibilidad · <span class="font-bold" style="color:#d19a3a">▭</span> tu fecha · borde superior claro = precio exacto (la misma consulta que usa el monitor para tu tramo; es el más fiable).</p>
   <label class="text-xs font-bold flex items-center gap-2 mt-2"><input id="calAll" type="checkbox" onchange="state.calAll=this.checked;renderCalendar()"> Mostrar también las rutas de mis otros viajes guardados</label>
   <div id="calHidden" class="text-xs text-slate-500 mt-1"></div>
+  <div id="comboBox" class="mt-3"></div>
   <div id="calendarList" class="mt-3 grid gap-4" style="grid-template-columns:minmax(0,1fr)"></div>
 </section>
 
@@ -417,7 +422,7 @@
 <footer class="text-center text-xs text-slate-400 pb-8 px-4">AeroOptima · Los precios son orientativos (caché de Aviasales/Travelpayouts o manuales). Verifica siempre antes de comprar.<div id="verInfo" class="mt-1 opacity-80"></div></footer>
 <div id="toast" class="toast"></div>
 <script>
-const APP_VERSION = '1.12.0', APP_DATE = '2026-12-13';   // súbela junto con package.json y tracker.py (un test lo comprueba)
+const APP_VERSION = '1.13.0', APP_DATE = '2026-12-13';   // súbela junto con package.json y tracker.py (un test lo comprueba)
 /* ===== Aeropuertos / ciudades: código|ciudad|país|lat|lon ===== */
 const AP_RAW = `BCN|Barcelona|España|41.30|2.08;MAD|Madrid|España|40.47|-3.56;VLC|Valencia|España|39.49|-0.48;AGP|Málaga|España|36.67|-4.50;SVQ|Sevilla|España|37.42|-5.90;BIO|Bilbao|España|43.30|-2.91;PMI|Palma de Mallorca|España|39.55|2.74;LPA|Gran Canaria|España|27.93|-15.39;TFN|Tenerife Norte|España|28.48|-16.34;IBZ|Ibiza|España|38.87|1.37;LIS|Lisboa|Portugal|38.77|-9.13;OPO|Oporto|Portugal|41.24|-8.68;LHR|Londres Heathrow|Reino Unido|51.47|-0.45;LGW|Londres Gatwick|Reino Unido|51.15|-0.18;MAN|Mánchester|Reino Unido|53.35|-2.27;EDI|Edimburgo|Reino Unido|55.95|-3.37;DUB|Dublín|Irlanda|53.43|-6.25;CDG|París|Francia|49.01|2.55;ORY|París Orly|Francia|48.72|2.38;NCE|Niza|Francia|43.66|7.22;LYS|Lyon|Francia|45.73|5.08;AMS|Ámsterdam|Países Bajos|52.31|4.76;BRU|Bruselas|Bélgica|50.90|4.48;FRA|Fráncfort|Alemania|50.03|8.57;MUC|Múnich|Alemania|48.35|11.79;BER|Berlín|Alemania|52.36|13.50;HAM|Hamburgo|Alemania|53.63|9.99;ZRH|Zúrich|Suiza|47.46|8.55;GVA|Ginebra|Suiza|46.24|6.11;VIE|Viena|Austria|48.11|16.57;PRG|Praga|Chequia|50.10|14.26;WAW|Varsovia|Polonia|52.17|20.97;BUD|Budapest|Hungría|47.44|19.26;FCO|Roma|Italia|41.80|12.24;MXP|Milán Malpensa|Italia|45.63|8.72;VCE|Venecia|Italia|45.51|12.35;NAP|Nápoles|Italia|40.89|14.29;ATH|Atenas|Grecia|37.94|23.94;IST|Estambul|Turquía|41.26|28.74;CPH|Copenhague|Dinamarca|55.62|12.66;ARN|Estocolmo|Suecia|59.65|17.92;OSL|Oslo|Noruega|60.19|11.10;HEL|Helsinki|Finlandia|60.32|24.96;KEF|Reikiavik|Islandia|63.99|-22.61;SVO|Moscú|Rusia|55.97|37.41;DXB|Dubái|EAU|25.25|55.36;AUH|Abu Dabi|EAU|24.43|54.65;DOH|Doha|Catar|25.27|51.61;TLV|Tel Aviv|Israel|32.01|34.88;CAI|El Cairo|Egipto|30.12|31.41;CMN|Casablanca|Marruecos|33.37|-7.59;RAK|Marrakech|Marruecos|31.61|-8.04;ALG|Argel|Argelia|36.69|3.22;TUN|Túnez|Túnez|36.85|10.23;DKR|Dakar|Senegal|14.74|-17.49;ACC|Acra|Ghana|5.61|-0.17;LOS|Lagos|Nigeria|6.58|3.32;ADD|Adís Abeba|Etiopía|8.98|38.80;NBO|Nairobi|Kenia|-1.32|36.93;DAR|Dar es Salaam|Tanzania|-6.88|39.20;JNB|Johannesburgo|Sudáfrica|-26.14|28.25;CPT|Ciudad del Cabo|Sudáfrica|-33.97|18.60;LAD|Luanda|Angola|-8.86|13.23;DEL|Delhi|India|28.56|77.10;BOM|Bombay|India|19.09|72.87;BLR|Bangalore|India|13.20|77.71;CMB|Colombo|Sri Lanka|7.18|79.88;BKK|Bangkok|Tailandia|13.69|100.75;HKT|Phuket|Tailandia|8.11|98.32;SIN|Singapur|Singapur|1.36|103.99;KUL|Kuala Lumpur|Malasia|2.75|101.71;CGK|Yakarta|Indonesia|-6.13|106.66;DPS|Bali|Indonesia|-8.75|115.17;MNL|Manila|Filipinas|14.51|121.02;SGN|Ho Chi Minh|Vietnam|10.82|106.65;HAN|Hanói|Vietnam|21.22|105.81;HKG|Hong Kong|China|22.31|113.91;PEK|Pekín|China|40.08|116.58;PVG|Shanghái|China|31.14|121.81;CAN|Cantón|China|23.39|113.30;TPE|Taipéi|Taiwán|25.08|121.23;ICN|Seúl|Corea del Sur|37.46|126.44;NRT|Tokio Narita|Japón|35.77|140.39;HND|Tokio Haneda|Japón|35.55|139.78;KIX|Osaka|Japón|34.43|135.24;SYD|Sídney|Australia|-33.95|151.18;MEL|Melbourne|Australia|-37.67|144.84;BNE|Brisbane|Australia|-27.38|153.12;PER|Perth|Australia|-31.94|115.97;AKL|Auckland|Nueva Zelanda|-37.01|174.79;NAN|Nadi|Fiyi|-17.76|177.44;PPT|Papeete|Polinesia Francesa|-17.56|-149.61;HNL|Honolulu|EE. UU.|21.32|-157.92;JFK|Nueva York JFK|EE. UU.|40.64|-73.78;EWR|Nueva York Newark|EE. UU.|40.69|-74.17;BOS|Boston|EE. UU.|42.36|-71.01;IAD|Washington|EE. UU.|38.95|-77.46;ATL|Atlanta|EE. UU.|33.64|-84.43;MIA|Miami|EE. UU.|25.80|-80.29;MCO|Orlando|EE. UU.|28.43|-81.31;ORD|Chicago|EE. UU.|41.98|-87.90;DFW|Dallas|EE. UU.|32.90|-97.04;IAH|Houston|EE. UU.|29.98|-95.34;DEN|Denver|EE. UU.|39.86|-104.67;LAS|Las Vegas|EE. UU.|36.08|-115.15;LAX|Los Ángeles|EE. UU.|33.94|-118.41;SFO|San Francisco|EE. UU.|37.62|-122.38;SEA|Seattle|EE. UU.|47.45|-122.31;YYZ|Toronto|Canadá|43.68|-79.63;YUL|Montreal|Canadá|45.47|-73.74;YVR|Vancouver|Canadá|49.19|-123.18;MEX|Ciudad de México|México|19.44|-99.07;CUN|Cancún|México|21.04|-86.87;GDL|Guadalajara|México|20.52|-103.31;HAV|La Habana|Cuba|22.99|-82.41;SJU|San Juan|Puerto Rico|18.44|-66.00;SDQ|Santo Domingo|Rep. Dominicana|18.43|-69.67;PUJ|Punta Cana|Rep. Dominicana|18.57|-68.36;PTY|Panamá|Panamá|9.07|-79.38;SJO|San José|Costa Rica|9.99|-84.21;GUA|Guatemala|Guatemala|14.58|-90.53;BOG|Bogotá|Colombia|4.70|-74.15;MDE|Medellín|Colombia|6.16|-75.42;CTG|Cartagena|Colombia|10.44|-75.51;UIO|Quito|Ecuador|-0.14|-78.49;GYE|Guayaquil|Ecuador|-2.16|-79.88;LIM|Lima|Perú|-12.02|-77.11;CUZ|Cusco|Perú|-13.54|-71.94;LPB|La Paz|Bolivia|-16.51|-68.19;VVI|Santa Cruz (Bolivia)|Bolivia|-17.64|-63.14;CCS|Caracas|Venezuela|10.60|-66.99;SCL|Santiago de Chile|Chile|-33.39|-70.79;PUQ|Punta Arenas|Chile|-53.00|-70.85;ASU|Asunción|Paraguay|-25.24|-57.52;MVD|Montevideo|Uruguay|-34.84|-56.03;EZE|Buenos Aires Ezeiza|Argentina|-34.82|-58.54;AEP|Buenos Aires Aeroparque|Argentina|-34.56|-58.42;COR|Córdoba|Argentina|-31.32|-64.21;MDZ|Mendoza|Argentina|-32.83|-68.80;ROS|Rosario|Argentina|-32.90|-60.78;IGR|Iguazú|Argentina|-25.74|-54.47;RES|Resistencia|Argentina|-27.45|-59.06;CNQ|Corrientes|Argentina|-27.45|-58.76;SLA|Salta|Argentina|-24.86|-65.49;TUC|Tucumán|Argentina|-26.84|-65.10;BRC|Bariloche|Argentina|-41.15|-71.16;USH|Ushuaia|Argentina|-54.84|-68.31;FTE|El Calafate|Argentina|-50.28|-72.05;GRU|São Paulo Guarulhos|Brasil|-23.43|-46.47;CGH|São Paulo Congonhas|Brasil|-23.63|-46.66;GIG|Río de Janeiro|Brasil|-22.81|-43.25;BSB|Brasilia|Brasil|-15.87|-47.92;SSA|Salvador de Bahía|Brasil|-12.91|-38.33;REC|Recife|Brasil|-8.13|-34.92;FOR|Fortaleza|Brasil|-3.78|-38.53;POA|Porto Alegre|Brasil|-29.99|-51.17;FLN|Florianópolis|Brasil|-27.67|-48.55;CWB|Curitiba|Brasil|-25.53|-49.18;IGU|Foz do Iguaçu|Brasil|-25.60|-54.49;MAO|Manaos|Brasil|-3.04|-60.05`;
 const AP = {}; AP_RAW.split(';').forEach(s => { const [c, n, p, la, lo] = s.split('|'); AP[c] = { code: c, city: n, country: p, c: [+lo, +la] }; });
@@ -495,7 +500,7 @@ function clean(o) {
 let saved = {};
 try { saved = O(JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch (e) {}
 let model = clean(saved.trip ? saved : presetArg());
-const state = { monthly: [], calMonths: 1, calAll: false, monitorTotal: 0, flex: 3, trackerVersion: '', calendar: [], tv: N(saved.tv, 0, 60, 12), rv: N(saved.rv, 0, 300, 65), mct: N(saved.mct, 1, 12, 4.5), useMonitor: saved.useMonitor !== false, sel: 0, monitor: [] };
+const state = { comboWin: 0, monthly: [], calMonths: 1, calAll: false, monitorTotal: 0, flex: 3, trackerVersion: '', calendar: [], tv: N(saved.tv, 0, 60, 12), rv: N(saved.rv, 0, 300, 65), mct: N(saved.mct, 1, 12, 4.5), useMonitor: saved.useMonitor !== false, sel: 0, monitor: [] };
 try { // enlace compartido
   const m = location.hash.match(/^#t=(.+)$/);
   if (m) { const j = O(JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))))); model = clean(j); if (j.tv != null) { state.tv = N(j.tv, 0, 60, 12); state.rv = N(j.rv, 0, 300, 65); state.mct = N(j.mct, 1, 12, 4.5); } }
@@ -967,13 +972,63 @@ function cleanMonthly(m) {
     history: (Array.isArray(x.history) ? x.history : []).slice(-180).filter(h => Array.isArray(h) && ISO.test(h[0]) && price(h[1])).map(h => [h[0], h[1]])
   }));
 }
+/* Semáforo comprar / esperar: usa el mínimo mensual, su umbral P20 y la tendencia de la mediana */
+function verdict(m, trend) {
+  const n = m.history.length; if (n < 5 || m.p20 == null) return { ico: '⚪', cls: '', txt: `Faltan datos (${n}/5 mediciones)` };
+  const lowest = Math.min(...m.history.map(h => h[1])), tr = trend || [], pct = tr.length >= 3 ? (tr[tr.length - 1][1] - tr[Math.max(0, tr.length - 8)][1]) / tr[Math.max(0, tr.length - 8)][1] * 100 : 0;
+  if (m.price <= m.p20) return { ico: '🟢', cls: 'buy', txt: 'Compra: está en zona de compra (≤ P20)' };
+  if (pct >= 2 && m.price <= lowest * 1.05) return { ico: '🟢', cls: 'buy', txt: 'Compra pronto: cerca del mínimo y los precios suben' };
+  if (m.price > m.p20 * 1.1 && pct < 2) return { ico: '🔴', cls: 'wait', txt: `Espera: ${Math.round((m.price / m.p20 - 1) * 100)} % por encima del umbral de compra` };
+  return { ico: '🟡', cls: 'watch', txt: 'Vigila: cerca del umbral, aún no es zona de compra' };
+}
+/* Mejor combinación ida + vuelta: cruza los calendarios de los dos vuelos principales del viaje */
+const dnum = x => Date.UTC(+x.slice(0, 4), +x.slice(5, 7) - 1, +x.slice(8, 10)) / 864e5;
+function priceMap(o, d) {
+  const mp = {}; state.calendar.filter(c => c.origin === o && c.dest === d).forEach(c => { Object.entries(c.days).forEach(([k, v]) => { mp[k] = v; }); Object.entries(c.exact || {}).forEach(([k, v]) => { mp[k] = v; }); });
+  return mp;
+}
+function comboLegs() {
+  if (!model.trip.round) return null;
+  const legs = LIST.flatMap(x => x.legs).filter(l => l.leg.mode === 'flight' && AP[l.from] && AP[l.to]);
+  const out = legs.filter(l => l.dir === 'ida').find(l => Object.keys(priceMap(l.from, l.to)).length);
+  const ret = [...legs].reverse().filter(l => l.dir === 'vuelta').find(l => Object.keys(priceMap(l.from, l.to)).length);
+  return out && ret ? { out, ret } : null;
+}
+function bestCombos(max) {
+  const cl = comboLegs(); if (!cl) return null;
+  const win = state.comboWin, near = d => !win || Math.abs(dnum(d) - dnum(cl.out.date)) <= win;
+  const mo = priceMap(cl.out.from, cl.out.to), mr = priceMap(cl.ret.from, cl.ret.to), dur = Math.round(dnum(cl.ret.date) - dnum(cl.out.date)), f = state.flex, list = [];
+  Object.keys(mo).filter(near).forEach(o => Object.keys(mr).forEach(r => { const st = Math.round(dnum(r) - dnum(o)); if (st > 0 && Math.abs(st - dur) <= f) list.push({ o, r, st, po: mo[o], pr: mr[r], total: mo[o] + mr[r] }); }));
+  list.sort((a, b) => a.total - b.total || Math.abs(a.st - dur) - Math.abs(b.st - dur) || a.o.localeCompare(b.o));
+  const base = mo[cl.out.date] != null && mr[cl.ret.date] != null ? mo[cl.out.date] + mr[cl.ret.date] : null;
+  return { cl, dur, f, base, list: list.slice(0, max || 3), found: list.length };
+}
+function applyCombo(i) {
+  const b = bestCombos(3), c = b && b.list[i]; if (!c) return;
+  const { out, ret } = b.cl, t = model.trip, d1 = Math.round(dnum(c.o) - dnum(out.date)), d2 = Math.round(dnum(c.r) - dnum(ret.date));
+  if (Math.abs(d1) > 400 || Math.abs(d2) > 400) return toast('Esas fechas quedan demasiado lejos');
+  const nOut = addDays(t.dateOut, d1), nBack = addDays(t.dateBack, d2); if (nBack <= nOut) return toast('La vuelta quedaría antes de la ida');
+  t.dateOut = nOut; t.dateBack = nBack; syncTripFields(); renderEditor(); recalc();
+  toast(`Fechas cambiadas: ida ${toDMY(t.dateOut)} · vuelta ${toDMY(t.dateBack)} (↶ para deshacer)`);
+}
+function renderCombos() {
+  const box = $('comboBox'); if (!box) return; const b = bestCombos(3);
+  if (!b) { box.innerHTML = ''; return; }
+  const { out, ret } = b.cl, head = `<div class="text-sm font-extrabold">🧩 Mejor combinación ida + vuelta <span class="font-normal text-xs text-slate-500">· ${esc(nm(out.from))} → ${esc(nm(out.to))} y ${esc(nm(ret.from))} → ${esc(nm(ret.to))} · estancia ${b.dur} ± ${b.f} días (solo estos dos vuelos)</span> <label class="text-xs font-bold ml-2">Salida <select id="comboWin" class="fld" style="width:auto;padding:.1rem .3rem" onchange="state.comboWin=+this.value;renderCombos()" aria-label="Rango de fechas de salida a buscar"><option value="0" ${!state.comboWin ? 'selected' : ''}>en todo el calendario</option><option value="15" ${state.comboWin === 15 ? 'selected' : ''}>±15 días de la tuya</option><option value="30" ${state.comboWin === 30 ? 'selected' : ''}>±30 días de la tuya</option></select></label></div>`;
+  if (!b.list.length) { box.innerHTML = `<div class="combo-box">${head}<div class="text-xs mt-1 text-slate-500">La caché aún no tiene ninguna pareja de días con esa estancia. Amplía la flexibilidad o espera a que el monitor sume más días.</div></div>`; return; }
+  box.innerHTML = `<div class="combo-box">${head}<ul class="text-xs mt-2 space-y-1">${b.list.map((c, i) => {
+    const sv = b.base != null ? b.base - c.total : null, tag = sv == null ? '' : sv > 0 ? ` · <b class="text-emerald-600">ahorras ${eur(sv)} frente a tus fechas</b>` : sv === 0 ? ' · son tus fechas' : ` · ${eur(-sv)} más que tus fechas`;
+    return `<li>${i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'} Ida <b>${esc(toDMY(c.o))}</b> (${eur(c.po)}) + vuelta <b>${esc(toDMY(c.r))}</b> (${eur(c.pr)}) = <b>${eur(c.total)}</b> · ${c.st} días${tag} <button type="button" class="cal-use" onclick="applyCombo(${i})" title="Cambia las fechas de tu viaje a esta pareja">📅 Usar estas fechas</button></li>`;
+  }).join('')}</ul>${b.base == null ? '<div class="text-xs mt-1 text-slate-500">Tus fechas actuales no tienen precio en la caché, así que no se puede calcular el ahorro exacto.</div>' : ''}<div class="text-xs mt-1 text-slate-500">Suma solo los dos vuelos principales; el resto de tramos y extras no están incluidos. Precios de caché: confirma antes de comprar.</div></div>`;
+}
 function monthlyInfo(c) {
   const m = state.monthly.find(x => x.origin === c.origin && x.dest === c.dest && x.month === c.month); if (!m) return '';
   const n = m.history.length, lowest = n ? Math.min(...m.history.map(h => h[1])) : m.price;
   let zone = n < 5 ? `⏳ umbral de compra tras ${n}/5 mediciones` : (m.p20 != null ? `umbral P20 ${eur(m.p20)}${m.price <= m.p20 ? ' · <b class="text-emerald-600">✅ zona de compra</b>' : ''}` : '');
   const first = n > 1 ? m.history[0][1] : null, dl = first ? ((m.price - first) / first * 100) : null;
   const evo = dl == null ? '' : ` · desde la 1.ª medición ${dl > 0.05 ? '📈 +' : dl < -0.05 ? '📉 ' : '➡️ '}${dl.toFixed(1)} %`;
-  return `<div class="text-xs mt-2">📌 Mínimo del mes: <b>${eur(m.price)}</b> el <b>${esc(toDMY(m.bestDay))}</b>${n > 1 ? ` · récord ${eur(lowest)}` : ''}${evo} · ${zone}</div>`;
+  const v = verdict(m, c.trend);
+  return `<div class="text-xs mt-2"><span class="verdict ${v.cls}" title="Semáforo según el mínimo mensual, su umbral P20 y la tendencia">${v.ico} ${esc(v.txt)}</span><br>📌 Mínimo del mes: <b>${eur(m.price)}</b> el <b>${esc(toDMY(m.bestDay))}</b>${n > 1 ? ` · récord ${eur(lowest)}` : ''}${evo} · ${zone}</div>`;
 }
 /* «Usar este día»: mueve la ida (o la vuelta) de tu viaje para que ese tramo salga en la fecha elegida */
 function useDay(o, d, from, to) {
@@ -1005,6 +1060,7 @@ function renderCalendar() {
   const vis = state.calAll ? state.calendar : state.calendar.filter(c => refs[c.origin + '|' + c.dest]);
   const hid = state.calendar.length - vis.length;
   $('calHidden').textContent = hid > 0 ? `${hid} calendario${hid > 1 ? 's' : ''} de rutas que no están en el viaje abierto (actívalo con la casilla de arriba).` : '';
+  renderCombos();
   $('calendarList').innerHTML = vis.map(c => {
     const ex = c.exact || {}, val = d => ex[d] != null ? ex[d] : c.days[d];
     const ds = Object.keys(c.days).sort(), vals = ds.map(d => c.days[d]), med = [...vals].sort((a, b) => a - b)[Math.floor(vals.length / 2)];
