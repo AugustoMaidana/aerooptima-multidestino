@@ -271,6 +271,7 @@ describe('Versión visible y feedback al pulsar botones', () => {
     assert.match(pkg, /^\d+\.\d+\.\d+$/); assert.equal(py, pkg);
     const a = await h.open({ prices: null }); const p = a.page;
     assert.equal(await p.evaluate(() => APP_VERSION), pkg);
+    assert.match(fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8'), new RegExp('<script src="app\\.js\\?v=' + pkg.replace(/\./g, '\\.') + '"></script>'));   // evita que el navegador use un app.js en caché de otra versión
     assert.equal(await p.evaluate(() => $('verChip').textContent), 'v' + pkg);
     assert.match(await p.evaluate(() => $('verInfo').textContent), new RegExp(`Web v${pkg.replace(/\./g, '\\.')} \\(\\d{2}/\\d{2}/\\d{4}\\) · Monitor: sin datos`));
     assert.deepEqual(a.errors, []); await a.ctx.close();

@@ -10,7 +10,7 @@ TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 
-VERSION = "1.13.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.14.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -94,6 +94,9 @@ def load_routes(path="monitor_routes.json"):
         months = [m for m in dict.fromkeys(x.get("months") if isinstance(x.get("months"), list) else []) if isinstance(m, str) and valid_month(m)][:6]
         if months:
             route["months"] = months   # meses extra del calendario para esta ruta (además del de su fecha)
+        tg = x.get("target")
+        if isinstance(tg, (int, float)) and not isinstance(tg, bool) and tg == tg and 1 <= tg <= 99999:
+            route["target"] = round(float(tg), 2)   # precio objetivo (€): aviso por Telegram cuando se alcanza
         out.append(route)
     return out or ROUTES
 
@@ -125,8 +128,104 @@ def init_db():
             PRIMARY KEY (day, key)
         )
     """)
+    conn.execute("CREATE TABLE IF NOT EXISTS target_alerts (key TEXT PRIMARY KEY, price REAL, best_day TEXT, day TEXT)")
+    conn.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
     conn.commit()
     return conn
+
+
+def track_targets(conn, routes, calendar, exact_prices, today):
+    """Avisos de PRECIO OBJETIVO. El objetivo es por ruta (origen→destino); si varias entradas comparten ruta se usa el mayor.
+    Se compara con el precio del día exacto (si lo hay) y con el mínimo de cada mes del calendario consultado hoy.
+    Cada aviso se registra (clave, precio) para no repetirse; si el precio vuelve a subir por encima del objetivo, se rearma."""
+    targets = {}
+    for r in routes:
+        if r.get("target") and not r.get("airline"):
+            k = (r["origin"], r["dest"])
+            targets[k] = max(targets.get(k, 0), r["target"])
+    if not targets:
+        return []
+    seen, hits = {}, []     # clave -> (precio, día, etiqueta, objetivo)
+    for r in routes:
+        t = targets.get((r["origin"], r["dest"]))
+        got = exact_prices.get(r["id"])
+        if t and got and got[1] == "dia" and not r.get("airline"):
+            seen["R:" + r["id"]] = (got[0], r["date"], f"{r['origin']} → {r['dest']} · día {r['date']}", t)
+    for c in calendar:
+        t = targets.get((c["origin"], c["dest"]))
+        fresh = bool(c.get("trend")) and c["trend"][-1][0] == today
+        days = {d: p for d, p in (c.get("days") or {}).items() if isinstance(p, (int, float)) and 0 < p < 100000}
+        if t and fresh and days:
+            best = min(days, key=lambda d: (days[d], d))
+            seen[f"M:{c['origin']}-{c['dest']}@{c['month']}"] = (float(days[best]), best, f"{c['origin']} → {c['dest']} · mes {c['month']}", t)
+    for key, (price, day, label, t) in seen.items():
+        row = conn.execute("SELECT price FROM target_alerts WHERE key = ?", (key,)).fetchone()
+        if price <= t:
+            if row is None or price < row[0] - 0.01:
+                hits.append({"label": label, "price": price, "day": day, "target": t})
+                conn.execute("INSERT OR REPLACE INTO target_alerts (key, price, best_day, day) VALUES (?, ?, ?, ?)", (key, price, day, today))
+        elif row is not None:
+            conn.execute("DELETE FROM target_alerts WHERE key = ?", (key,))     # volvió a subir: se rearma el aviso
+    conn.commit()
+    return hits
+
+
+def target_alert_text(hits):
+    lines = ["🎯 *PRECIO OBJETIVO ALCANZADO*"]
+    for h in hits[:10]:
+        lines.append(f"• *{h['label']}*: *{h['price']:.0f} €* el `{h['day']}` (objetivo {h['target']:.0f} €)")
+    if len(hits) > 10:
+        lines.append(f"… y {len(hits) - 10} más")
+    lines.append("_Precio en caché: confirma en Google Flights antes de comprar._")
+    return "\n".join(lines)
+
+
+def verdict_for(m, trend):
+    """Mismo semáforo que la web: (icono, texto) según mínimo mensual, P20 y tendencia."""
+    hist = [h[1] for h in m.get("history") or []]
+    n = len(hist)
+    if n < MIN_SAMPLES or m.get("p20_eur") is None:
+        return "⚪", f"faltan datos ({n}/{MIN_SAMPLES})"
+    price, p20, lowest = m["price_eur"], m["p20_eur"], min(hist)
+    tr = trend or []
+    pct = 0.0
+    if len(tr) >= 3:
+        base = tr[max(0, len(tr) - 8)][1]
+        pct = (tr[-1][1] - base) / base * 100
+    if price <= p20:
+        return "🟢", "compra (zona P20)"
+    if pct >= 2 and price <= lowest * 1.05:
+        return "🟢", "compra pronto (cerca del mínimo y subiendo)"
+    if price > p20 * 1.1 and pct < 2:
+        return "🔴", f"espera ({round((price / p20 - 1) * 100)} % sobre el umbral)"
+    return "🟡", "vigila"
+
+
+def weekly_digest(conn, monthly, calendar, today):
+    """Resumen semanal por Telegram (una vez cada 7 días como mínimo). Devuelve el texto o None si no toca / no hay datos."""
+    if not monthly:
+        return None
+    row = conn.execute("SELECT value FROM meta WHERE key = 'last_digest'").fetchone()
+    if row:
+        try:
+            if (_date.fromisoformat(today) - _date.fromisoformat(row[0])).days < 7:
+                return None
+        except ValueError:
+            pass
+    trends = {(c["origin"], c["dest"], c["month"]): c.get("trend") for c in calendar}
+    lines = [f"📊 *RESUMEN SEMANAL* ({today})"]
+    for m in sorted(monthly, key=lambda x: (x["origin"], x["dest"], x["month"]))[:12]:
+        ico, txt = verdict_for(m, trends.get((m["origin"], m["dest"], m["month"])))
+        delta = ""
+        old = [h for h in m["history"] if (_date.fromisoformat(today) - _date.fromisoformat(h[0])).days >= 7]
+        if old:
+            d = m["price_eur"] - old[-1][1]
+            delta = f" · {'+' if d > 0 else ''}{d:.0f} € vs hace una semana" if abs(d) >= 0.5 else " · igual que hace una semana"
+        lines.append(f"• {ico} *{m['origin']}→{m['dest']}* {m['month']}: *{m['price_eur']:.0f} €* el `{m['best_day']}` — {txt}{delta}")
+    lines.append("_Precios en caché de Aviasales: confirma en Google Flights antes de comprar._")
+    conn.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('last_digest', ?)", (today,))
+    conn.commit()
+    return "\n".join(lines)
 
 
 def track_monthly(conn, calendar, today):
@@ -495,6 +594,12 @@ def main():
     monthly, month_alerts = track_monthly(conn, calendar, now[:10])
     if month_alerts:
         send_telegram(monthly_alert_text(month_alerts))
+    hits = track_targets(conn, routes_now, calendar, exact_prices, now[:10])
+    if hits:
+        send_telegram(target_alert_text(hits))
+    digest = weekly_digest(conn, monthly, calendar, now[:10]) if TRAVELPAYOUTS_TOKEN else None
+    if digest:
+        send_telegram(digest)
     new_alerts = window_alerts(routes_now, calendar, previous_calendar)
     if new_alerts:
         send_telegram(alert_text(new_alerts))

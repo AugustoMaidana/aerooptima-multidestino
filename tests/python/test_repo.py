@@ -96,7 +96,7 @@ class Workflow(unittest.TestCase):
 class Secretos(unittest.TestCase):
     def test_no_hay_tokens_en_el_repositorio(self):
         patrones = [r"\b\d{8,10}:[A-Za-z0-9_-]{35}\b", r"ghp_[A-Za-z0-9]{36}", r"github_pat_[A-Za-z0-9_]{50,}", r"(?i)travelpayouts[_a-z]*\s*[=:]\s*['\"][0-9a-f]{20,}['\"]"]
-        for f in ["index.html", "manual.html", "tracker.py", "README.md", "monitor_routes.json", "data/prices.json", ".github/workflows/flight-alerts.yml", "package.json"]:
+        for f in ["index.html", "app.js", "manual.html", "tracker.py", "README.md", "monitor_routes.json", "data/prices.json", ".github/workflows/flight-alerts.yml", "package.json"]:
             t = (ROOT / f).read_text(encoding="utf-8")
             for p in patrones:
                 self.assertIsNone(re.search(p, t), f"posible secreto en {f}: {p}")

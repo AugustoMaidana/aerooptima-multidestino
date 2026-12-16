@@ -4,7 +4,7 @@
 
 Comparador multi-tramo BCN ↔ Argentina (Resistencia/Corrientes) con stopover en São Paulo (GRU), Enero 2027.
 
-- `index.html` – interfaz estática (GitHub Pages).
+- `index.html` + `app.js` – interfaz estática (GitHub Pages); el JS va en `app.js`.
 - `tracker.py` – monitor diario de tarifas (SQLite + `data/prices.json` + alertas Telegram).
 - `.github/workflows/flight-alerts.yml` – ejecución diaria gratuita en GitHub Actions.
 
@@ -14,12 +14,13 @@ Comparador multi-tramo BCN ↔ Argentina (Resistencia/Corrientes) con stopover e
 
 ## Versión
 
-La versión actual aparece en la cabecera y en el pie de la web (también la del monitor). Al publicar cambios, súbela a la vez en `package.json`, `index.html` (`APP_VERSION`) y `tracker.py` (`VERSION`): un test comprueba que coinciden.
+La versión actual aparece en la cabecera y en el pie de la web (también la del monitor). Al publicar cambios, súbela a la vez en `package.json`, `app.js` (`APP_VERSION`), `index.html` (`<script src="app.js?v=…">`, para que el navegador no use una versión en caché) y `tracker.py` (`VERSION`): un test comprueba que coinciden.
 
 ## Funciones útiles
 
 - ↶ ↷ Deshacer / rehacer (Ctrl+Z, Ctrl+Mayús+Z).
 - 💾 Guardar / 📂 Abrir: copia de seguridad del viaje en un archivo `.json`.
+- 🎯 Precio objetivo por ruta (campo `target` en `monitor_routes.json`) con aviso de Telegram, y 📊 resumen semanal por Telegram.
 - 🧩 Combinador de fechas ida + vuelta (la pareja de días más barata con tu estancia) y 🚦 semáforo comprar / esperar por ruta y mes.
 - 📌 Mínimo mensual: el monitor guarda cada día el precio más barato del mes de cada ruta (tabla `monthly`), con P20 y aviso de Telegram por mínimo nuevo.
 - 🗓 Agenda mensual con las fechas de los próximos viajes (guardados y en pantalla).

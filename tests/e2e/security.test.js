@@ -129,11 +129,15 @@ describe('Superficie de red y dependencias', () => {
   test('scripts externos con versión mayor fijada y sin http://', () => {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const srcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m => m[1]);
-    assert.ok(srcs.length >= 4);
-    for (const s of srcs) { assert.match(s, /^https:\/\/(cdn\.jsdelivr\.net|cdn\.tailwindcss\.com)(\/|$)/, s); if (s.includes('jsdelivr')) assert.match(s, /@\d+/, 'fija la versión mayor: ' + s); }
+    assert.ok(srcs.length >= 5);
+    const ver = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+    for (const s of srcs) {
+      if (!/^https?:/.test(s)) { assert.equal(s, 'app.js?v=' + ver, 'el único script propio es app.js con la versión actual'); continue; }
+      assert.match(s, /^https:\/\/(cdn\.jsdelivr\.net|cdn\.tailwindcss\.com)(\/|$)/, s); if (s.includes('jsdelivr')) assert.match(s, /@\d+/, 'fija la versión mayor: ' + s);
+    }
   });
   test('sin eval, new Function, document.write ni setTimeout con cadenas en el código propio', () => {
-    for (const f of ['index.html', 'manual.html']) { const html = fs.readFileSync(path.join(ROOT, f), 'utf8'); const own = html.replace(/<script[^>]+src[^>]*><\/script>/g, '');
+    for (const f of ['index.html', 'app.js', 'manual.html']) { const html = fs.readFileSync(path.join(ROOT, f), 'utf8'); const own = html.replace(/<script[^>]+src[^>]*><\/script>/g, '');
       assert.doesNotMatch(own, /\beval\s*\(|new Function\s*\(|document\.write\s*\(|setTimeout\s*\(\s*['"`]/, f); }
   });
   test('CSP: existe, no rompe la página y bloquea conexiones, formularios, iframes y objetos a hosts ajenos', async () => {
@@ -153,7 +157,7 @@ describe('Superficie de red y dependencias', () => {
   });
   test('política de referrer sin envío y sin secretos en el código', () => {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'); assert.match(html, /name="referrer" content="no-referrer"/);
-    for (const f of ['index.html', 'manual.html', 'tracker.py', 'README.md', 'monitor_routes.json', 'data/prices.json']) {
+    for (const f of ['index.html', 'app.js', 'manual.html', 'tracker.py', 'README.md', 'monitor_routes.json', 'data/prices.json']) {
       const t = fs.readFileSync(path.join(ROOT, f), 'utf8');
       assert.doesNotMatch(t, /\b\d{8,10}:[A-Za-z0-9_-]{35}\b/, 'token de Telegram en ' + f);          // formato de bot token
       assert.doesNotMatch(t, /(?:api[_-]?key|secret|token)\s*[:=]\s*['"][A-Za-z0-9_\-]{20,}['"]/i, 'posible secreto en ' + f);
