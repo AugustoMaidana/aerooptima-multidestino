@@ -511,7 +511,7 @@ class MainFlowTests(InDir):
     def test_prices_json_esquema_y_historial(self):
         self.run_days([462, 470, 455])
         j = json.loads(Path("data/prices.json").read_text(encoding="utf-8"))
-        self.assertEqual(set(j), {"updated_at", "tracker_version", "routes", "calendar", "monthly"})
+        self.assertEqual(set(j), {"updated_at", "tracker_version", "routes", "calendar", "monthly", "live", "live_meta"})
         r = j["routes"][0]
         self.assertEqual(set(r), {"id", "label", "origin", "dest", "date", "price_eur", "source", "p20_eur", "samples", "history"})
         self.assertEqual(r["source"], "dia")
@@ -787,6 +787,182 @@ class MainFlowTests(InDir):
         tracker.init_db().close()
         cols = [r[1] for r in sqlite3.connect(tracker.DB_PATH).execute("pragma table_info(snapshots)")]
         self.assertEqual(cols, ["id", "ts", "route_id", "price_eur"])
+
+
+def serp_payload(*flights, error=None):
+    """flights: (precio, [aerolíneas], escalas, minutos, nocturna)"""
+    def mk(price, airlines, stops, dur, overnight=False):
+        segs = [{"airline": a, "departure_airport": {"id": "BCN", "time": "2027-01-03 10:10"}, "arrival_airport": {"id": "EZE", "time": "2027-01-03 22:10"}}
+                for a in (airlines * (stops + 1))[:stops + 1]]
+        return {"price": price, "flights": segs, "total_duration": dur, "layovers": [{"duration": 120, "id": "MAD", **({"overnight": True} if overnight else {})}] * stops}
+    if error:
+        return {"error": error}
+    return {"best_flights": [mk(*f) for f in flights[:1]], "other_flights": [mk(*f) for f in flights[1:]],
+            "price_insights": {"lowest_price": 1, "price_level": "low", "typical_price_range": [600, 750]}}
+
+
+class LiveTests(InDir):
+    WATCH = {"id": "BCN-EZE-L", "origin": "BCN", "dest": "EZE", "date": "2027-01-03", "label": "BCN a EZE"}
+
+    def write_watch(self, data):
+        Path("live_watch.json").write_text(json.dumps(data), encoding="utf-8")
+
+    def test_validacion_de_live_watch(self):
+        self.assertEqual(tracker.load_live_watch("no_existe.json"), [])
+        good = dict(self.WATCH)
+        self.write_watch([good, dict(good), {**good, "id": "B", "origin": "xx"}, {**good, "id": "C", "date": "2027-02-30"}, {**good, "id": "D", "dest": "BCN"},
+                          {**good, "id": "E", "stops": 1, "label": "a*b_c"}, {**good, "id": "F", "stops": 7}, "x", None, {**good, "id": "../x"}, {**good, "id": "G", "date": "2020-01-01"}])
+        out = tracker.load_live_watch(today="2026-12-17")
+        self.assertEqual([w["id"] for w in out], ["BCN-EZE-L", "E", "F"])
+        self.assertEqual(out[1]["stops"], 1); self.assertEqual(out[1]["label"], "abc"); self.assertNotIn("stops", out[2])
+        self.write_watch({"a": 1}); self.assertEqual(tracker.load_live_watch(), [])
+        self.write_watch([dict(good, id=f"I{i}") for i in range(30)]); self.assertEqual(len(tracker.load_live_watch()), tracker.MAX_LIVE)
+        Path("live_watch.json").write_text("{no json", encoding="utf-8"); self.assertEqual(tracker.load_live_watch(), [])
+
+    def test_opciones_barato_y_comodo(self):
+        # el más barato tiene escala nocturna: no es «cómodo»; el cómodo es otro
+        cheap, comfy = tracker.live_options(serp_payload((520, ["Iberia"], 1, 1500, True), (610, ["Aerolíneas Argentinas"], 0, 760), (580, ["Air Europa"], 2, 1300)))
+        self.assertEqual((cheap["price_eur"], cheap["stops"], cheap["airlines"]), (520.0, 1, ["Iberia"]))
+        self.assertEqual((comfy["price_eur"], comfy["stops"]), (610.0, 0))
+        self.assertEqual(cheap["dep"], "2027-01-03 10:10"); self.assertNotIn("overnight", cheap)
+        # si el más barato ya es cómodo, no se repite
+        cheap, comfy = tracker.live_options(serp_payload((520, ["Iberia"], 0, 760), (610, ["LATAM"], 1, 900)))
+        self.assertEqual(cheap["price_eur"], 520.0); self.assertIsNone(comfy)
+
+    def test_opciones_con_datos_hostiles(self):
+        for bad in (None, [], "x", {}, {"best_flights": "no"}, {"best_flights": [None, 5, {"price": "x"}, {"price": -3, "flights": [{}]}, {"price": 9, "flights": []}, {"price": 1e9, "flights": [{}]}]}):
+            self.assertEqual(tracker.live_options(bad), (None, None))
+        c, _ = tracker.live_options({"best_flights": [{"price": 99, "flights": [{"airline": "<img src=x>*_`", "departure_airport": {"time": "<b>"}, "arrival_airport": 5}], "total_duration": "no", "layovers": [None, {"duration": "x"}]}]})
+        self.assertEqual((c["price_eur"], c["stops"], c["dep"], c["arr"], c["duration_min"]), (99.0, 0, "", "", None))
+        self.assertNotIn("*", c["airlines"][0]); self.assertNotIn("`", c["airlines"][0]); self.assertNotIn("_", c["airlines"][0])
+
+    def test_fetch_live_parametros_y_la_clave_nunca_se_imprime(self):
+        seen = {}
+        def fake(url, params=None, timeout=None):
+            seen.update(url=url, params=params, timeout=timeout); return Resp(200, serp_payload((600, ["Iberia"], 0, 700)))
+        out = io.StringIO()
+        with mock.patch.object(tracker, "SERPAPI_KEY", "SECRETO123"), mock.patch.object(tracker.requests, "get", side_effect=fake), contextlib.redirect_stdout(out):
+            res, fatal = tracker.fetch_live({**self.WATCH, "stops": 0})
+        p = seen["params"]
+        self.assertEqual((p["engine"], p["type"], p["departure_id"], p["arrival_id"], p["outbound_date"], p["currency"], p["stops"]), ("google_flights", "2", "BCN", "EZE", "2027-01-03", "EUR", "1"))
+        self.assertEqual((res["cheapest"]["price_eur"], res["level"], res["typical"], fatal), (600.0, "low", [600.0, 750.0], False))
+        self.assertNotIn("SECRETO123", out.getvalue()); self.assertTrue(seen["url"].startswith("https://serpapi.com/"))
+
+    def test_fetch_live_errores(self):
+        def run(resp):
+            out = io.StringIO()
+            with mock.patch.object(tracker, "SERPAPI_KEY", "SECRETO123"), mock.patch.object(tracker.requests, "get", side_effect=resp if callable(resp) else None, return_value=None if callable(resp) else resp), contextlib.redirect_stdout(out):
+                r = tracker.fetch_live(self.WATCH)
+            self.assertNotIn("SECRETO123", out.getvalue()); return r
+        self.assertEqual(run(Resp(401, {})), (None, True))
+        self.assertEqual(run(Resp(403, {})), (None, True))
+        self.assertEqual(run(Resp(429, {})), (None, True))
+        self.assertEqual(run(Resp(500, {})), (None, False))
+        self.assertEqual(run(Resp(200, None)), (None, False))
+        self.assertEqual(run(Resp(200, serp_payload(error="Google Flights hasn't returned any results"))), (None, False))
+        self.assertEqual(run(Resp(200, {"best_flights": []})), (None, False))
+        def boom(*a, **k): raise RuntimeError("fallo con api_key=SECRETO123 en la URL")
+        self.assertEqual(run(boom), (None, False))
+
+    def calls_run(self, watch, n_days=1, cap=200, run_cap=8, preload=0, results=None):
+        calls = []
+        def fake(w):
+            calls.append(w["id"]); return (results or {"cheapest": {"price_eur": 500.0, "stops": 0, "duration_min": 700, "airlines": ["X"], "dep": "", "arr": ""}, "comfortable": None, "level": None, "typical": []}), False
+        conn = tracker.init_db()
+        if preload:
+            conn.execute("INSERT INTO serp_usage (day, n) VALUES ('2026-12-01', ?)", (preload,)); conn.commit()
+        with mock.patch.object(tracker, "SERPAPI_KEY", "K"), mock.patch.object(tracker, "SERP_MONTHLY_CAP", cap), mock.patch.object(tracker, "SERP_RUN_CAP", run_cap), \
+                mock.patch.object(tracker, "fetch_live", side_effect=fake), contextlib.redirect_stdout(io.StringIO()):
+            for d in range(n_days):
+                tracker.run_live(conn, watch, f"2026-12-{10 + d:02d}")
+        return calls, conn
+
+    def test_una_busqueda_por_dia_y_tramo(self):
+        watch = [self.WATCH, {**self.WATCH, "id": "B"}]
+        calls, conn = self.calls_run(watch)
+        self.assertEqual(calls, ["BCN-EZE-L", "B"])
+        with mock.patch.object(tracker, "SERPAPI_KEY", "K"), mock.patch.object(tracker, "fetch_live", side_effect=AssertionError("no debe consultar")), contextlib.redirect_stdout(io.StringIO()):
+            tracker.run_live(conn, watch, "2026-12-10")        # segunda ejecución del mismo día: no gasta
+        self.assertEqual(tracker.serp_used(conn, "2026-12-10"), 2)
+
+    def test_tope_mensual_y_tope_por_ejecucion(self):
+        watch = [{**self.WATCH, "id": f"W{i}"} for i in range(6)]
+        calls, conn = self.calls_run(watch, cap=200, preload=198)
+        self.assertEqual(len(calls), 2); self.assertEqual(tracker.serp_used(conn, "2026-12-10"), 200)
+        for kw, n in (({"run_cap": 3}, 3), ({"cap": 0}, 0)):
+            conn.close(); os.remove(tracker.DB_PATH)                      # BD limpia para cada caso
+            calls, conn = self.calls_run(watch, **kw)
+            self.assertEqual(len(calls), n)
+
+    def test_mes_nuevo_reinicia_el_contador(self):
+        calls, conn = self.calls_run([self.WATCH], preload=200)
+        self.assertEqual(calls, [])                      # diciembre ya gastó el tope
+        with mock.patch.object(tracker, "SERPAPI_KEY", "K"), mock.patch.object(tracker, "SERP_MONTHLY_CAP", 200), \
+                mock.patch.object(tracker, "fetch_live", return_value=({"cheapest": {"price_eur": 1.0}, "comfortable": None, "level": None, "typical": []}, False)), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(tracker.run_live(conn, [self.WATCH], "2027-01-02"), 1)
+
+    def test_fallo_cuenta_como_busqueda_y_error_fatal_detiene(self):
+        conn = tracker.init_db(); calls = []
+        def fake(w):
+            calls.append(w["id"]); return None, w["id"] == "W1"
+        watch = [{**self.WATCH, "id": f"W{i}"} for i in range(4)]
+        with mock.patch.object(tracker, "SERPAPI_KEY", "K"), mock.patch.object(tracker, "fetch_live", side_effect=fake), contextlib.redirect_stdout(io.StringIO()):
+            tracker.run_live(conn, watch, "2026-12-10")
+        self.assertEqual(calls, ["W0", "W1"]); self.assertEqual(tracker.serp_used(conn, "2026-12-10"), 2)
+
+    def test_sin_clave_no_consulta(self):
+        conn = tracker.init_db()
+        with mock.patch.object(tracker, "SERPAPI_KEY", ""), mock.patch.object(tracker.requests, "get", side_effect=AssertionError("no debe consultar")):
+            self.assertEqual(tracker.run_live(conn, [self.WATCH], "2026-12-10"), 0)
+
+    ROUTE = {"id": "BCN-EZE", "origin": "BCN", "dest": "EZE", "date": "2027-01-03", "label": "BCN a EZE", "target": 650}
+
+    def run_main(self, payload, price=480.0, key="K"):
+        sent, out = [], io.StringIO()
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", "T"), mock.patch.object(tracker, "SERPAPI_KEY", key), mock.patch.object(tracker, "load_routes", return_value=[self.ROUTE]), \
+                mock.patch.object(tracker, "load_live_watch", return_value=[self.WATCH]), mock.patch.object(tracker.os.path, "exists", return_value=True), mock.patch.object(tracker, "fetch_price", return_value=price), \
+                mock.patch.object(tracker, "fetch_calendar", return_value=None), mock.patch.object(tracker.requests, "get", return_value=Resp(200, payload)), \
+                mock.patch.object(tracker, "send_telegram", side_effect=sent.append), contextlib.redirect_stdout(out):
+            tracker.main()
+        return sent, out.getvalue(), json.loads(Path("data/prices.json").read_text())
+
+    def test_main_el_precio_real_manda_sobre_la_cache_y_se_publica(self):
+        sent, out, j = self.run_main(serp_payload((612, ["Iberia"], 1, 900), (700, ["LATAM"], 0, 700)))
+        r = j["routes"][0]
+        self.assertEqual((r["price_eur"], r["source"]), (612.0, "vivo"))         # la caché decía 480
+        self.assertEqual(len(j["live"]), 1)
+        L = j["live"][0]
+        self.assertEqual((L["id"], L["price_eur"], L["samples"], L["cheapest"]["airlines"], L["level"], L["typical"]), ("BCN-EZE-L", 612.0, 1, ["Iberia"], "low", [600.0, 750.0]))
+        self.assertEqual(j["live_meta"], {"month": L["day"][:7], "used": 1, "cap": tracker.SERP_MONTHLY_CAP, "enabled": True})
+        self.assertIn("1 con precio real en vivo", out); self.assertIn("SerpApi: 1 búsquedas en esta ejecución", out)
+        self.assertTrue(any("PRECIO OBJETIVO" in m and "precio real" in m and "612" in m for m in sent))
+        self.assertNotIn("K\"", out)
+
+    def test_sin_live_watch_se_vigilan_los_primeros_tramos_de_monitor_routes(self):
+        routes = [{"id": f"R{i}", "origin": "BCN", "dest": "EZE", "date": "2027-01-0%d" % (i + 1), "label": "x"} for i in range(6)]
+        routes.insert(1, {**routes[0], "id": "AIR", "airline": "IB"}); routes.insert(0, {**routes[0], "id": "OLD", "date": "2020-01-01"})
+        w = tracker.auto_live_watch(routes, "2026-12-17")
+        self.assertEqual([x["id"] for x in w], ["L-R0", "L-R1", "L-R2", "L-R3"]); self.assertEqual(w[0]["date"], "2027-01-01")
+
+    def test_main_sin_live_watch_json_usa_el_automatico(self):
+        calls = []
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", "T"), mock.patch.object(tracker, "SERPAPI_KEY", "K"), mock.patch.object(tracker, "load_routes", return_value=[self.ROUTE]), \
+                mock.patch.object(tracker, "fetch_price", return_value=None), mock.patch.object(tracker, "fetch_calendar", return_value=None), \
+                mock.patch.object(tracker.requests, "get", side_effect=lambda *a, **k: calls.append(k["params"]["departure_id"]) or Resp(200, serp_payload((612, ["Iberia"], 0, 700)))), \
+                mock.patch.object(tracker, "send_telegram"), contextlib.redirect_stdout(io.StringIO()):
+            tracker.main()
+        self.assertEqual(calls, ["BCN"]); j = json.loads(Path("data/prices.json").read_text())
+        self.assertEqual((j["routes"][0]["source"], j["live"][0]["id"]), ("vivo", "L-BCN-EZE"))
+
+    def test_main_sin_clave_funciona_como_antes(self):
+        sent, out, j = self.run_main(serp_payload((612, ["Iberia"], 0, 900)), key="")
+        self.assertEqual((j["routes"][0]["price_eur"], j["routes"][0]["source"]), (480.0, "dia"))
+        self.assertEqual((j["live"], j["live_meta"]["enabled"], j["live_meta"]["used"]), ([], False, 0))
+        self.assertIn("sin SERPAPI_KEY", out)
+
+    def test_main_si_falla_serpapi_usa_la_cache(self):
+        sent, out, j = self.run_main(serp_payload(error="sin resultados"))
+        self.assertEqual((j["routes"][0]["price_eur"], j["routes"][0]["source"]), (480.0, "dia")); self.assertEqual(j["live"], [])
 
 
 class SafeLabelTests(unittest.TestCase):

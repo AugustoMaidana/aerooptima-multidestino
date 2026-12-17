@@ -22,6 +22,7 @@ La versión actual aparece en la cabecera y en el pie de la web (también la del
 - 💾 Guardar / 📂 Abrir: copia de seguridad del viaje en un archivo `.json`.
 - 🎯 Precio objetivo por ruta (campo `target` en `monitor_routes.json`) con aviso de Telegram, y 📊 resumen semanal por Telegram.
 - 🧩 Combinador de fechas ida + vuelta (la pareja de días más barata con tu estancia) y 🚦 semáforo comprar / esperar por ruta y mes.
+- ✈️ Precios reales en vivo (opcional): con el secreto `SERPAPI_KEY` el monitor consulta Google Flights (SerpApi) para el día exacto de los 4 primeros tramos, con tope mensual de búsquedas (`SERPAPI_MONTHLY_CAP`, 200 por defecto) y aerolínea/escalas/duración en la web. Sin clave no cambia nada.
 - 📌 Mínimo mensual: el monitor guarda cada día el precio más barato del mes de cada ruta (tabla `monthly`), con P20 y aviso de Telegram por mínimo nuevo.
 - 🗓 Agenda mensual con las fechas de los próximos viajes (guardados y en pantalla).
 - 🗂 Mis viajes: hasta 30 viajes con nombre en el navegador, con autoguardado; el monitor vigila los vuelos de todos (y varios meses del calendario por ruta, opción `months` en `monitor_routes.json`).

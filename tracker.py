@@ -9,8 +9,9 @@ from datetime import date as _date, datetime, timedelta, timezone
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
+SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.14.2"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.15.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -23,6 +24,22 @@ MIN_SAVING_PCT = 5
 _t0 = time.monotonic()
 _rate_limited = False
 
+SERP_URL = "https://serpapi.com/search"
+LIVE_WATCH_PATH = "live_watch.json"
+MAX_LIVE = 8                  # tramos vigilados en vivo (como máximo)
+AUTO_LIVE = 4                 # sin live_watch.json: los primeros tramos de monitor_routes.json (el viaje abierto en la web va primero)
+SERP_RUN_CAP = 8              # búsquedas máximas por ejecución
+SERP_DEADLINE_S = 150         # tiempo máximo total consultando SerpApi en una ejecución
+
+
+def _int_env(name, default, lo, hi):
+    try:
+        return max(lo, min(hi, int(os.getenv(name, ""))))
+    except ValueError:
+        return default
+
+
+SERP_MONTHLY_CAP = _int_env("SERPAPI_MONTHLY_CAP", 200, 0, 250)   # tope mensual de búsquedas (el plan gratuito da 250)
 MIN_SAMPLES = 5  # mediciones minimas para calcular el percentil 20
 DB_PATH = "flights_history.db"
 JSON_PATH = "data/prices.json"
@@ -130,6 +147,8 @@ def init_db():
     """)
     conn.execute("CREATE TABLE IF NOT EXISTS target_alerts (key TEXT PRIMARY KEY, price REAL, best_day TEXT, day TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
+    conn.execute("CREATE TABLE IF NOT EXISTS serp_usage (day TEXT PRIMARY KEY, n INTEGER)")
+    conn.execute("CREATE TABLE IF NOT EXISTS live_prices (day TEXT, id TEXT, price_eur REAL, detail TEXT, PRIMARY KEY (day, id))")
     conn.commit()
     return conn
 
@@ -149,8 +168,8 @@ def track_targets(conn, routes, calendar, exact_prices, today):
     for r in routes:
         t = targets.get((r["origin"], r["dest"]))
         got = exact_prices.get(r["id"])
-        if t and got and got[1] == "dia" and not r.get("airline"):
-            seen["R:" + r["id"]] = (got[0], r["date"], f"{r['origin']} → {r['dest']} · día {r['date']}", t)
+        if t and got and got[1] in ("dia", "vivo") and not r.get("airline"):
+            seen["R:" + r["id"]] = (got[0], r["date"], f"{r['origin']} → {r['dest']} · día {r['date']}" + (" · precio real" if got[1] == "vivo" else ""), t)
     for c in calendar:
         t = targets.get((c["origin"], c["dest"]))
         fresh = bool(c.get("trend")) and c["trend"][-1][0] == today
@@ -176,7 +195,8 @@ def target_alert_text(hits):
         lines.append(f"• *{h['label']}*: *{h['price']:.0f} €* el `{h['day']}` (objetivo {h['target']:.0f} €)")
     if len(hits) > 10:
         lines.append(f"… y {len(hits) - 10} más")
-    lines.append("_Precio en caché: confirma en Google Flights antes de comprar._")
+    lines.append("_Precio en caché o real (Google Flights): confírmalo antes de comprar._" if any("precio real" in h["label"] for h in hits)
+                 else "_Precio en caché: confirma en Google Flights antes de comprar._")
     return "\n".join(lines)
 
 
@@ -534,6 +554,195 @@ def send_telegram(text):
         print(f"Telegram: error de red ({type(e).__name__})")
 
 
+
+# ---------------------------------------------------------------------------------------------------------------
+# PRECIOS EN VIVO (Google Flights vía SerpApi): precio real del día exacto de unos pocos tramos, con tope de búsquedas
+# ---------------------------------------------------------------------------------------------------------------
+TIME_RE = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$")
+
+
+def load_live_watch(path=LIVE_WATCH_PATH, today=None):
+    """Tramos a vigilar en vivo (live_watch.json). Validación estricta; ignora fechas pasadas; máximo MAX_LIVE."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return []
+    if not isinstance(data, list):
+        return []
+    out, ids = [], set()
+    for x in data[:MAX_LIVE]:
+        if not isinstance(x, dict):
+            continue
+        i, o, d, dt = x.get("id"), x.get("origin"), x.get("dest"), x.get("date")
+        if not (isinstance(i, str) and ID_RE.match(i) and i not in ids and isinstance(o, str) and IATA_RE.match(o)
+                and isinstance(d, str) and IATA_RE.match(d) and o != d and valid_date(dt)):
+            continue
+        if today and dt < today:
+            continue
+        w = {"id": i, "origin": o, "dest": d, "date": dt, "label": safe_label(x.get("label"), f"{o} → {d}")}
+        st = x.get("stops")
+        if isinstance(st, int) and not isinstance(st, bool) and st in (0, 1, 2):
+            w["stops"] = st
+        ids.add(i)
+        out.append(w)
+    return out
+
+
+def auto_live_watch(routes, today):
+    """Por defecto se vigilan en vivo los primeros AUTO_LIVE tramos de monitor_routes.json (sin filtro de aerolínea y con fecha futura)."""
+    out = []
+    for r in routes:
+        if len(out) >= AUTO_LIVE:
+            break
+        if r.get("airline") or r["date"] < today:
+            continue
+        out.append({"id": ("L-" + r["id"])[:40], "origin": r["origin"], "dest": r["dest"], "date": r["date"], "label": r["label"]})
+    return out
+
+
+def live_options(resp):
+    """De la respuesta de SerpApi saca (el más barato, el más cómodo). Cómodo = como mucho 1 escala, sin escala nocturna,
+    escalas de ≤ 6 h y duración ≤ 1,5 × la del vuelo más corto; es el más barato que cumple eso."""
+    flights = []
+    if not isinstance(resp, dict):
+        return None, None
+    for k in ("best_flights", "other_flights"):
+        for f in resp.get(k) or []:
+            if not isinstance(f, dict):
+                continue
+            try:
+                price = float(f.get("price"))
+            except (TypeError, ValueError):
+                continue
+            segs = [sg for sg in (f.get("flights") or []) if isinstance(sg, dict)]
+            if not (0 < price < 100000) or not segs:
+                continue
+            lay = [l for l in (f.get("layovers") or []) if isinstance(l, dict)]
+            dur = f.get("total_duration")
+            dur = int(dur) if isinstance(dur, (int, float)) and not isinstance(dur, bool) and 0 < dur < 10000 else None
+            lays = [l.get("duration") for l in lay if isinstance(l.get("duration"), (int, float)) and not isinstance(l.get("duration"), bool)]
+            dep = (segs[0].get("departure_airport") or {}).get("time") if isinstance(segs[0].get("departure_airport"), dict) else None
+            arr = (segs[-1].get("arrival_airport") or {}).get("time") if isinstance(segs[-1].get("arrival_airport"), dict) else None
+            airlines = []
+            for sg in segs:
+                a = safe_label(sg.get("airline"), "")[:40]
+                if a and a not in airlines:
+                    airlines.append(a)
+            flights.append({
+                "price_eur": round(price, 2), "stops": len(segs) - 1, "duration_min": dur,
+                "airlines": airlines[:3], "dep": dep if isinstance(dep, str) and TIME_RE.match(dep) else "",
+                "arr": arr if isinstance(arr, str) and TIME_RE.match(arr) else "",
+                "overnight": any(l.get("overnight") is True for l in lay), "max_layover": int(max(lays)) if lays else 0,
+            })
+    if not flights:
+        return None, None
+    cheapest = min(flights, key=lambda x: (x["price_eur"], x["duration_min"] or 10**6))
+    durs = [x["duration_min"] for x in flights if x["duration_min"]]
+    shortest = min(durs) if durs else None
+    ok = [x for x in flights if x["stops"] <= 1 and not x["overnight"] and x["max_layover"] <= 360
+          and (shortest is None or (x["duration_min"] and x["duration_min"] <= shortest * 1.5))]
+    comfy = min(ok, key=lambda x: (x["price_eur"], x["duration_min"] or 10**6)) if ok else None
+    if comfy is cheapest:
+        comfy = None
+    for x in (cheapest, comfy):
+        if x:
+            x.pop("overnight", None)
+            x.pop("max_layover", None)
+    return cheapest, comfy
+
+
+def fetch_live(w):
+    """Una búsqueda en SerpApi (Google Flights, solo ida). Devuelve (resultado o None, fatal). fatal = clave rechazada o límite (429)."""
+    params = {"engine": "google_flights", "departure_id": w["origin"], "arrival_id": w["dest"], "outbound_date": w["date"], "type": "2",
+              "currency": "EUR", "hl": "es", "adults": "1", "api_key": SERPAPI_KEY}
+    if "stops" in w:
+        params["stops"] = str(w["stops"] + 1)       # SerpApi: 1 = solo directos, 2 = ≤ 1 escala, 3 = ≤ 2 escalas
+    try:
+        r = requests.get(SERP_URL, params=params, timeout=45)
+    except Exception as e:
+        print(f"{w['id']}: SerpApi no respondió ({type(e).__name__})")      # nunca se imprime la URL: lleva la clave
+        return None, False
+    if r.status_code in (401, 403):
+        print("SerpApi: clave rechazada (revisa el secreto SERPAPI_KEY); se detienen las consultas en vivo")
+        return None, True
+    if r.status_code == 429:
+        print("SerpApi: límite de peticiones (429); se detienen las consultas en vivo")
+        return None, True
+    if r.status_code != 200:
+        print(f"{w['id']}: SerpApi HTTP {r.status_code}")
+        return None, False
+    try:
+        data = r.json()
+    except ValueError:
+        print(f"{w['id']}: respuesta de SerpApi no válida")
+        return None, False
+    if isinstance(data, dict) and data.get("error"):
+        print(f"{w['id']} {w['date']}: SerpApi sin resultados ({safe_label(data.get('error'), 'sin detalle')[:80]})")
+        return None, False
+    cheapest, comfy = live_options(data)
+    if cheapest is None:
+        print(f"{w['id']} {w['date']}: sin vuelos en la respuesta de Google Flights")
+        return None, False
+    pi = data.get("price_insights") if isinstance(data, dict) and isinstance(data.get("price_insights"), dict) else {}
+    level = pi.get("price_level") if pi.get("price_level") in ("low", "typical", "high") else None
+    rng = pi.get("typical_price_range")
+    typical = [round(float(v), 2) for v in rng[:2] if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v < 100000] if isinstance(rng, list) else []
+    return {"cheapest": cheapest, "comfortable": comfy, "level": level, "typical": typical}, False
+
+
+def serp_used(conn, today):
+    return conn.execute("SELECT COALESCE(SUM(n), 0) FROM serp_usage WHERE day LIKE ?", (today[:7] + "%",)).fetchone()[0]
+
+
+def run_live(conn, watch, today):
+    """Consulta en vivo los tramos vigilados que aún no se midieron hoy, respetando el tope mensual y el de la ejecución.
+    Cada intento cuenta como búsqueda (también si falla), así nunca se pasa del tope. Devuelve el número de búsquedas hechas."""
+    if not SERPAPI_KEY or not watch:
+        return 0
+    used, sent, t0 = serp_used(conn, today), 0, time.monotonic()
+    for w in watch:
+        if conn.execute("SELECT 1 FROM live_prices WHERE day = ? AND id = ?", (today, w["id"])).fetchone():
+            continue                                    # una medición por día y tramo (la segunda ejecución del día no gasta)
+        if used >= SERP_MONTHLY_CAP or sent >= SERP_RUN_CAP:
+            print(f"SerpApi: tope alcanzado ({used}/{SERP_MONTHLY_CAP} este mes, {sent}/{SERP_RUN_CAP} en esta ejecución); no se consultan más tramos")
+            break
+        if time.monotonic() - t0 > SERP_DEADLINE_S:
+            print("SerpApi: tiempo máximo de la ejecución alcanzado")
+            break
+        used += 1
+        sent += 1
+        conn.execute("INSERT INTO serp_usage (day, n) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1", (today,))
+        conn.commit()
+        res, fatal = fetch_live(w)
+        if res:
+            conn.execute("INSERT OR REPLACE INTO live_prices (day, id, price_eur, detail) VALUES (?, ?, ?, ?)",
+                         (today, w["id"], res["cheapest"]["price_eur"], json.dumps({k: res[k] for k in ("cheapest", "comfortable", "level", "typical")}, ensure_ascii=False)))
+            conn.commit()
+        if fatal:
+            break
+    return sent
+
+
+def live_summary(conn, watch, today):
+    """Resumen para prices.json: última medición de cada tramo vigilado y su historial de precios."""
+    out = []
+    for w in watch:
+        rows = conn.execute("SELECT day, price_eur, detail FROM live_prices WHERE id = ? ORDER BY day DESC LIMIT 90", (w["id"],)).fetchall()[::-1]
+        if not rows:
+            continue
+        try:
+            d = json.loads(rows[-1][2])
+        except ValueError:
+            continue
+        vals = [r[1] for r in rows]
+        out.append({"id": w["id"], "label": w["label"], "origin": w["origin"], "dest": w["dest"], "date": w["date"],
+                    "day": rows[-1][0], "price_eur": rows[-1][1], "min_eur": min(vals), "samples": len(vals),
+                    "cheapest": d.get("cheapest"), "comfortable": d.get("comfortable"), "level": d.get("level"), "typical": d.get("typical") or [],
+                    "history": [[r[0], r[1]] for r in rows]})
+    return out
+
+
 def main():
     global _t0, _rate_limited, _area_calls
     _t0, _rate_limited, _area_calls = time.monotonic(), False, 0
@@ -571,10 +780,26 @@ def main():
         if isinstance(p, (int, float)) and 0 < p < 100000:
             exact_prices[r["id"]] = (float(p), "calendario")
 
+    # Precio REAL de Google Flights (SerpApi) para los tramos de live_watch.json: manda sobre el de la caché
+    watch = (load_live_watch(today=now[:10]) if os.path.exists(LIVE_WATCH_PATH) else []) or auto_live_watch(routes_all, now[:10])
+    searches = run_live(conn, watch, now[:10])
+    for w in watch:
+        row = conn.execute("SELECT price_eur FROM live_prices WHERE day = ? AND id = ?", (now[:10], w["id"])).fetchone()
+        if not row:
+            continue
+        for r in routes_all:
+            if not r.get("airline") and (r["origin"], r["dest"], r["date"]) == (w["origin"], w["dest"], w["date"]):
+                exact_prices[r["id"]] = (float(row[0]), "vivo")
+
     n_ok = sum(1 for v in exact_prices.values() if v[1] == "dia")
     n_cal = sum(1 for v in exact_prices.values() if v[1] == "calendario")
+    n_live = sum(1 for v in exact_prices.values() if v[1] == "vivo")
     print(f"Resumen: {len(routes_all)} rutas · {n_ok} con precio del día exacto · {n_cal} con precio tomado del calendario del mes · "
-          f"{len(routes_all) - n_ok - n_cal} sin datos · {len(calendar)} calendarios mensuales")
+          f"{n_live} con precio real en vivo · {len(routes_all) - n_ok - n_cal - n_live} sin datos · {len(calendar)} calendarios mensuales")
+    if SERPAPI_KEY:
+        print(f"SerpApi: {searches} búsquedas en esta ejecución · {serp_used(conn, now[:10])}/{SERP_MONTHLY_CAP} este mes · {len(watch)} tramos vigilados")
+    else:
+        print("SerpApi: sin SERPAPI_KEY, no se consultan precios en vivo")
 
     for r in routes_all:
         got = exact_prices.get(r["id"])
@@ -628,7 +853,7 @@ def main():
                 f"• Precio visto: *{price:.2f} €*{umbral}\n"
                 f"• Mediciones: {len(sorted_all)}\n"
                 f"• [Verificar en Google Flights]({gflights})\n"
-                f"_Precio en caché de Aviasales: confirma antes de comprar._"
+                f"{'_Precio real de Google Flights (vía SerpApi): confírmalo antes de pagar._' if source == 'vivo' else '_Precio en caché de Aviasales: confirma antes de comprar._'}"
             )
             send_telegram(msg)
 
@@ -645,8 +870,11 @@ def main():
     new_alerts = window_alerts(routes_now, calendar, previous_calendar)
     if new_alerts:
         send_telegram(alert_text(new_alerts))
+    live = live_summary(conn, watch, now[:10])
+    live_meta = {"month": now[:7], "used": serp_used(conn, now[:10]), "cap": SERP_MONTHLY_CAP, "enabled": bool(SERPAPI_KEY)}
     with open(JSON_PATH, "w", encoding="utf-8") as f:
-        json.dump({"updated_at": now, "tracker_version": VERSION, "routes": latest_summary, "calendar": calendar, "monthly": monthly}, f, indent=2, ensure_ascii=False)
+        json.dump({"updated_at": now, "tracker_version": VERSION, "routes": latest_summary, "calendar": calendar, "monthly": monthly,
+                   "live": live, "live_meta": live_meta}, f, indent=2, ensure_ascii=False)
 
     conn.close()
 

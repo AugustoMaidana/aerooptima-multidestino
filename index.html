@@ -370,6 +370,13 @@
   <div id="monitorList" class="mt-3 grid sm:grid-cols-3 gap-3"></div>
 </section>
 
+<section id="liveSection" class="card p-5 hidden" aria-labelledby="liveTitle">
+  <h2 id="liveTitle" class="font-extrabold text-lg">✈️ Precios reales hoy (Google Flights)</h2>
+  <p class="text-xs text-slate-500 mt-1">Precio real del día exacto de tus primeros tramos, consultado por el monitor una vez al día (con un tope mensual de búsquedas). A diferencia de la caché de Aviasales, incluye aerolínea, escalas y duración. Confirma siempre antes de pagar: el precio puede cambiar.</p>
+  <div id="liveList" class="mt-3 grid gap-3" style="grid-template-columns:minmax(0,1fr)"></div>
+  <div id="liveMeta" class="text-xs text-slate-500 mt-2"></div>
+</section>
+
 <section id="calendarSection" class="card p-5 hidden">
   <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-extrabold text-lg">📅 Calendario de precios: ¿qué día sale más barato?</h2>
     <label class="text-xs font-bold flex items-center gap-2" for="calFlex">Flexibilidad ±<span id="calFlexN">3</span> días <input id="calFlex" type="range" min="0" max="10" value="3" oninput="state.flex=+this.value;$('calFlexN').textContent=this.value;renderCalendar()"></label></div>
@@ -421,6 +428,6 @@
 </main>
 <footer class="text-center text-xs text-slate-400 pb-8 px-4">AeroOptima · Los precios son orientativos (caché de Aviasales/Travelpayouts o manuales). Verifica siempre antes de comprar.<div id="verInfo" class="mt-1 opacity-80"></div></footer>
 <div id="toast" class="toast"></div>
-<script src="app.js?v=1.14.2"></script>
+<script src="app.js?v=1.15.0"></script>
 </body>
 </html>
