@@ -910,6 +910,16 @@ class LiveTests(InDir):
             tracker.run_live(conn, watch, "2026-12-10")
         self.assertEqual(calls, ["W0", "W1"]); self.assertEqual(tracker.serp_used(conn, "2026-12-10"), 2)
 
+    def test_un_tramo_sin_resultados_no_se_reintenta_el_mismo_dia(self):
+        conn = tracker.init_db(); calls = []
+        def fake(w):
+            calls.append(w["id"]); return None, False
+        with mock.patch.object(tracker, "SERPAPI_KEY", "K"), mock.patch.object(tracker, "fetch_live", side_effect=fake), contextlib.redirect_stdout(io.StringIO()):
+            tracker.run_live(conn, [self.WATCH], "2026-12-10")
+            tracker.run_live(conn, [self.WATCH], "2026-12-10")        # segunda ejecución del día: no gasta otra búsqueda
+            tracker.run_live(conn, [self.WATCH], "2026-12-11")        # al día siguiente sí lo vuelve a intentar
+        self.assertEqual(calls, ["BCN-EZE-L", "BCN-EZE-L"]); self.assertEqual(tracker.serp_used(conn, "2026-12-11"), 2)
+
     def test_sin_clave_no_consulta(self):
         conn = tracker.init_db()
         with mock.patch.object(tracker, "SERPAPI_KEY", ""), mock.patch.object(tracker.requests, "get", side_effect=AssertionError("no debe consultar")):

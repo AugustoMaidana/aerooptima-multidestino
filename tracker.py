@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.15.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.15.1"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -148,6 +148,7 @@ def init_db():
     conn.execute("CREATE TABLE IF NOT EXISTS target_alerts (key TEXT PRIMARY KEY, price REAL, best_day TEXT, day TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS serp_usage (day TEXT PRIMARY KEY, n INTEGER)")
+    conn.execute("CREATE TABLE IF NOT EXISTS live_fail (day TEXT, id TEXT, PRIMARY KEY (day, id))")
     conn.execute("CREATE TABLE IF NOT EXISTS live_prices (day TEXT, id TEXT, price_eur REAL, detail TEXT, PRIMARY KEY (day, id))")
     conn.commit()
     return conn
@@ -702,8 +703,9 @@ def run_live(conn, watch, today):
         return 0
     used, sent, t0 = serp_used(conn, today), 0, time.monotonic()
     for w in watch:
-        if conn.execute("SELECT 1 FROM live_prices WHERE day = ? AND id = ?", (today, w["id"])).fetchone():
-            continue                                    # una medición por día y tramo (la segunda ejecución del día no gasta)
+        if conn.execute("SELECT 1 FROM live_prices WHERE day = ? AND id = ?", (today, w["id"])).fetchone() or \
+                conn.execute("SELECT 1 FROM live_fail WHERE day = ? AND id = ?", (today, w["id"])).fetchone():
+            continue                                    # una búsqueda por día y tramo, con o sin resultado (la 2.ª ejecución del día no gasta)
         if used >= SERP_MONTHLY_CAP or sent >= SERP_RUN_CAP:
             print(f"SerpApi: tope alcanzado ({used}/{SERP_MONTHLY_CAP} este mes, {sent}/{SERP_RUN_CAP} en esta ejecución); no se consultan más tramos")
             break
@@ -718,6 +720,9 @@ def run_live(conn, watch, today):
         if res:
             conn.execute("INSERT OR REPLACE INTO live_prices (day, id, price_eur, detail) VALUES (?, ?, ?, ?)",
                          (today, w["id"], res["cheapest"]["price_eur"], json.dumps({k: res[k] for k in ("cheapest", "comfortable", "level", "typical")}, ensure_ascii=False)))
+            conn.commit()
+        elif not fatal:
+            conn.execute("INSERT OR REPLACE INTO live_fail (day, id) VALUES (?, ?)", (today, w["id"]))
             conn.commit()
         if fatal:
             break
