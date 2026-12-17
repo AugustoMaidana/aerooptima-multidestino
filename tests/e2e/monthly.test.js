@@ -13,6 +13,14 @@ const open = async (monthly, calendar = [cal()], opts = {}) => { const a = await
 const line = p => p.evaluate(() => { const e = [...document.querySelectorAll('#calendarList .text-xs')].find(x => x.textContent.includes('Mínimo del mes')); return e ? e.textContent : null; });
 
 describe('Seguimiento del mínimo mensual (web)', () => {
+  test('días de otro aeropuerto de la ciudad: aviso en la tarjeta y marca en el mínimo; datos hostiles se descartan', async () => {
+    const a = await open([mon()], [cal({ area: ['2027-01-11', '2027-02-30', '<img src=x onerror=alert(1)>', 7, null] })]);
+    const t = await line(a.page); assert.match(t, /aeropuerto cercano/);
+    const note = await a.page.evaluate(() => document.querySelector('#calendarList').textContent);
+    assert.match(note, /1 día\(s\) de este mes salen de otro aeropuerto/); assert.equal(await a.page.locator('#calendarList img').count(), 0);
+    assert.deepEqual(a.errors, []); await a.ctx.close();
+    const b = await open([mon()], [cal()]); assert.doesNotMatch(await b.page.evaluate(() => document.querySelector('#calendarList').textContent), /otro aeropuerto/); await b.ctx.close();
+  });
   test('muestra el mínimo del mes con su día, el récord y la evolución', async () => {
     const a = await open([mon()]); const t = await line(a.page);
     assert.match(t, /562 €.*11\/01\/2027/); assert.match(t, /récord 562 €/); assert.match(t, /-3\.1 %/); assert.match(t, /2\/5 mediciones/);
@@ -45,7 +53,7 @@ describe('Seguimiento del mínimo mensual (web)', () => {
     for (const m of [bad, 'no es lista', { a: 1 }, null]) {
       const a = await open(m); assert.equal(await a.page.evaluate(() => window.__x), undefined);
       assert.equal(await a.page.evaluate(() => document.querySelectorAll('#calendarList img, #calendarList script').length), 0);
-      assert.ok(await a.page.evaluate(() => state.monthly.length <= 24)); assert.deepEqual(a.errors, []); await a.ctx.close();
+      assert.ok(await a.page.evaluate(() => state.monthly.length <= 40)); assert.deepEqual(a.errors, []); await a.ctx.close();
     }
   });
   test('móvil (375 px) sin desbordamiento y en oscuro se ve', async () => {

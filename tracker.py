@@ -10,7 +10,7 @@ TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 
-VERSION = "1.14.1"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.14.2"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -331,7 +331,14 @@ def fetch_price(route):
 
 
 CALENDAR_SCHEMA = 2       # sube cuando cambia el significado de los datos del calendario (descarta lo anterior)
-MAX_CALENDARS = 24      # consultas de calendario por ejecución (una por ruta + mes)
+MAX_CALENDARS = 40      # consultas de calendario por ejecución (una por ruta + mes)
+MAX_AREA_CALLS = 40     # consultas extra a aeropuertos de la misma ciudad (solo cuando el calendario sale escaso)
+SPARSE_DAYS = 10        # un mes con menos días con precio se completa con la ciudad/área
+# Aeropuertos de una misma ciudad o área metropolitana → código de área de Aviasales
+AREAS = {"EZE": "BUE", "AEP": "BUE", "GRU": "SAO", "CGH": "SAO", "VCP": "SAO", "GIG": "RIO", "SDU": "RIO",
+         "LHR": "LON", "LGW": "LON", "STN": "LON", "LTN": "LON", "CDG": "PAR", "ORY": "PAR", "FCO": "ROM", "CIA": "ROM",
+         "MXP": "MIL", "LIN": "MIL", "BGY": "MIL", "JFK": "NYC", "EWR": "NYC", "LGA": "NYC", "HND": "TYO", "NRT": "TYO"}
+_area_calls = 0
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MONTH_RE = re.compile(r"^\d{4}-\d{2}$")
 
@@ -367,6 +374,34 @@ def fetch_calendar(origin, dest, month):
     except Exception as e:
         print(f"Calendario {origin}-{dest} {month}: error ({type(e).__name__})")
         return None
+
+
+def area_variants(origin, dest):
+    """Pares (origen, destino) con el código de área de la ciudad, distintos del original."""
+    o2, d2 = AREAS.get(origin, origin), AREAS.get(dest, dest)
+    out = []
+    for pair in ((o2, dest), (origin, d2), (o2, d2)):
+        if pair != (origin, dest) and pair[0] != pair[1] and pair not in out:
+            out.append(pair)
+    return out
+
+
+def fetch_calendar_area(origin, dest, month, days):
+    """Completa un calendario escaso con los días que la caché tiene para la ciudad/área (p. ej. EZE → BUE = EZE + AEP).
+    Nunca pisa un día ya conocido del aeropuerto pedido. Devuelve {día: precio} de los días añadidos."""
+    global _area_calls
+    extra = {}
+    if len(days or {}) >= SPARSE_DAYS:
+        return extra
+    for o2, d2 in area_variants(origin, dest):
+        if _area_calls >= MAX_AREA_CALLS:
+            break
+        _area_calls += 1
+        got = fetch_calendar(o2, d2, month) or {}
+        for day, p in got.items():
+            if day not in (days or {}) and (day not in extra or p < extra[day]):
+                extra[day] = p
+    return extra
 
 
 def exact_window(routes, known, flex):
@@ -412,6 +447,9 @@ def build_calendar(routes, previous, today, known=None, flex=None):
     out = []
     for k in keys[:MAX_CALENDARS]:
         days = fetch_calendar(*k)
+        extra = fetch_calendar_area(*k, days) if TRAVELPAYOUTS_TOKEN else {}
+        if extra:
+            days = {**extra, **(days or {})}       # los días del aeropuerto pedido mandan sobre los del área
         old = prev.get(k) or {}
         ex = exact.get(k) or {}
         if days is None:
@@ -428,6 +466,8 @@ def build_calendar(routes, previous, today, known=None, flex=None):
         trend = [t for t in ((old.get("trend") if old.get("v") == CALENDAR_SCHEMA else None) or []) if isinstance(t, list) and len(t) == 2 and t[0] != today]
         trend.append([today, round(median, 2)])
         entry = {"v": CALENDAR_SCHEMA, "origin": k[0], "dest": k[1], "month": k[2], "days": days, "trend": trend[-60:]}
+        if extra:
+            entry["area"] = sorted(extra)            # días que vienen de otro aeropuerto de la misma ciudad
         if ex:
             entry["exact"] = ex
         out.append(entry)
@@ -495,8 +535,8 @@ def send_telegram(text):
 
 
 def main():
-    global _t0, _rate_limited
-    _t0, _rate_limited = time.monotonic(), False
+    global _t0, _rate_limited, _area_calls
+    _t0, _rate_limited, _area_calls = time.monotonic(), False, 0
     os.makedirs("data", exist_ok=True)
     conn = init_db()
     now = datetime.now(timezone.utc).isoformat()

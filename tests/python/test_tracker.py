@@ -581,6 +581,39 @@ class MainFlowTests(InDir):
                 tracker.main()
         return sent
 
+    def test_calendario_escaso_se_completa_con_el_area_de_la_ciudad(self):
+        r = {"id": "X-1", "origin": "EZE", "dest": "RES", "date": "2027-03-12", "label": "t"}
+        def fake(o, d, m):
+            return {("EZE", "RES"): {"2027-03-12": 300.0}, ("BUE", "RES"): {"2027-03-12": 250.0, "2027-03-20": 260.0}}.get((o, d))
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", "T"), mock.patch.object(tracker, "load_routes", return_value=[r]), \
+                mock.patch.object(tracker, "fetch_price", return_value=None), mock.patch.object(tracker, "fetch_calendar", side_effect=fake), \
+                mock.patch.object(tracker, "send_telegram"), contextlib.redirect_stdout(io.StringIO()):
+            tracker.main()
+        c = json.loads(Path("data/prices.json").read_text())["calendar"][0]
+        self.assertEqual(c["days"], {"2027-03-12": 300.0, "2027-03-20": 260.0})   # el día del aeropuerto pedido no se pisa
+        self.assertEqual(c["area"], ["2027-03-20"])
+
+    def test_calendario_completo_no_consulta_el_area(self):
+        days = {f"2027-03-{d:02d}": 100.0 + d for d in range(1, 13)}
+        calls = []
+        def fake(o, d, m):
+            calls.append((o, d)); return days
+        r = {"id": "X-1", "origin": "EZE", "dest": "RES", "date": "2027-03-12", "label": "t"}
+        with mock.patch.object(tracker, "TRAVELPAYOUTS_TOKEN", "T"), mock.patch.object(tracker, "load_routes", return_value=[r]), \
+                mock.patch.object(tracker, "fetch_price", return_value=None), mock.patch.object(tracker, "fetch_calendar", side_effect=fake), \
+                mock.patch.object(tracker, "send_telegram"), contextlib.redirect_stdout(io.StringIO()):
+            tracker.main()
+        self.assertEqual(set(calls), {("EZE", "RES")})
+
+    def test_area_variants(self):
+        self.assertEqual(tracker.area_variants("GRU", "BCN"), [("SAO", "BCN")])
+        self.assertEqual(tracker.area_variants("BCN", "EZE"), [("BCN", "BUE")])
+        self.assertEqual(tracker.area_variants("EZE", "GRU"), [("BUE", "GRU"), ("EZE", "SAO"), ("BUE", "SAO")])
+        self.assertEqual(tracker.area_variants("RES", "ASU"), [])
+
+    def test_hasta_40_calendarios_por_ejecucion(self):
+        self.assertEqual(tracker.MAX_CALENDARS, 40)
+
     def monthly(self):
         return json.loads(Path("data/prices.json").read_text())["monthly"]
 
