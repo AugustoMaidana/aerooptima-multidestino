@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-17T13:57:08.835389+00:00",
-  "tracker_version": "1.15.0",
+  "updated_at": "2026-12-17T14:19:17.582552+00:00",
+  "tracker_version": "1.15.1",
   "routes": [
     {
       "id": "BCN-EZE",
@@ -11,8 +11,12 @@
       "price_eur": 781.0,
       "source": "vivo",
       "p20_eur": null,
-      "samples": 1,
+      "samples": 2,
       "history": [
+        [
+          "2026-12-17",
+          781.0
+        ],
         [
           "2026-12-17",
           781.0
@@ -28,10 +32,14 @@
       "price_eur": 187.0,
       "source": "dia",
       "p20_eur": 187.0,
-      "samples": 5,
+      "samples": 6,
       "history": [
         [
           "2026-12-16",
+          187.0
+        ],
+        [
+          "2026-12-17",
           187.0
         ],
         [
@@ -720,7 +728,7 @@
   ],
   "live_meta": {
     "month": "2026-12",
-    "used": 4,
+    "used": 7,
     "cap": 200,
     "enabled": true
   }
