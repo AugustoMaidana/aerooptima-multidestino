@@ -1,4 +1,4 @@
-const APP_VERSION = '1.15.4', APP_DATE = '2026-12-17';   // súbela junto con package.json y tracker.py (un test lo comprueba)
+const APP_VERSION = '1.16.0', APP_DATE = '2026-12-17';   // súbela junto con package.json y tracker.py (un test lo comprueba)
 /* ===== Aeropuertos / ciudades: código|ciudad|país|lat|lon ===== */
 const AP_RAW = `BCN|Barcelona|España|41.30|2.08;MAD|Madrid|España|40.47|-3.56;VLC|Valencia|España|39.49|-0.48;AGP|Málaga|España|36.67|-4.50;SVQ|Sevilla|España|37.42|-5.90;BIO|Bilbao|España|43.30|-2.91;PMI|Palma de Mallorca|España|39.55|2.74;LPA|Gran Canaria|España|27.93|-15.39;TFN|Tenerife Norte|España|28.48|-16.34;IBZ|Ibiza|España|38.87|1.37;LIS|Lisboa|Portugal|38.77|-9.13;OPO|Oporto|Portugal|41.24|-8.68;LHR|Londres Heathrow|Reino Unido|51.47|-0.45;LGW|Londres Gatwick|Reino Unido|51.15|-0.18;MAN|Mánchester|Reino Unido|53.35|-2.27;EDI|Edimburgo|Reino Unido|55.95|-3.37;DUB|Dublín|Irlanda|53.43|-6.25;CDG|París|Francia|49.01|2.55;ORY|París Orly|Francia|48.72|2.38;NCE|Niza|Francia|43.66|7.22;LYS|Lyon|Francia|45.73|5.08;AMS|Ámsterdam|Países Bajos|52.31|4.76;BRU|Bruselas|Bélgica|50.90|4.48;FRA|Fráncfort|Alemania|50.03|8.57;MUC|Múnich|Alemania|48.35|11.79;BER|Berlín|Alemania|52.36|13.50;HAM|Hamburgo|Alemania|53.63|9.99;ZRH|Zúrich|Suiza|47.46|8.55;GVA|Ginebra|Suiza|46.24|6.11;VIE|Viena|Austria|48.11|16.57;PRG|Praga|Chequia|50.10|14.26;WAW|Varsovia|Polonia|52.17|20.97;BUD|Budapest|Hungría|47.44|19.26;FCO|Roma|Italia|41.80|12.24;MXP|Milán Malpensa|Italia|45.63|8.72;VCE|Venecia|Italia|45.51|12.35;NAP|Nápoles|Italia|40.89|14.29;ATH|Atenas|Grecia|37.94|23.94;IST|Estambul|Turquía|41.26|28.74;CPH|Copenhague|Dinamarca|55.62|12.66;ARN|Estocolmo|Suecia|59.65|17.92;OSL|Oslo|Noruega|60.19|11.10;HEL|Helsinki|Finlandia|60.32|24.96;KEF|Reikiavik|Islandia|63.99|-22.61;SVO|Moscú|Rusia|55.97|37.41;DXB|Dubái|EAU|25.25|55.36;AUH|Abu Dabi|EAU|24.43|54.65;DOH|Doha|Catar|25.27|51.61;TLV|Tel Aviv|Israel|32.01|34.88;CAI|El Cairo|Egipto|30.12|31.41;CMN|Casablanca|Marruecos|33.37|-7.59;RAK|Marrakech|Marruecos|31.61|-8.04;ALG|Argel|Argelia|36.69|3.22;TUN|Túnez|Túnez|36.85|10.23;DKR|Dakar|Senegal|14.74|-17.49;ACC|Acra|Ghana|5.61|-0.17;LOS|Lagos|Nigeria|6.58|3.32;ADD|Adís Abeba|Etiopía|8.98|38.80;NBO|Nairobi|Kenia|-1.32|36.93;DAR|Dar es Salaam|Tanzania|-6.88|39.20;JNB|Johannesburgo|Sudáfrica|-26.14|28.25;CPT|Ciudad del Cabo|Sudáfrica|-33.97|18.60;LAD|Luanda|Angola|-8.86|13.23;DEL|Delhi|India|28.56|77.10;BOM|Bombay|India|19.09|72.87;BLR|Bangalore|India|13.20|77.71;CMB|Colombo|Sri Lanka|7.18|79.88;BKK|Bangkok|Tailandia|13.69|100.75;HKT|Phuket|Tailandia|8.11|98.32;SIN|Singapur|Singapur|1.36|103.99;KUL|Kuala Lumpur|Malasia|2.75|101.71;CGK|Yakarta|Indonesia|-6.13|106.66;DPS|Bali|Indonesia|-8.75|115.17;MNL|Manila|Filipinas|14.51|121.02;SGN|Ho Chi Minh|Vietnam|10.82|106.65;HAN|Hanói|Vietnam|21.22|105.81;HKG|Hong Kong|China|22.31|113.91;PEK|Pekín|China|40.08|116.58;PVG|Shanghái|China|31.14|121.81;CAN|Cantón|China|23.39|113.30;TPE|Taipéi|Taiwán|25.08|121.23;ICN|Seúl|Corea del Sur|37.46|126.44;NRT|Tokio Narita|Japón|35.77|140.39;HND|Tokio Haneda|Japón|35.55|139.78;KIX|Osaka|Japón|34.43|135.24;SYD|Sídney|Australia|-33.95|151.18;MEL|Melbourne|Australia|-37.67|144.84;BNE|Brisbane|Australia|-27.38|153.12;PER|Perth|Australia|-31.94|115.97;AKL|Auckland|Nueva Zelanda|-37.01|174.79;NAN|Nadi|Fiyi|-17.76|177.44;PPT|Papeete|Polinesia Francesa|-17.56|-149.61;HNL|Honolulu|EE. UU.|21.32|-157.92;JFK|Nueva York JFK|EE. UU.|40.64|-73.78;EWR|Nueva York Newark|EE. UU.|40.69|-74.17;BOS|Boston|EE. UU.|42.36|-71.01;IAD|Washington|EE. UU.|38.95|-77.46;ATL|Atlanta|EE. UU.|33.64|-84.43;MIA|Miami|EE. UU.|25.80|-80.29;MCO|Orlando|EE. UU.|28.43|-81.31;ORD|Chicago|EE. UU.|41.98|-87.90;DFW|Dallas|EE. UU.|32.90|-97.04;IAH|Houston|EE. UU.|29.98|-95.34;DEN|Denver|EE. UU.|39.86|-104.67;LAS|Las Vegas|EE. UU.|36.08|-115.15;LAX|Los Ángeles|EE. UU.|33.94|-118.41;SFO|San Francisco|EE. UU.|37.62|-122.38;SEA|Seattle|EE. UU.|47.45|-122.31;YYZ|Toronto|Canadá|43.68|-79.63;YUL|Montreal|Canadá|45.47|-73.74;YVR|Vancouver|Canadá|49.19|-123.18;MEX|Ciudad de México|México|19.44|-99.07;CUN|Cancún|México|21.04|-86.87;GDL|Guadalajara|México|20.52|-103.31;HAV|La Habana|Cuba|22.99|-82.41;SJU|San Juan|Puerto Rico|18.44|-66.00;SDQ|Santo Domingo|Rep. Dominicana|18.43|-69.67;PUJ|Punta Cana|Rep. Dominicana|18.57|-68.36;PTY|Panamá|Panamá|9.07|-79.38;SJO|San José|Costa Rica|9.99|-84.21;GUA|Guatemala|Guatemala|14.58|-90.53;BOG|Bogotá|Colombia|4.70|-74.15;MDE|Medellín|Colombia|6.16|-75.42;CTG|Cartagena|Colombia|10.44|-75.51;UIO|Quito|Ecuador|-0.14|-78.49;GYE|Guayaquil|Ecuador|-2.16|-79.88;LIM|Lima|Perú|-12.02|-77.11;CUZ|Cusco|Perú|-13.54|-71.94;LPB|La Paz|Bolivia|-16.51|-68.19;VVI|Santa Cruz (Bolivia)|Bolivia|-17.64|-63.14;CCS|Caracas|Venezuela|10.60|-66.99;SCL|Santiago de Chile|Chile|-33.39|-70.79;PUQ|Punta Arenas|Chile|-53.00|-70.85;ASU|Asunción|Paraguay|-25.24|-57.52;MVD|Montevideo|Uruguay|-34.84|-56.03;EZE|Buenos Aires Ezeiza|Argentina|-34.82|-58.54;AEP|Buenos Aires Aeroparque|Argentina|-34.56|-58.42;COR|Córdoba|Argentina|-31.32|-64.21;MDZ|Mendoza|Argentina|-32.83|-68.80;ROS|Rosario|Argentina|-32.90|-60.78;IGR|Iguazú|Argentina|-25.74|-54.47;RES|Resistencia|Argentina|-27.45|-59.06;CNQ|Corrientes|Argentina|-27.45|-58.76;SLA|Salta|Argentina|-24.86|-65.49;TUC|Tucumán|Argentina|-26.84|-65.10;BRC|Bariloche|Argentina|-41.15|-71.16;USH|Ushuaia|Argentina|-54.84|-68.31;FTE|El Calafate|Argentina|-50.28|-72.05;GRU|São Paulo Guarulhos|Brasil|-23.43|-46.47;CGH|São Paulo Congonhas|Brasil|-23.63|-46.66;GIG|Río de Janeiro|Brasil|-22.81|-43.25;BSB|Brasilia|Brasil|-15.87|-47.92;SSA|Salvador de Bahía|Brasil|-12.91|-38.33;REC|Recife|Brasil|-8.13|-34.92;FOR|Fortaleza|Brasil|-3.78|-38.53;POA|Porto Alegre|Brasil|-29.99|-51.17;FLN|Florianópolis|Brasil|-27.67|-48.55;CWB|Curitiba|Brasil|-25.53|-49.18;IGU|Foz do Iguaçu|Brasil|-25.60|-54.49;MAO|Manaos|Brasil|-3.04|-60.05`;
 const AP = {}; AP_RAW.split(';').forEach(s => { const [c, n, p, la, lo] = s.split('|'); AP[c] = { code: c, city: n, country: p, c: [+lo, +la] }; });
@@ -247,13 +247,14 @@ function computeIt(it) {
     it[dir].legs.forEach((l, i) => {
       const date = addDays(cur, l.dayOffset || 0); cur = date;
       const from = nodes[i], to = nodes[i + 1], prev = i > 0 ? it[dir].stops[i - 1] : null, next = i < it[dir].stops.length ? it[dir].stops[i] : null;
-      const mon = l.mode === 'flight' && !l.edited ? monitorFor(from, to, date) : null;
-      const price = mon ? mon.price_eur : l.price;
+      const pk = l.mode === 'flight' && !l.edited ? pickFor(from, to, date) : null;       // vuelo elegido en el Plan de vuelos
+      const mon = l.mode === 'flight' && !l.edited && !pk ? monitorFor(from, to, date) : null;
+      const price = pk ? pk.price : mon ? mon.price_eur : l.price;
       const stay = next ? (next.fee * P + (next.kind === 'stop' ? next.hotel * next.nights * rooms : 0)) : 0;
       const bags = l.bagFee * t.bags, ground = l.ground * P, tickets = price * P;
       const hrs = l.hours + l.wait, risk = (prev && l.sep && !(prev.kind === 'stop' && prev.nights > 0)) ? 1 : 0;
       const money = (tickets + bags + ground + stay) / P;
-      const info = { dir, i, leg: l, from, to, date, price, mon, tickets, bags, ground, stay, hrs, risk, money, score: money + hrs * state.tv + risk * state.rv, next, prev };
+      const info = { dir, i, leg: l, from, to, date, price, mon, pk, tickets, bags, ground, stay, hrs, risk, money, score: money + hrs * state.tv + risk * state.rv, next, prev };
       res.legs.push(info); res.tickets += tickets; res.bags += bags; res.ground += ground; res.stay += stay; res.hours += hrs; res.risk += risk;
       if (prev && l.sep && l.wait < state.mct && !(prev.kind === 'stop' && prev.nights > 0)) res.warns.push(`Margen corto (${num(l.wait)} h) en ${nm(from)} con billetes separados: si el anterior se retrasa pierdes el siguiente.`);
       if (!AP[from] || !AP[to]) res.warns.push(`Falta elegir una ciudad válida en ${nm(from)} → ${nm(to)}.`);
@@ -269,7 +270,7 @@ function computeIt(it) {
 let LIST = [];
 function recalc(skipEditor) {
   LIST = model.its.map((it, k) => Object.assign(computeIt(it), { k, color: colorOf(k) })).sort((a, b) => a.score - b.score);
-  renderHeader(); renderCards(); persist(); scheduleHeavy();
+  renderHeader(); renderCards(); renderPlan(); persist(); scheduleHeavy();
 }
 /* Lo costoso (gráficas, mapa, laboratorio) se agrupa en un único frame aunque cambies varios datos seguidos */
 let heavyQueued = false;
@@ -554,7 +555,14 @@ function cleanLive(l) {
     cheapest: opt(x.cheapest), comfy: opt(x.comfortable), level: ['low', 'typical', 'high'].includes(x.level) ? x.level : '',
     typical: (Array.isArray(x.typical) ? x.typical : []).filter(price).slice(0, 2),
     gh: (Array.isArray(x.google_history) ? x.google_history : []).slice(-90).filter(h => Array.isArray(h) && ISO.test(h[0]) && price(h[1])).map(h => [h[0], h[1]]),
-    history: (Array.isArray(x.history) ? x.history : []).slice(-90).filter(h => Array.isArray(h) && ISO.test(h[0]) && price(h[1])).map(h => [h[0], h[1]]) })).filter(x => x.cheapest);
+    history: (Array.isArray(x.history) ? x.history : []).slice(-90).filter(h => Array.isArray(h) && ISO.test(h[0]) && price(h[1])).map(h => [h[0], h[1]]),
+    url: typeof x.url === 'string' && /^https:\/\/www\.google\.com\/travel\/flights[^\s"'<>]{0,600}$/.test(x.url) ? x.url : '',
+    options: (Array.isArray(x.options) ? x.options : []).slice(0, 8).map(o => { o = O(o); if (!price(o.price_eur) || typeof o.id !== 'string' || !/^[A-Z0-9|]{1,80}$/.test(o.id)) return null;
+      const segs = (Array.isArray(o.segs) ? o.segs : []).slice(0, 6).map(s => { s = O(s); return { n: typeof s.n === 'string' && /^[A-Z0-9]{2} ?\d{1,4}[A-Z]?$/.test(s.n) ? s.n : '', a: typeof s.a === 'string' ? s.a.slice(0, 40) : '', from: IATA.test(s.from) ? s.from : '', to: IATA.test(s.to) ? s.to : '', dep: T.test(s.dep) ? s.dep : '', arr: T.test(s.arr) ? s.arr : '' }; });
+      if (!segs.length) return null;
+      const lays = (Array.isArray(o.layovers) ? o.layovers : []).slice(0, 5).map(l => { l = O(l); return { id: IATA.test(l.id) ? l.id : '', min: Number.isFinite(l.min) && l.min > 0 && l.min < 3000 ? Math.round(l.min) : 0, night: l.night === true }; });
+      return { id: o.id, price: o.price_eur, stops: segs.length - 1, dur: Number.isFinite(o.duration_min) && o.duration_min > 0 && o.duration_min < 10000 ? Math.round(o.duration_min) : null,
+        segs, lays, bag: typeof o.bag === 'string' ? o.bag.slice(0, 60) : '', comfy: o.comfy === true }; }).filter(Boolean) })).filter(x => x.cheapest);
 }
 function cleanLiveMeta(m) { m = O(m); const n = (v, hi) => Number.isInteger(v) && v >= 0 && v <= hi ? v : null; return n(m.used, 100000) == null || n(m.cap, 100000) == null || !/^\d{4}-\d{2}$/.test(m.month) ? null : { used: m.used, cap: m.cap, month: m.month, enabled: m.enabled === true }; }
 /* Seguimiento del mínimo mensual (lo calcula el monitor: el día más barato del mes en la caché, una medición por día) */
@@ -652,6 +660,89 @@ function ghInfo(x) {
   const near = pct <= 5, txt = `Últimos ${g.length} días: mínimo ${eur(lo)} el ${toDMY(g[iLo][0])}, máximo ${eur(hi)}; hoy ${eur(now)} (${near ? 'cerca del mínimo' : '+' + Math.round(pct) + ' % sobre el mínimo'})`;
   return `<div class="text-xs mt-2"><b>📈 Historial de Google (${g.length} días):</b> mínimo <b>${eur(lo)}</b> el ${esc(toDMY(g[iLo][0]))} · máximo ${eur(hi)} · hoy <b>${eur(now)}</b> ${near ? '<b class="text-emerald-600">(cerca del mínimo)</b>' : `<b class="text-amber-700">(+${Math.round(pct)} % sobre el mínimo)</b>`}${jump ? ` · <b>subió de ${eur(jump.from)} a ${eur(jump.to)} el ${esc(toDMY(jump.day))}</b>` : ''}</div>
     <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="live-spark" role="img" aria-label="${esc(txt)}"><polyline points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/><circle cx="${last[0]}" cy="${last[1]}" r="2.6" fill="#ef4444"/></svg>`;
+}
+/* ===== Plan de vuelos: elegir un vuelo real por tramo y ver el plan completo ===== */
+const PICKS_KEY = 'aerooptima.picks';
+function loadPicks() {
+  const out = {}; try { Object.entries(O(JSON.parse(localStorage.getItem(PICKS_KEY) || '{}'))).slice(0, 80).forEach(([k, v]) => { if (/^[A-Z]{3}-[A-Z]{3}-\d{4}-\d{2}-\d{2}$/.test(k) && typeof v === 'string' && /^[A-Z0-9|]{1,80}$/.test(v)) out[k] = v; }); } catch (e) { /* almacenamiento ilegible */ }
+  return out;
+}
+state.picks = loadPicks(); state.planAltId = (() => { try { const v = localStorage.getItem('aerooptima.planAlt'); return /^[A-Za-z0-9_-]{1,12}$/.test(v || '') ? v : null; } catch (e) { return null; } })();
+const liveFor = (o, d, date) => state.live.find(x => x.origin === o && x.dest === d && x.date === date) || null;
+function pickFor(o, d, date) {
+  const id = (state.picks || {})[`${o}-${d}-${date}`]; if (!id) return null;
+  const lv = liveFor(o, d, date), op = lv && lv.options.find(p => p.id === id);
+  return op ? { opt: op, live: lv, price: op.price } : null;
+}
+function pickFlight(o, d, date, id) {
+  if (!/^[A-Z]{3}$/.test(o) || !/^[A-Z]{3}$/.test(d) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || typeof id !== 'string') return;
+  const key = `${o}-${d}-${date}`, lv = liveFor(o, d, date); if (!lv || !lv.options.some(p => p.id === id)) return;
+  if (state.picks[key] === id) delete state.picks[key]; else { if (Object.keys(state.picks).length >= 80 && !state.picks[key]) return toast('Demasiadas selecciones guardadas'); state.picks[key] = id; }
+  try { localStorage.setItem(PICKS_KEY, JSON.stringify(state.picks)); } catch (e) { toast('No se pudo guardar: almacenamiento lleno'); }
+  recalc(); toast(state.picks[key] ? 'Vuelo elegido: el total se ha recalculado' : 'Selección quitada');
+}
+function setPlanAlt(id) { if (typeof id !== 'string' || !model.its.some(x => x.id === id)) return; state.planAltId = id; try { localStorage.setItem('aerooptima.planAlt', id); } catch (e) { /* sin almacenamiento */ } renderPlan(); }
+const hmin = m => m == null ? '?' : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
+function bagEs(s) {
+  if (/checked bag.*fee|baggage for a fee.*checked/i.test(s)) return 'maleta facturada de pago';
+  if (/carry-on.*fee/i.test(s)) return 'equipaje de mano de pago';
+  if (/checked bag.*(included|free)|free checked/i.test(s)) return 'maleta facturada incluida';
+  if (/bag|baggage/i.test(s)) return 'equipaje: confirma en la aerolínea';
+  return '';
+}
+function optText(o) {
+  const f = o.segs[0], l = o.segs[o.segs.length - 1], day = f.dep && l.arr ? Math.round((Date.parse(l.arr.slice(0, 10)) - Date.parse(f.dep.slice(0, 10))) / 864e5) : 0;
+  const airl = [...new Set(o.segs.map(s => s.a).filter(Boolean))].join(' + ') || 'Aerolínea sin datos', nums = o.segs.map(s => s.n).filter(Boolean).join(' + ');
+  return { airl, nums, hours: f.dep && l.arr ? `${f.dep.slice(11)} → ${l.arr.slice(11)}${day > 0 ? ' (+' + day + ')' : ''}` : '',
+    stops: o.stops === 0 ? 'directo' : `${o.stops} escala${o.stops > 1 ? 's' : ''}${o.lays.length ? ' (' + o.lays.map(x => `${x.id ? nm(x.id) : '?'} ${hmin(x.min)}${x.night ? ' nocturna' : ''}`).join(', ') + ')' : ''}`, bag: bagEs(o.bag) };
+}
+function planCur() {   // la alternativa del plan queda fijada aunque al elegir vuelos cambie el ranking
+  let c = LIST.find(x => x.it.id === state.planAltId);
+  if (!c) { c = LIST[0]; if (c) state.planAltId = c.it.id; }
+  return c;
+}
+function planText(cur) {
+  const P = T().pax, L = [`PLAN DE VUELOS · ${cur.it.name} · ${P} pasajero${P > 1 ? 's' : ''}`]; let n = 0, tot = 0;
+  cur.legs.forEach(l => {
+    const lab = `${l.dir === 'ida' ? 'Ida' : 'Vuelta'} ${toDMY(l.date)} · ${nm(l.from)} → ${nm(l.to)}`;
+    if (l.leg.mode !== 'flight') return L.push(`${lab}: ${MODES[l.leg.mode][1]} · ${eur(l.price)} por persona`);
+    if (l.pk) { const t = optText(l.pk.opt); n++; tot += l.pk.price * P; L.push(`${lab}: ${t.airl} ${t.nums} · ${t.hours} · ${hmin(l.pk.opt.dur)} · ${t.stops} · ${eur(l.pk.price)} por persona${t.bag ? ' · ' + t.bag : ''}`); }
+    else L.push(`${lab}: ⚠️ sin elegir`);
+  });
+  L.push(`Vuelos elegidos: ${n} de ${cur.legs.filter(l => l.leg.mode === 'flight').length} · billetes elegidos ${eur(tot)} · total del viaje (billetes, maletas, traslados, hotel) ${eur(cur.total)}`);
+  L.push('Precios de Google Flights consultados por el monitor: confirma el precio final antes de comprar.'); return L.join('\n');
+}
+function copyPlan() { const txt = planText(planCur()); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Plan copiado'), () => prompt('Copia el plan:', txt)); }
+function renderPlan() {
+  const sec = $('sec-plan'); if (!sec) return;
+  if (!LIST.length) return sec.classList.add('hidden');
+  sec.classList.remove('hidden');
+  const cur = planCur(), P = T().pax, flights = cur.legs.filter(l => l.leg.mode === 'flight'), picked = flights.filter(l => l.pk);
+  $('planAlt').innerHTML = LIST.map(x => `<option value="${esc(x.it.id)}"${x.it === cur.it ? ' selected' : ''}>${esc(x.it.name)} · ${eur(x.total)}</option>`).join('');
+  const body = cur.legs.map(l => {
+    const title = `<div class="font-extrabold text-sm">${l.dir === 'ida' ? 'Ida' : 'Vuelta'} · ${MODES[l.leg.mode][0]} ${esc(nm(l.from))} → ${esc(nm(l.to))} · ${esc(toDMY(l.date))}</div>`;
+    const card = (extra, inner) => `<div class="rounded-xl border border-slate-200 p-3"><div class="plan-leg">${title}${extra}</div>${inner}</div>`;
+    if (l.leg.mode !== 'flight') return card('', `<div class="text-xs mt-1">${esc(MODES[l.leg.mode][1])} · ${eur(l.price)} por persona (precio manual)</div>`);
+    const lv = liveFor(l.from, l.to, l.date), url = lv && lv.url ? lv.url : gf(l.from, l.to, l.date);
+    const open = `<a class="underline text-xs" href="${esc(url)}" target="_blank" rel="noopener noreferrer">abrir en Google Flights</a>`;
+    if (!lv || !lv.options.length) return card(open, `<div class="text-xs mt-1 text-amber-700">⚠️ Sin precios reales para este tramo y fecha${l.mon ? ` (el monitor tiene ${eur(l.mon.price_eur)} de caché)` : ''}. Búscalo en Google Flights y escribe su precio en «2 · Alternativas».</div>`);
+    const old = Math.round((Date.now() - Date.parse(lv.day + 'T00:00:00Z')) / 864e5), cheap = Math.min(...lv.options.map(o => o.price)), fast = Math.min(...lv.options.map(o => o.dur || 1e9));
+    const stale = state.picks[`${l.from}-${l.to}-${l.date}`] && !l.pk;
+    const opts = lv.options.map(o => { const t = optText(o), sel = l.pk && l.pk.opt.id === o.id;
+      return `<button type="button" class="plan-opt${sel ? ' sel' : ''}" aria-pressed="${sel}" onclick="pickFlight('${l.from}','${l.to}','${esc(l.date)}','${esc(o.id)}')" title="${sel ? 'Quitar esta elección' : 'Elegir este vuelo para este tramo'}">
+        <span class="plan-price">${eur(o.price)}</span><span class="plan-main"><b>${esc(t.airl)}</b> ${esc(t.nums)} · ${esc(t.hours)} · ${esc(hmin(o.dur))} · ${esc(t.stops)}${t.bag ? ' · ' + esc(t.bag) : ''}</span>
+        <span class="plan-tags">${o.price === cheap ? '<i>💰 más barata</i>' : ''}${o.dur && o.dur === fast ? '<i>⏱ más rápida</i>' : ''}${o.comfy ? '<i>🛋 cómoda</i>' : ''}${sel ? '<i class="ok">✓ elegida</i>' : ''}</span></button>`; }).join('');
+    return card(`<span class="text-xs text-slate-500">precios del ${esc(toDMY(lv.day))}${old > 3 ? ' · <b class="text-amber-700">⚠️ antiguos</b>' : ''} · ${open}</span>`,
+      `${stale ? '<div class="text-xs text-amber-700 mt-1">La opción que elegiste ya no aparece en los precios actuales: elige otra.</div>' : ''}<div class="plan-opts mt-2">${opts}</div>${ghInfo(lv)}`);
+  }).join('');
+  const rows = cur.legs.map(l => { const t = l.pk ? optText(l.pk.opt) : null;
+    return `<tr><td style="text-align:left">${l.dir === 'ida' ? 'Ida' : 'Vuelta'} · ${esc(nm(l.from))} → ${esc(nm(l.to))}</td><td>${esc(toDMY(l.date))}</td><td style="text-align:left">${l.leg.mode !== 'flight' ? esc(MODES[l.leg.mode][1]) : t ? `${esc(t.airl)} ${esc(t.nums)}<br><span class="text-xs">${esc(t.hours)} · ${esc(t.stops)}${t.bag ? ' · ' + esc(t.bag) : ''}</span>` : '<b class="text-amber-700">⚠️ sin elegir</b>'}</td><td>${eur(l.price)}${P > 1 ? `<br><span class="text-xs">×${P} = ${eur(l.price * P)}</span>` : ''}</td></tr>`; }).join('');
+  $('planBody').innerHTML = body;
+  $('planSummary').innerHTML = `<div class="font-extrabold">Tu plan: ${picked.length} de ${flights.length} vuelos elegidos</div>
+    <div class="overflow-x-auto mt-2"><table class="tbl"><tr><th>Tramo</th><th>Fecha</th><th>Qué comprar</th><th>Precio por persona</th></tr>${rows}</table></div>
+    <div class="mt-2 text-sm">Billetes (${P} pasajero${P > 1 ? 's' : ''}): <b>${eur(cur.tickets)}</b> · maletas ${eur(cur.bags)} · traslados ${eur(cur.ground)} · hotel/escalas ${eur(cur.stay)} → <span class="text-lg font-extrabold">Total del viaje: ${eur(cur.total)}</span></div>
+    ${picked.length < flights.length ? '<div class="text-xs mt-1 text-amber-700">Faltan vuelos por elegir: el total usa el precio de caché o manual en esos tramos.</div>' : '<div class="text-xs mt-1 text-emerald-700">✅ Todos los vuelos elegidos: este es el plan que compraría.</div>'}
+    <div class="text-xs mt-1 text-slate-500">Antes de pagar confirma en la web de la aerolínea el precio final, el equipaje incluido y las condiciones de cambio. Los precios los consulta el monitor cada 2 días.</div>`;
 }
 function renderLive() {
   const sec = $('liveSection'); if (!sec) return;

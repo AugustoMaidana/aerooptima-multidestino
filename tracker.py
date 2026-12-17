@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.15.4"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.16.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -26,8 +26,9 @@ _rate_limited = False
 
 SERP_URL = "https://serpapi.com/search"
 LIVE_WATCH_PATH = "live_watch.json"
+LIVE_EVERY_DAYS = 2           # cada tramo se vuelve a consultar como pronto a los 2 días (los precios cambian despacio y así alcanza la cuota)
 MAX_LIVE = 8                  # tramos vigilados en vivo (como máximo)
-AUTO_LIVE = 4                 # sin live_watch.json: los primeros tramos de monitor_routes.json (el viaje abierto en la web va primero)
+AUTO_LIVE = 8                 # sin live_watch.json: los primeros tramos de monitor_routes.json (el viaje abierto en la web va primero)
 SERP_RUN_CAP = 8              # búsquedas máximas por ejecución
 SERP_DEADLINE_S = 240         # tiempo máximo total consultando SerpApi en una ejecución
 
@@ -148,6 +149,7 @@ def init_db():
     conn.execute("CREATE TABLE IF NOT EXISTS target_alerts (key TEXT PRIMARY KEY, price REAL, best_day TEXT, day TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS serp_usage (day TEXT PRIMARY KEY, n INTEGER)")
+    conn.execute("CREATE TABLE IF NOT EXISTS live_options (id TEXT PRIMARY KEY, day TEXT, options TEXT, url TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS live_fail (day TEXT, id TEXT, PRIMARY KEY (day, id))")
     conn.execute("CREATE TABLE IF NOT EXISTS live_prices (day TEXT, id TEXT, price_eur REAL, detail TEXT, PRIMARY KEY (day, id))")
     conn.commit()
@@ -590,6 +592,84 @@ def load_live_watch(path=LIVE_WATCH_PATH, today=None):
     return out
 
 
+FLIGHT_NO_RE = re.compile(r"^[A-Z0-9]{2} ?\d{1,4}[A-Z]?$")
+BAG_RE = re.compile(r"(checked|carry-on|baggage|bag)", re.I)
+
+
+def live_list(resp, limit=8):
+    """Opciones de vuelo reales de una respuesta de SerpApi, para elegir una por tramo: precio, vuelos (número, horas), escalas,
+    esperas, equipaje y marcas de «más barata», «más rápida» y «más cómoda». Máximo `limit`, ordenadas por precio."""
+    opts, seen = [], set()
+    if not isinstance(resp, dict):
+        return []
+    for k in ("best_flights", "other_flights"):
+        for f in resp.get(k) or []:
+            if not isinstance(f, dict):
+                continue
+            try:
+                price = float(f.get("price"))
+            except (TypeError, ValueError):
+                continue
+            segs = [sg for sg in (f.get("flights") or []) if isinstance(sg, dict)][:6]
+            if not (0 < price < 100000) or not segs:
+                continue
+            nums, out_segs = [], []
+            for sg in segs:
+                n = sg.get("flight_number")
+                n = n.strip().upper() if isinstance(n, str) and FLIGHT_NO_RE.match(n.strip().upper()) else ""
+                da, aa = sg.get("departure_airport"), sg.get("arrival_airport")
+                da, aa = (da if isinstance(da, dict) else {}), (aa if isinstance(aa, dict) else {})
+                fid, tid = da.get("id"), aa.get("id")
+                dep, arr = da.get("time"), aa.get("time")
+                nums.append(n)
+                out_segs.append({"n": n, "a": safe_label(sg.get("airline"), "")[:40],
+                                 "from": fid if isinstance(fid, str) and IATA_RE.match(fid) else "", "to": tid if isinstance(tid, str) and IATA_RE.match(tid) else "",
+                                 "dep": dep if isinstance(dep, str) and TIME_RE.match(dep) else "", "arr": arr if isinstance(arr, str) and TIME_RE.match(arr) else ""})
+            oid = "|".join(n.replace(" ", "") for n in nums if n) or ("P" + str(int(price)) + "S" + str(len(segs)))
+            if oid in seen:
+                continue
+            seen.add(oid)
+            lays = []
+            for l in [l for l in (f.get("layovers") or []) if isinstance(l, dict)][:5]:
+                m, lid = l.get("duration"), l.get("id")
+                lays.append({"id": lid if isinstance(lid, str) and IATA_RE.match(lid) else "",
+                             "min": int(m) if isinstance(m, (int, float)) and not isinstance(m, bool) and 0 < m < 3000 else 0, "night": l.get("overnight") is True})
+            dur = f.get("total_duration")
+            dur = int(dur) if isinstance(dur, (int, float)) and not isinstance(dur, bool) and 0 < dur < 10000 else None
+            bag = ""
+            for e in (f.get("extensions") or []) if isinstance(f.get("extensions"), list) else []:
+                if isinstance(e, str) and BAG_RE.search(e) and "emission" not in e.lower():
+                    bag = safe_label(e, "")[:60]
+                    break
+            opts.append({"id": oid[:80], "price_eur": round(price, 2), "stops": len(segs) - 1, "duration_min": dur, "segs": out_segs, "layovers": lays, "bag": bag})
+    if not opts:
+        return []
+    durs = [o["duration_min"] for o in opts if o["duration_min"]]
+    shortest = min(durs) if durs else None
+    for o in opts:
+        o["comfy"] = bool(o["stops"] <= 1 and not any(l["night"] or l["min"] > 360 for l in o["layovers"])
+                          and (shortest is None or (o["duration_min"] and o["duration_min"] <= shortest * 1.5)))
+    opts.sort(key=lambda o: (o["price_eur"], o["duration_min"] or 10**6))
+    chosen = opts[:limit - 2]
+    fast = min((o for o in opts if o["duration_min"]), key=lambda o: o["duration_min"], default=None)
+    comfy = next((o for o in opts if o["comfy"]), None)
+    for extra in (fast, comfy):
+        if extra and extra not in chosen and len(chosen) < limit:
+            chosen.append(extra)
+    for o in opts[limit - 2:]:
+        if len(chosen) >= limit:
+            break
+        if o not in chosen:
+            chosen.append(o)
+    chosen.sort(key=lambda o: (o["price_eur"], o["duration_min"] or 10**6))
+    return chosen
+
+
+def safe_gf_url(resp):
+    u = ((resp.get("search_metadata") or {}) if isinstance(resp, dict) and isinstance(resp.get("search_metadata"), dict) else {}).get("google_flights_url")
+    return u if isinstance(u, str) and u.startswith("https://www.google.com/travel/flights") and len(u) <= 700 and not re.search(r"\s", u) else ""
+
+
 def auto_live_watch(routes, today):
     """Por defecto se vigilan en vivo los primeros AUTO_LIVE tramos de monitor_routes.json (sin filtro de aerolínea y con fecha futura)."""
     out = []
@@ -703,7 +783,8 @@ def fetch_live(w):
     level = pi.get("price_level") if pi.get("price_level") in ("low", "typical", "high") else None
     rng = pi.get("typical_price_range")
     typical = [round(float(v), 2) for v in rng[:2] if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v < 100000] if isinstance(rng, list) else []
-    return {"cheapest": cheapest, "comfortable": comfy, "level": level, "typical": typical, "history": parse_google_history(pi)}, False
+    return {"cheapest": cheapest, "comfortable": comfy, "level": level, "typical": typical, "history": parse_google_history(pi),
+            "options": live_list(data), "url": safe_gf_url(data)}, False
 
 
 def serp_used(conn, today):
@@ -726,9 +807,10 @@ def run_live(conn, watch, today):
         return 0
     used, sent, t0 = serp_used(conn, today), 0, time.monotonic()
     for w in watch:
-        if conn.execute("SELECT 1 FROM live_prices WHERE day = ? AND id = ?", (today, w["id"])).fetchone() or \
+        recent = (_date.fromisoformat(today) - timedelta(days=LIVE_EVERY_DAYS - 1)).isoformat()
+        if conn.execute("SELECT 1 FROM live_prices WHERE day >= ? AND id = ?", (recent, w["id"])).fetchone() or \
                 conn.execute("SELECT 1 FROM live_fail WHERE day = ? AND id = ?", (today, w["id"])).fetchone():
-            continue                                    # una búsqueda por día y tramo, con o sin resultado (la 2.ª ejecución del día no gasta)
+            continue                                    # como mucho una búsqueda cada LIVE_EVERY_DAYS días por tramo (y una al día si no hubo resultados)
         if live_backoff(conn, w["id"], today):
             continue
         if used >= SERP_MONTHLY_CAP or sent >= SERP_RUN_CAP:
@@ -745,6 +827,8 @@ def run_live(conn, watch, today):
         if res:
             conn.execute("INSERT OR REPLACE INTO live_prices (day, id, price_eur, detail) VALUES (?, ?, ?, ?)",
                          (today, w["id"], res["cheapest"]["price_eur"], json.dumps({k: res.get(k) for k in ("cheapest", "comfortable", "level", "typical", "history")}, ensure_ascii=False)))
+            conn.execute("INSERT OR REPLACE INTO live_options (id, day, options, url) VALUES (?, ?, ?, ?)",
+                         (w["id"], today, json.dumps(res.get("options") or [], ensure_ascii=False), res.get("url") or ""))
             conn.commit()
         elif not fatal:
             conn.execute("INSERT OR REPLACE INTO live_fail (day, id) VALUES (?, ?)", (today, w["id"]))
@@ -766,7 +850,12 @@ def live_summary(conn, watch, today):
         except ValueError:
             continue
         vals = [r[1] for r in rows]
-        out.append({"id": w["id"], "label": w["label"], "origin": w["origin"], "dest": w["dest"], "date": w["date"],
+        orow = conn.execute("SELECT day, options, url FROM live_options WHERE id = ?", (w["id"],)).fetchone()
+        try:
+            options = json.loads(orow[1]) if orow and orow[0] == rows[-1][0] else []
+        except ValueError:
+            options = []
+        out.append({"options": options, "url": (orow[2] if orow and orow[0] == rows[-1][0] else ""), "id": w["id"], "label": w["label"], "origin": w["origin"], "dest": w["dest"], "date": w["date"],
                     "day": rows[-1][0], "price_eur": rows[-1][1], "min_eur": min(vals), "samples": len(vals),
                     "cheapest": d.get("cheapest"), "comfortable": d.get("comfortable"), "level": d.get("level"), "typical": d.get("typical") or [],
                     "google_history": d.get("history") or [],
@@ -815,7 +904,8 @@ def main():
     watch = (load_live_watch(today=now[:10]) if os.path.exists(LIVE_WATCH_PATH) else []) or auto_live_watch(routes_all, now[:10])
     searches = run_live(conn, watch, now[:10])
     for w in watch:
-        row = conn.execute("SELECT price_eur FROM live_prices WHERE day = ? AND id = ?", (now[:10], w["id"])).fetchone()
+        row = conn.execute("SELECT price_eur FROM live_prices WHERE day >= ? AND id = ? ORDER BY day DESC LIMIT 1",
+                           ((_date.fromisoformat(now[:10]) - timedelta(days=LIVE_EVERY_DAYS)).isoformat(), w["id"])).fetchone()
         if not row:
             continue
         for r in routes_all:

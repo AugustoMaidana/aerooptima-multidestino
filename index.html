@@ -185,6 +185,14 @@
     .lg-line { display:inline-block; width:2.4rem; height:0; border-top:3px solid #475569; vertical-align:middle; margin-right:.3rem; }
     .lg-line.dash { border-top-style:dashed; } .lg-line.dot { border-top-style:dotted; }
     .live-spark{display:block;width:100%;height:34px;margin-top:4px;color:#3b82f6}
+  .plan-leg { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.5rem; }
+  .plan-opts { display:grid; gap:.4rem; grid-template-columns:minmax(0,1fr); }
+  .plan-opt { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.1rem .7rem; text-align:left; width:100%; padding:.5rem .7rem; border:1px solid #cbd5e1; border-radius:.6rem; background:transparent; color:inherit; cursor:pointer; font-size:12px; }
+  .plan-opt:hover { border-color:#10b981; background:rgba(16,185,129,.07); } .plan-opt.sel { border:2px solid #10b981; background:rgba(16,185,129,.15); }
+  .plan-opt .plan-price { grid-row:span 2; font-size:1.15rem; font-weight:800; align-self:center; } .plan-opt .plan-main { overflow-wrap:anywhere; }
+  .plan-tags { display:flex; flex-wrap:wrap; gap:.3rem; } .plan-tags i { font-style:normal; font-size:11px; font-weight:700; padding:0 .4rem; border-radius:.4rem; border:1px solid #94a3b8; } .plan-tags i.ok { border-color:#10b981; background:rgba(16,185,129,.2); }
+  html.dark .plan-opt { border-color:#334155; } html.dark .plan-opt.sel { border-color:#10b981; }
+  .plan-sum { border:1px solid #10b981; border-radius:.75rem; padding:.7rem .9rem; background:rgba(16,185,129,.06); }
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -230,7 +238,7 @@
 </header>
 
 <nav class="navbar"><div class="max-w-6xl mx-auto px-4 py-2 flex gap-1 overflow-x-auto">
-  <a href="#sec-viaje">1 · Viaje</a><a href="#sec-alt">2 · Alternativas</a><a href="#sec-comp">3 · Comparativa</a><a href="#mapa">4 · Mapa</a><a href="#advancedPanel" onclick="if($('advancedPanel').classList.contains('hidden'))toggleAdvanced()">5 · Laboratorio</a>
+  <a href="#sec-viaje">1 · Viaje</a><a href="#sec-alt">2 · Alternativas</a><a href="#sec-comp">3 · Comparativa</a><a href="#sec-plan">✈️ Plan de vuelos</a><a href="#mapa">4 · Mapa</a><a href="#advancedPanel" onclick="if($('advancedPanel').classList.contains('hidden'))toggleAdvanced()">5 · Laboratorio</a>
   <a href="manual.html" target="_blank" class="ml-auto">📖 Manual</a>
 </div></nav>
 <main class="max-w-6xl mx-auto w-full px-4 -mt-4 pb-16 space-y-6">
@@ -328,6 +336,15 @@
     <div class="overflow-x-auto mt-2"><table id="searchTable" class="tbl"></table></div></div>
   <div id="monitorNote" class="text-xs text-slate-500 mb-3"></div>
   <div id="cards" class="space-y-4"></div>
+</section>
+
+<section id="sec-plan" class="card p-5 hidden" aria-labelledby="planTitle">
+  <div class="flex flex-wrap items-center justify-between gap-2"><h2 id="planTitle" class="font-extrabold text-xl">✈️ Plan de vuelos: elige qué comprar en cada tramo</h2>
+    <button type="button" class="btn pri" onclick="copyPlan()" title="Copia el plan de compra como texto">📋 Copiar plan</button></div>
+  <p class="text-xs text-slate-500 mt-1">Para cada tramo del viaje verás vuelos reales (precio, horas, escalas, equipaje) que consulta el monitor en Google Flights. Pulsa el que quieras comprar: el total del viaje se recalcula y abajo tienes el plan completo.</p>
+  <label class="text-xs font-bold flex flex-wrap items-center gap-2 mt-3" for="planAlt">Alternativa: <select id="planAlt" class="field" onchange="setPlanAlt(this.value)"></select></label>
+  <div id="planBody" class="mt-3 space-y-3"></div>
+  <div id="planSummary" class="plan-sum mt-4"></div>
 </section>
 
 <!-- GRÁFICAS -->
@@ -429,6 +446,6 @@
 </main>
 <footer class="text-center text-xs text-slate-400 pb-8 px-4">AeroOptima · Los precios son orientativos (caché de Aviasales/Travelpayouts o manuales). Verifica siempre antes de comprar.<div id="verInfo" class="mt-1 opacity-80"></div></footer>
 <div id="toast" class="toast"></div>
-<script src="app.js?v=1.15.4"></script>
+<script src="app.js?v=1.16.0"></script>
 </body>
 </html>

@@ -863,6 +863,57 @@ class LiveTests(InDir):
         sent, out, j = self.run_main(serp_payload((612, ["Iberia"], 1, 900)))
         self.assertEqual(j["live"][0]["google_history"], [["2026-11-25", 317.0], ["2026-11-26", 308.0], ["2026-12-03", 574.0], ["2026-12-17", 587.0]])
 
+    def real_payload(self):
+        def seg(n, a, f, t, dep, arr, **k):
+            return {"flight_number": n, "airline": a, "departure_airport": {"id": f, "time": dep}, "arrival_airport": {"id": t, "time": arr}, **k}
+        return {"search_metadata": {"google_flights_url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=ABC"},
+                "best_flights": [
+                    {"flights": [seg("TP 88", "Tap Air Portugal", "GRU", "LIS", "2027-02-03 23:15", "2027-02-04 12:10"), seg("TP 1036", "Tap Air Portugal", "LIS", "BCN", "2027-02-04 14:20", "2027-02-04 17:15")],
+                     "layovers": [{"duration": 130, "id": "LIS"}], "total_duration": 840, "price": 587, "extensions": ["Carbon emissions estimate: 700 kg", "Checked baggage for a fee"]},
+                    {"flights": [seg("AT 214", "Royal Air Maroc", "GRU", "CMN", "2027-02-03 00:25", "2027-02-03 12:20"), seg("AT 960", "Royal Air Maroc", "CMN", "BCN", "2027-02-03 15:00", "2027-02-03 18:10")],
+                     "layovers": [{"duration": 160, "id": "CMN"}], "total_duration": 825, "price": 610}],
+                "other_flights": [
+                    {"flights": [seg("UX 58", "Air Europa", "GRU", "MAD", "2027-02-03 15:05", "2027-02-04 05:10"), seg("UX 7701", "Air Europa", "MAD", "BCN", "2027-02-04 07:30", "2027-02-04 08:55")],
+                     "layovers": [{"duration": 140, "id": "MAD", "overnight": True}], "total_duration": 830, "price": 699},
+                    {"flights": [seg("UX 58", "Air Europa", "GRU", "MAD", "2027-02-03 15:05", "2027-02-04 05:10"), seg("UX 7701", "Air Europa", "MAD", "BCN", "2027-02-04 07:30", "2027-02-04 08:55")],
+                     "layovers": [{"duration": 140, "id": "MAD"}], "total_duration": 830, "price": 705}]}
+
+    def test_live_list_opciones_para_elegir(self):
+        o = tracker.live_list(self.real_payload())
+        self.assertEqual([x["price_eur"] for x in o], [587.0, 610.0, 699.0])             # la 4.ª repite los mismos vuelos: se descarta
+        a = o[0]
+        self.assertEqual((a["id"], a["stops"], a["duration_min"], a["bag"]), ("TP88|TP1036", 1, 840, "Checked baggage for a fee"))
+        self.assertEqual(a["segs"][0], {"n": "TP 88", "a": "Tap Air Portugal", "from": "GRU", "to": "LIS", "dep": "2027-02-03 23:15", "arr": "2027-02-04 12:10"})
+        self.assertEqual(a["layovers"], [{"id": "LIS", "min": 130, "night": False}])
+        self.assertEqual([x["comfy"] for x in o], [True, True, False])                      # la tercera tiene escala nocturna
+        self.assertEqual(tracker.safe_gf_url(self.real_payload()), "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=ABC")
+
+    def test_live_list_limite_y_datos_hostiles(self):
+        many = {"best_flights": [{"flights": [{"flight_number": f"IB {100 + i}", "airline": "Iberia"}], "price": 100 + i, "total_duration": 600 + i} for i in range(30)]}
+        o = tracker.live_list(many)
+        self.assertEqual(len(o), 8); self.assertEqual(o[0]["price_eur"], 100.0)
+        for bad in (None, [], "x", {}, {"best_flights": "no"}, {"best_flights": [None, 5, {"price": "x"}, {"price": 5}, {"price": 5, "flights": []}, {"price": -1, "flights": [{}]}, {"price": 1e9, "flights": [{}]}]}):
+            self.assertEqual(tracker.live_list(bad), [])
+        h = tracker.live_list({"best_flights": [{"price": 50, "flights": [{"flight_number": "<img onerror=1>", "airline": "<b>x*_`", "departure_airport": {"id": "<x>", "time": "ayer"}, "arrival_airport": 5}],
+                                                 "layovers": [None, {"duration": "x", "id": 7}], "extensions": ["<script>bag</script>*_`"], "total_duration": "no"}]})
+        self.assertEqual(len(h), 1); s = h[0]["segs"][0]
+        self.assertEqual((s["n"], s["from"], s["dep"], s["to"]), ("", "", "", ""))
+        for ch in "*_`": self.assertNotIn(ch, s["a"] + h[0]["bag"])
+        self.assertIsNone(h[0]["duration_min"])
+        for bad_url in ({"search_metadata": {"google_flights_url": "http://evil/x"}}, {"search_metadata": {"google_flights_url": "https://evil.com/travel/flights"}}, {"search_metadata": {"google_flights_url": "https://www.google.com/travel/flights" + "a" * 800}}, {"search_metadata": 5}, None):
+            self.assertEqual(tracker.safe_gf_url(bad_url), "")
+
+    def test_las_opciones_llegan_a_prices_json_y_se_refrescan_cada_2_dias(self):
+        sent, out, j = self.run_main(self.real_payload())
+        L = j["live"][0]; self.assertEqual([o["id"] for o in L["options"]][:2], ["TP88|TP1036", "AT214|AT960"]); self.assertTrue(L["url"].startswith("https://www.google.com/travel/flights"))
+        conn = tracker.init_db(); calls = []
+        with mock.patch.object(tracker, "SERPAPI_KEY", "K"), mock.patch.object(tracker, "fetch_live", side_effect=lambda w: (calls.append(1) or None, False)), contextlib.redirect_stdout(io.StringIO()):
+            today = tracker.datetime.now(tracker.timezone.utc).strftime("%Y-%m-%d")
+            tracker.run_live(conn, [self.WATCH], today)                                                        # ya medido hoy: no consulta
+            nxt = (tracker._date.fromisoformat(today) + tracker.timedelta(days=1)).isoformat(); tracker.run_live(conn, [self.WATCH], nxt)       # mañana: aún no toca
+            tracker.run_live(conn, [self.WATCH], (tracker._date.fromisoformat(today) + tracker.timedelta(days=2)).isoformat())                  # pasado: sí
+        self.assertEqual(len(calls), 1)
+
     def test_fetch_live_errores(self):
         def run(resp):
             out = io.StringIO()
@@ -980,7 +1031,7 @@ class LiveTests(InDir):
         routes = [{"id": f"R{i}", "origin": "BCN", "dest": "EZE", "date": "2027-01-0%d" % (i + 1), "label": "x"} for i in range(6)]
         routes.insert(1, {**routes[0], "id": "AIR", "airline": "IB"}); routes.insert(0, {**routes[0], "id": "OLD", "date": "2020-01-01"})
         w = tracker.auto_live_watch(routes, "2026-12-17")
-        self.assertEqual([x["id"] for x in w], ["L-R0", "L-R1", "L-R2", "L-R3"]); self.assertEqual(w[0]["date"], "2027-01-01")
+        self.assertEqual([x["id"] for x in w], ["L-R0", "L-R1", "L-R2", "L-R3", "L-R4", "L-R5"]); self.assertEqual(w[0]["date"], "2027-01-01")
 
     def test_main_sin_live_watch_json_usa_el_automatico(self):
         calls = []
