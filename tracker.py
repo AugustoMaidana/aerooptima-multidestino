@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.15.2"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.15.3"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -29,7 +29,7 @@ LIVE_WATCH_PATH = "live_watch.json"
 MAX_LIVE = 8                  # tramos vigilados en vivo (como máximo)
 AUTO_LIVE = 4                 # sin live_watch.json: los primeros tramos de monitor_routes.json (el viaje abierto en la web va primero)
 SERP_RUN_CAP = 8              # búsquedas máximas por ejecución
-SERP_DEADLINE_S = 150         # tiempo máximo total consultando SerpApi en una ejecución
+SERP_DEADLINE_S = 240         # tiempo máximo total consultando SerpApi en una ejecución
 
 
 def _int_env(name, default, lo, hi):
@@ -656,11 +656,11 @@ def live_options(resp):
 def fetch_live(w):
     """Una búsqueda en SerpApi (Google Flights, solo ida). Devuelve (resultado o None, fatal). fatal = clave rechazada o límite (429)."""
     params = {"engine": "google_flights", "departure_id": w["origin"], "arrival_id": w["dest"], "outbound_date": w["date"], "type": "2",
-              "currency": "EUR", "hl": "es", "adults": "1", "api_key": SERPAPI_KEY}
+              "currency": "EUR", "hl": "es", "api_key": SERPAPI_KEY}      # exactamente la consulta probada en el Playground de SerpApi
     if "stops" in w:
         params["stops"] = str(w["stops"] + 1)       # SerpApi: 1 = solo directos, 2 = ≤ 1 escala, 3 = ≤ 2 escalas
     try:
-        r = requests.get(SERP_URL, params=params, timeout=45)
+        r = requests.get(SERP_URL, params=params, timeout=75)      # una búsqueda tarda ~20 s
     except Exception as e:
         print(f"{w['id']}: SerpApi no respondió ({type(e).__name__})")      # nunca se imprime la URL: lleva la clave
         return None, False

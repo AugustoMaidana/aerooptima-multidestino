@@ -847,6 +847,7 @@ class LiveTests(InDir):
         self.assertEqual((p["engine"], p["type"], p["departure_id"], p["arrival_id"], p["outbound_date"], p["currency"], p["stops"]), ("google_flights", "2", "BCN", "EZE", "2027-01-03", "EUR", "1"))
         self.assertEqual((res["cheapest"]["price_eur"], res["level"], res["typical"], fatal), (600.0, "low", [600.0, 750.0], False))
         self.assertNotIn("SECRETO123", out.getvalue()); self.assertTrue(seen["url"].startswith("https://serpapi.com/"))
+        self.assertNotIn("adults", p); self.assertEqual(set(p) - {"stops"}, {"engine", "departure_id", "arrival_id", "outbound_date", "type", "currency", "hl", "api_key"}); self.assertGreaterEqual(seen["timeout"], 60)
 
     def test_fetch_live_errores(self):
         def run(resp):
