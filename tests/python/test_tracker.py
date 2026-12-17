@@ -607,6 +607,13 @@ class MainFlowTests(InDir):
         m = self.monthly()[0]
         self.assertEqual((m["samples"], m["price_eur"]), (1, 290.0))
 
+    def test_minimo_mensual_bajada_entre_dos_ejecuciones_del_mismo_dia_avisa_una_vez(self):
+        sent = self.run_cal([{"2027-03-12": 300.0}, {"2027-03-12": 250.0}, {"2027-03-12": 250.0}], step=0)
+        sent = [m for m in sent if "RESUMEN SEMANAL" not in m]
+        self.assertEqual(len(sent), 1)
+        self.assertIn("250", sent[0]); self.assertIn("mínimo histórico del mes", sent[0])
+        self.assertEqual(self.monthly()[0]["samples"], 1)
+
     def test_minimo_mensual_avisa_solo_en_minimo_nuevo_y_en_un_solo_mensaje(self):
         sent = self.run_cal([{"2027-03-12": 300.0}, {"2027-03-12": 310.0}, {"2027-03-12": 290.0}, {"2027-03-12": 290.0}, {"2027-03-12": 295.0}])
         sent = [m for m in sent if "RESUMEN SEMANAL" not in m]       # el resumen semanal se prueba aparte

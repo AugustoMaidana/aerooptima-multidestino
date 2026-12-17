@@ -10,7 +10,7 @@ TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 
-VERSION = "1.14.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.14.1"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -241,13 +241,15 @@ def track_monthly(conn, calendar, today):
             best = min(days, key=lambda d: (days[d], d))
             price = float(days[best])
             history = [x[0] for x in conn.execute("SELECT price_eur FROM monthly WHERE key = ? AND day < ? ORDER BY day", (key, today))]
+            prev = conn.execute("SELECT price_eur FROM monthly WHERE key = ? AND day = ?", (key, today)).fetchone()   # medición anterior del mismo día
             conn.execute("INSERT OR REPLACE INTO monthly (day, key, price_eur, best_day) VALUES (?, ?, ?, ?)", (today, key, price, best))
             conn.commit()
             sorted_all = sorted(history + [price])
             p20 = percentile_cont(sorted_all, 0.20) if len(sorted_all) >= MIN_SAMPLES else None
-            last = history[-1] if history else None
+            before = history + ([prev[0]] if prev else [])        # una bajada entre dos ejecuciones del mismo día también cuenta
+            last = before[-1] if before else None
             changed = last is None or abs(price - last) > 0.01
-            new_min = bool(history) and price < min(history)
+            new_min = bool(before) and price < min(before)
             in_zone = p20 is not None and price <= p20
             if changed and (new_min or in_zone):
                 alerts.append({"origin": c["origin"], "dest": c["dest"], "month": c["month"], "price": price, "best_day": best,
