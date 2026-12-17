@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.15.1"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.15.2"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -696,6 +696,15 @@ def serp_used(conn, today):
     return conn.execute("SELECT COALESCE(SUM(n), 0) FROM serp_usage WHERE day LIKE ?", (today[:7] + "%",)).fetchone()[0]
 
 
+def live_backoff(conn, wid, today):
+    """Un tramo que lleva días sin resultados (≥3 fallos en la última semana y ningún precio) se reintenta solo cada 3 días."""
+    week = (_date.fromisoformat(today) - timedelta(days=7)).isoformat()
+    fails = [r[0] for r in conn.execute("SELECT day FROM live_fail WHERE id = ? AND day >= ? AND day < ? ORDER BY day", (wid, week, today))]
+    if len(fails) < 3 or conn.execute("SELECT 1 FROM live_prices WHERE id = ? AND day >= ?", (wid, week)).fetchone():
+        return False
+    return (_date.fromisoformat(today) - _date.fromisoformat(fails[-1])).days < 3
+
+
 def run_live(conn, watch, today):
     """Consulta en vivo los tramos vigilados que aún no se midieron hoy, respetando el tope mensual y el de la ejecución.
     Cada intento cuenta como búsqueda (también si falla), así nunca se pasa del tope. Devuelve el número de búsquedas hechas."""
@@ -706,6 +715,8 @@ def run_live(conn, watch, today):
         if conn.execute("SELECT 1 FROM live_prices WHERE day = ? AND id = ?", (today, w["id"])).fetchone() or \
                 conn.execute("SELECT 1 FROM live_fail WHERE day = ? AND id = ?", (today, w["id"])).fetchone():
             continue                                    # una búsqueda por día y tramo, con o sin resultado (la 2.ª ejecución del día no gasta)
+        if live_backoff(conn, w["id"], today):
+            continue
         if used >= SERP_MONTHLY_CAP or sent >= SERP_RUN_CAP:
             print(f"SerpApi: tope alcanzado ({used}/{SERP_MONTHLY_CAP} este mes, {sent}/{SERP_RUN_CAP} en esta ejecución); no se consultan más tramos")
             break

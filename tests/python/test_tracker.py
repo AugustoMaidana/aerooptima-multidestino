@@ -920,6 +920,19 @@ class LiveTests(InDir):
             tracker.run_live(conn, [self.WATCH], "2026-12-11")        # al día siguiente sí lo vuelve a intentar
         self.assertEqual(calls, ["BCN-EZE-L", "BCN-EZE-L"]); self.assertEqual(tracker.serp_used(conn, "2026-12-11"), 2)
 
+    def test_tramo_sin_resultados_varios_dias_se_reintenta_cada_3_dias(self):
+        conn = tracker.init_db(); calls = []
+        def fake(w):
+            calls.append(today); return None, False
+        with mock.patch.object(tracker, "SERPAPI_KEY", "K"), mock.patch.object(tracker, "fetch_live", side_effect=fake), contextlib.redirect_stdout(io.StringIO()):
+            for d in range(10, 20):
+                today = f"2026-12-{d}"
+                tracker.run_live(conn, [self.WATCH], today)
+        self.assertEqual(calls, ["2026-12-10", "2026-12-11", "2026-12-12", "2026-12-15", "2026-12-18"])
+        # si algún día da precio, vuelve a consultarse a diario
+        conn.execute("INSERT INTO live_prices (day, id, price_eur, detail) VALUES ('2026-12-19', ?, 500, '{}')", (self.WATCH["id"],)); conn.commit()
+        self.assertFalse(tracker.live_backoff(conn, self.WATCH["id"], "2026-12-20"))
+
     def test_sin_clave_no_consulta(self):
         conn = tracker.init_db()
         with mock.patch.object(tracker, "SERPAPI_KEY", ""), mock.patch.object(tracker.requests, "get", side_effect=AssertionError("no debe consultar")):
