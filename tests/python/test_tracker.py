@@ -798,7 +798,8 @@ def serp_payload(*flights, error=None):
     if error:
         return {"error": error}
     return {"best_flights": [mk(*f) for f in flights[:1]], "other_flights": [mk(*f) for f in flights[1:]],
-            "price_insights": {"lowest_price": 1, "price_level": "low", "typical_price_range": [600, 750]}}
+            "price_insights": {"lowest_price": 1, "price_level": "low", "typical_price_range": [600, 750],
+                               "price_history": [[1795575600, 317], [1795662000, 308], [1796266800, 574], [1797476400, 587]]}}
 
 
 class LiveTests(InDir):
@@ -848,6 +849,19 @@ class LiveTests(InDir):
         self.assertEqual((res["cheapest"]["price_eur"], res["level"], res["typical"], fatal), (600.0, "low", [600.0, 750.0], False))
         self.assertNotIn("SECRETO123", out.getvalue()); self.assertTrue(seen["url"].startswith("https://serpapi.com/"))
         self.assertNotIn("adults", p); self.assertEqual(set(p) - {"stops"}, {"engine", "departure_id", "arrival_id", "outbound_date", "type", "currency", "hl", "api_key"}); self.assertGreaterEqual(seen["timeout"], 60)
+
+    def test_historial_de_google(self):
+        h = tracker.parse_google_history({"price_history": [[1795575600, 317], [1795662000, 308.456], [1796266800, 574], [1797476400, 587]]})
+        self.assertEqual(h, [["2026-11-25", 317.0], ["2026-11-26", 308.46], ["2026-12-03", 574.0], ["2026-12-17", 587.0]])
+        hostil = [[1795575600], "x", None, [True, 5], [1795575600, True], [1795575600, -5], [1795575600, 1e9], [5, 100], [1e12, 100], [1795575600, "9"], [1795575600, 400], [1795575600, 410]]
+        self.assertEqual(tracker.parse_google_history({"price_history": hostil}), [["2026-11-25", 410.0]])       # un día, el último valor
+        for bad in (None, [], "x", {}, {"price_history": "no"}, {"price_history": None}):
+            self.assertEqual(tracker.parse_google_history(bad), [])
+        self.assertEqual(len(tracker.parse_google_history({"price_history": [[1795575600 + i * 86400, 100 + i] for i in range(200)]})), 90)
+
+    def test_el_historial_llega_a_prices_json(self):
+        sent, out, j = self.run_main(serp_payload((612, ["Iberia"], 1, 900)))
+        self.assertEqual(j["live"][0]["google_history"], [["2026-11-25", 317.0], ["2026-11-26", 308.0], ["2026-12-03", 574.0], ["2026-12-17", 587.0]])
 
     def test_fetch_live_errores(self):
         def run(resp):

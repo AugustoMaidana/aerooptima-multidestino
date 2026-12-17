@@ -38,6 +38,25 @@ describe('Precios reales en vivo (Google Flights)', () => {
     const b = await open([live({ price_eur: 590, min_eur: 590, samples: 4 })]); assert.match(await txt(b.page), /¡el más bajo hasta ahora!/); await b.ctx.close();
     const c = await open([live({ samples: 1, min_eur: 612 })]); assert.doesNotMatch(await txt(c.page), /el más bajo hasta ahora/); await c.ctx.close();
   });
+  const gh = (n = 60, f = i => (i < 40 ? 310 : 570)) => Array.from({ length: n }, (_, i) => { const d = new Date(Date.UTC(2026, 9, 18 + i)); return [d.toISOString().slice(0, 10), f(i)]; });
+  test('historial de Google: mínimo, máximo, salto de precio y minigráfica accesible', async () => {
+    const a = await open([live({ price_eur: 587, min_eur: 587, google_history: gh() })]); const t = await txt(a.page);
+    assert.match(t, /Historial de Google \(60 días\)/); assert.match(t, /mínimo 310 €/); assert.match(t, /máximo 570 €/); assert.match(t, /hoy 587 €/); assert.match(t, /\+89 % sobre el mínimo/);
+    assert.match(t, /subió de 310 € a 570 € el 27\/11\/2026/);
+    const s = await a.page.evaluate(() => { const e = document.querySelector('#liveList svg.live-spark'); return { role: e.getAttribute('role'), label: e.getAttribute('aria-label'), pts: e.querySelector('polyline').getAttribute('points').split(' ').length, h: e.getBoundingClientRect().height }; });
+    assert.equal(s.role, 'img'); assert.match(s.label, /Últimos 60 días: mínimo 310 €/); assert.equal(s.pts, 60); assert.ok(s.h > 20 && s.h < 60); assert.deepEqual(a.errors, []); await a.ctx.close();
+  });
+  test('historial: cerca del mínimo no alarma; con menos de 5 puntos o sin historial no se dibuja', async () => {
+    const a = await open([live({ price_eur: 312, google_history: gh(60, () => 310) })]); const t = await txt(a.page);
+    assert.match(t, /cerca del mínimo/); assert.doesNotMatch(t, /sobre el mínimo/); assert.doesNotMatch(t, /subió de/); await a.ctx.close();
+    for (const g of [undefined, [], gh(4), 'no', null]) { const b = await open([live({ google_history: g })]); assert.doesNotMatch(await txt(b.page), /Historial de Google/); assert.equal(await b.page.locator('#liveList svg').count(), 0); await b.ctx.close(); }
+  });
+  test('historial hostil se descarta sin ejecutar nada y se acota a 90 días', async () => {
+    const img = '<img src=x onerror=window.__x=1>';
+    const a = await open([live({ google_history: [[img, 5], [1, 2], null, 'x', ['2026-12-01', -1], ['2026-12-01', 1e9], ['2026-12-01', img], ...gh(200)] })]);
+    assert.equal(await a.page.evaluate(() => window.__x), undefined); assert.equal(await a.page.locator('#liveSection img').count(), 0);
+    assert.equal(await a.page.evaluate(() => state.live[0].gh.length), 90); assert.deepEqual(a.errors, []); await a.ctx.close();
+  });
   test('sin opción cómoda distinta ni nivel, no se inventan', async () => {
     const a = await open([live({ comfortable: null, level: null, typical: [] })]); const t = await txt(a.page);
     assert.doesNotMatch(t, /más cómoda/); assert.doesNotMatch(t, /barato para esta ruta|habitual/); await a.ctx.close();

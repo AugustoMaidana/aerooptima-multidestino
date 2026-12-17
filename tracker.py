@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.15.3"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.15.4"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -653,6 +653,20 @@ def live_options(resp):
     return cheapest, comfy
 
 
+def parse_google_history(pi):
+    """Historial de precios que Google Flights da en price_insights: [[timestamp, precio], ...] → [[YYYY-MM-DD, precio], ...] (≤ 90 días)."""
+    out = {}
+    rows = pi.get("price_history") if isinstance(pi, dict) else None
+    for h in (rows if isinstance(rows, list) else [])[:400]:
+        if not (isinstance(h, list) and len(h) >= 2):
+            continue
+        ts, p = h[0], h[1]
+        if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in (ts, p)) or not (1e9 < ts < 5e9) or not (0 < p < 100000):
+            continue
+        out[datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d")] = round(float(p), 2)
+    return [[d, out[d]] for d in sorted(out)][-90:]
+
+
 def fetch_live(w):
     """Una búsqueda en SerpApi (Google Flights, solo ida). Devuelve (resultado o None, fatal). fatal = clave rechazada o límite (429)."""
     params = {"engine": "google_flights", "departure_id": w["origin"], "arrival_id": w["dest"], "outbound_date": w["date"], "type": "2",
@@ -689,7 +703,7 @@ def fetch_live(w):
     level = pi.get("price_level") if pi.get("price_level") in ("low", "typical", "high") else None
     rng = pi.get("typical_price_range")
     typical = [round(float(v), 2) for v in rng[:2] if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v < 100000] if isinstance(rng, list) else []
-    return {"cheapest": cheapest, "comfortable": comfy, "level": level, "typical": typical}, False
+    return {"cheapest": cheapest, "comfortable": comfy, "level": level, "typical": typical, "history": parse_google_history(pi)}, False
 
 
 def serp_used(conn, today):
@@ -730,7 +744,7 @@ def run_live(conn, watch, today):
         res, fatal = fetch_live(w)
         if res:
             conn.execute("INSERT OR REPLACE INTO live_prices (day, id, price_eur, detail) VALUES (?, ?, ?, ?)",
-                         (today, w["id"], res["cheapest"]["price_eur"], json.dumps({k: res[k] for k in ("cheapest", "comfortable", "level", "typical")}, ensure_ascii=False)))
+                         (today, w["id"], res["cheapest"]["price_eur"], json.dumps({k: res.get(k) for k in ("cheapest", "comfortable", "level", "typical", "history")}, ensure_ascii=False)))
             conn.commit()
         elif not fatal:
             conn.execute("INSERT OR REPLACE INTO live_fail (day, id) VALUES (?, ?)", (today, w["id"]))
@@ -755,6 +769,7 @@ def live_summary(conn, watch, today):
         out.append({"id": w["id"], "label": w["label"], "origin": w["origin"], "dest": w["dest"], "date": w["date"],
                     "day": rows[-1][0], "price_eur": rows[-1][1], "min_eur": min(vals), "samples": len(vals),
                     "cheapest": d.get("cheapest"), "comfortable": d.get("comfortable"), "level": d.get("level"), "typical": d.get("typical") or [],
+                    "google_history": d.get("history") or [],
                     "history": [[r[0], r[1]] for r in rows]})
     return out
 
