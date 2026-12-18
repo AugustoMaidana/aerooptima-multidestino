@@ -95,12 +95,13 @@ describe('Plan de vuelos: elegir un vuelo real por tramo', () => {
     const r = await a.page.evaluate(() => { const n0 = document.querySelectorAll('*').length, t = performance.now(); for (let i = 0; i < 20; i++) renderPlan(); return { ms: (performance.now() - t) / 20, grow: document.querySelectorAll('*').length - n0 }; });
     assert.ok(r.ms < 100, r.ms); assert.equal(r.grow, 0); await a.ctx.close();
   });
-  test('las dos alternativas se ven a la vez con su total y qué tramos no tienen precio real', async () => {
+  test('cada alternativa de la comparativa muestra su cobertura y deja elegir vuelos dentro de la tarjeta', async () => {
     const a = await open([BCN(), EZE(), RES(), GRU()]);
-    const n = await a.page.locator('#planCmp .plan-alt').count(); assert.ok(n >= 3, n);
-    const txtc = await a.page.locator('#planCmp').innerText(); assert.match(txtc, /Asunci/); assert.match(txtc, /Buenos Aires/); assert.match(txtc, /Sin precio real/); assert.match(txtc, /vuelos con precio real/);
-    await a.page.locator('#planCmp .plan-alt', { hasText: 'Asunci' }).first().click(); await a.page.waitForTimeout(200);
-    assert.match(await txt(a.page), /Barcelona → Asunción/); assert.deepEqual(a.errors, []); await a.ctx.close();
+    const n = await a.page.locator('#cards article').count(); assert.ok(n >= 3, n);
+    assert.equal(await a.page.locator('#cards article #sec-plan').count(), 1);
+    const all = await a.page.locator('#cards').innerText(); assert.match(all, /vuelos con precio real/); assert.match(all, /Sin precio real|sin precio real/);
+    await a.page.locator('#cards article', { hasText: 'Asunci' }).first().locator('button', { hasText: 'Elegir vuelos de esta alternativa' }).click(); await a.page.waitForTimeout(300);
+    assert.match(await txt(a.page), /Barcelona → Asunción/); assert.equal(await a.page.locator('#cards article #sec-plan').count(), 1); assert.deepEqual(a.errors, []); await a.ctx.close();
   });
   test('tramo sin precios reales: caché atenuada y precio manual que cambia el total', async () => {
     const a = await h.open({ prices: { updated_at: new Date().toISOString(), routes: [{ id: 'R', origin: 'BCN', dest: 'EZE', date: '2027-01-03', price_eur: 520, p20_eur: 500, samples: 9, source: 'calendario', history: [] }], calendar: [], monthly: [], live: [EZE(), RES(), GRU()], live_meta: null } }); await a.page.waitForTimeout(500);

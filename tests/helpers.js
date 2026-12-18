@@ -55,6 +55,7 @@ async function launch() {
       await ctx.addInitScript(() => { try { localStorage.setItem('aerooptima.help6', '1'); } catch (e) {} });
       await page.goto(srv.url + '/' + (opts.page || 'index.html') + (opts.hash || ''));
       if (!opts.page || opts.page === 'index.html') await settle(page);
+      if (!opts.keepFold) await page.evaluate(() => { const d = document.getElementById('srcDetails'); if (d) d.open = true; });
       return { page, ctx, errors, external, url: srv.url };
     },
   };
