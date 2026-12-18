@@ -80,3 +80,22 @@ describe('Alternativas sugeridas automáticamente', () => {
     assert.deepEqual(a.errors, []); assert.ok((await names(a)).some(x => /Stopover en São Paulo/.test(x))); await a.ctx.close();
   });
 });
+describe('Totales incompletos y alternativas rotas', () => {
+  test('una alternativa con ciudad sin elegir o precios de relleno no gana ni encabeza la lista; sus tramos rotos no salen en «Precios»', async () => {
+    const a = await open(LIVE());
+    await a.page.evaluate(() => { model = clean({ trip: { origin: 'BCN', dest: 'EZE', dateOut: '2027-01-03', dateBack: '2027-01-31', round: true, pax: 2, bags: 0, auto: true, stopovers: [{ city: 'GRU', nights: 10, date: '2027-01-21', hotel: 0, dir: 'vuelta' }] },
+      its: [{ id: 'rota', name: 'Rota', ida: { stops: [{ city: '', kind: 'conn' }], legs: [{ price: 100 }, { price: 100 }] }, vuelta: { stops: [], legs: [{ price: 100 }] } }] }); state.sel = 0; syncTripFields(); renderEditor(); recalc(); });
+    const r = await a.page.evaluate(() => ({ order: LIST.map(x => x.it.name + ':' + x.incomplete), kpi: document.getElementById('kpiBestRoute').textContent, price: document.getElementById('kpiBestPrice').textContent }));
+    assert.equal(r.order[0].endsWith(':false'), true, r.order.join('|')); assert.ok(r.order.findIndex(x => x.startsWith('Rota')) > r.order.findIndex(x => x.endsWith(':false')));
+    assert.ok(/Stopover en São Paulo.*:true/.test(r.order.join('|')), r.order.join('|'));
+    const lp = await a.page.locator('#legPrices').innerText(); assert.ok(!/¿\?/.test(lp), 'tramos con ciudad sin elegir en Precios');
+    assert.match(await a.page.locator('#cards').innerText(), /total incompleto/); assert.match(await a.page.locator('#cards').innerText(), /sin precio real/);
+    assert.deepEqual(a.errors, []); await a.ctx.close();
+  });
+  test('«Quitar» elimina una alternativa manual (con confirmación) y no existe para las sugeridas', async () => {
+    const a = await open(LIVE()); await setup(a);
+    assert.equal(await a.page.locator('#cards button', { hasText: 'Quitar' }).count(), 1);   // solo la manual «Mía»
+    await a.page.locator('#cards button', { hasText: 'Quitar' }).click(); await a.page.waitForTimeout(150); assert.ok((await names(a)).includes('Mía'), 'el primer clic solo avisa'); await a.page.locator('#cards button', { hasText: 'Quitar' }).click(); await a.page.waitForTimeout(250);
+    assert.ok(!(await names(a)).includes('Mía')); await a.ctx.close();
+  });
+});

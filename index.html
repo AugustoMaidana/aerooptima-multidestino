@@ -192,6 +192,7 @@
 .plan-alt{display:flex;flex-direction:column;gap:.15rem;text-align:left;border:2px solid #e2e8f0;border-radius:.75rem;padding:.6rem .75rem;background:#fff;cursor:pointer}
 .plan-alt.on{border-color:#2563eb;background:#eff6ff}.plan-alt-tot{font-size:1.25rem;font-weight:800}
 .plan-inline{border-top:1px dashed #cbd5e1;padding-top:.7rem}.plan-inline.on{background:#f0fdf4;border:2px solid #10b981;border-radius:.75rem;padding:.8rem}html.dark .plan-inline.on{background:#052e22}
+.lp-warn{background:#fffbeb;color:#78350f;border:1px solid #fcd34d}html.dark .lp-warn{background:#3b2a0b;color:#fde68a;border-color:#92400e}html.dark .lp-warn a{color:#fde68a}
 .dpw{position:relative;display:inline-block}div.dpw{display:block}.dp-btn{position:absolute;right:.35rem;bottom:.3rem;font-size:.95rem;line-height:1;background:none;border:0;cursor:pointer;padding:.1rem}
 .plan-ref{font-size:.7rem;color:#94a3b8}
 html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.dark .plan-alt.on{background:#172554;border-color:#60a5fa}
@@ -248,7 +249,7 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 </header>
 
 <nav class="navbar"><div class="max-w-6xl mx-auto px-4 py-2 flex gap-1 overflow-x-auto">
-  <a href="#sec-mis">1 · Mis viajes</a><a href="#sec-viaje">2 · Viaje y rutas</a><a href="#sec-lp">3-5 · Precios</a><a href="#sec-comp">6 · Comparativa y plan</a><a href="#mapa">8 · Mapa</a><a href="#sec-agenda">9 · Agenda</a><a href="#advancedPanel" onclick="if($('advancedPanel').classList.contains('hidden'))toggleAdvanced()">Laboratorio</a>
+  <a href="#sec-mis">1 · Mis viajes</a><a href="#sec-viaje">2-3 · Viaje y rutas</a><a href="#sec-lp">4 · Precios</a><a href="#sec-comp">5 · Comparativa y plan</a><a href="#mapa">7 · Mapa</a><a href="#sec-agenda">8 · Agenda</a><a href="#advancedPanel" onclick="if($('advancedPanel').classList.contains('hidden'))toggleAdvanced()">9 · Laboratorio</a>
   <a href="manual.html" target="_blank" class="ml-auto">📖 Manual</a>
 </div><div id="tripBar" class="max-w-6xl mx-auto px-4 pb-2 text-xs" aria-live="polite"></div></nav>
 <main class="max-w-6xl mx-auto w-full px-4 -mt-4 pb-16 space-y-6">
@@ -269,7 +270,7 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
   </div>
 </section>
 
-<div class="phase"><span>①</span><div><b>Planifica</b><small>Tus viajes guardados, fechas y rutas de cada tramo</small></div></div>
+<div class="phase"><span>A</span><div><b>Planifica</b><small>Tus viajes guardados, fechas y rutas de cada tramo</small></div></div>
 <section id="sec-mis" class="card p-5">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">1</span>🗂 Mis viajes</h2><p class="sec-sub">Guarda varios viajes con nombre (quedan en este navegador) para planificar el próximo año y compararlos de un vistazo.</p></div>
@@ -314,7 +315,7 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 </section>
 
 <section id="sec-alt" class="card p-5">
-  <div><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">2</span>Alternativas de ruta <span class="help r" tabindex="0" data-tip="La aplicación sugiere el vuelo directo y cada conexión posible entre tu origen y destino, usando los vuelos reales que trae el monitor. Tú solo añades un stopover si quieres parar en otra ciudad.">?</span></h2>
+  <div><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">3</span>Alternativas de ruta <span class="help r" tabindex="0" data-tip="La aplicación sugiere el vuelo directo y cada conexión posible entre tu origen y destino, usando los vuelos reales que trae el monitor. Tú solo añades un stopover si quieres parar en otra ciudad.">?</span></h2>
     <p class="sec-sub">Las condiciones (pasajeros, maletas, fechas) son las de «Tu viaje» y valen para todas las alternativas.</p></div>
   <label class="text-sm font-bold flex items-center gap-2 mt-3"><input id="autoChk" type="checkbox" onchange="setAuto(this.checked)"> Sugerir alternativas automáticamente (directo y cada conexión)</label>
   <div id="autoStatus" class="text-xs text-slate-600 mt-2"></div>
@@ -340,27 +341,27 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
   </details>
 </section>
 
-<div class="phase"><span>②</span><div><b>Busca precios</b><small>Referencias del monitor, vuelos reales de Google Flights y calendario</small></div></div>
-<section id="sec-lp" class="card p-5 hidden"><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">3</span>Precios de cada tramo</h2><p class="sec-sub">Para cada vuelo del viaje: el precio real de Google Flights primero, y la referencia de caché atenuada.</p>
+<div class="phase"><span>B</span><div><b>Busca precios</b><small>Referencias del monitor, vuelos reales de Google Flights y calendario</small></div></div>
+<section id="sec-lp" class="card p-5 hidden"><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">4</span>Precios de cada tramo</h2><p class="sec-sub">Para cada vuelo del viaje: el precio real de Google Flights primero, y la referencia de caché atenuada.</p>
 <div id="lpActions"></div>
 <div id="legPrices" class="mt-3 grid gap-3" style="grid-template-columns:minmax(0,1fr)"></div>
 <details id="srcDetails" class="mt-4"><summary class="text-xs font-bold cursor-pointer">Ver el detalle por fuente: monitor, vuelos reales y calendario</summary>
 <div id="sec-precios" class="space-y-6 mt-3">
 <section id="monitorSection" class="card p-5 hidden">
-  <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-extrabold text-lg"><span class="sec-n">3</span>📡 Monitor automático de precios</h2>
+  <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-extrabold text-lg">📡 Monitor automático de precios</h2>
     <label class="text-xs font-bold flex items-center gap-2"><input id="useMonitorChk" type="checkbox" onchange="toggleMonitor(this.checked)"> Usar sus precios en los tramos coincidentes</label></div>
   <div id="monitorList" class="mt-3 grid sm:grid-cols-3 gap-3"></div>
 </section>
 
 <section id="liveSection" class="card p-5 hidden" aria-labelledby="liveTitle">
-  <h2 id="liveTitle" class="font-extrabold text-lg"><span class="sec-n">4</span>✈️ Precios reales hoy (Google Flights)</h2>
+  <h2 id="liveTitle" class="font-extrabold text-lg">✈️ Precios reales hoy (Google Flights)</h2>
   <p class="text-xs text-slate-500 mt-1">Precio real del día exacto de tus primeros tramos, consultado por el monitor una vez al día (con un tope mensual de búsquedas). A diferencia de la caché de Aviasales, incluye aerolínea, escalas y duración. Confirma siempre antes de pagar: el precio puede cambiar.</p>
   <div id="liveList" class="mt-3 grid gap-3" style="grid-template-columns:minmax(0,1fr)"></div>
   <div id="liveMeta" class="text-xs text-slate-500 mt-2"></div>
 </section>
 
 <section id="calendarSection" class="card p-5 hidden">
-  <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-extrabold text-lg"><span class="sec-n">5</span>📅 Calendario de precios: ¿qué día sale más barato?</h2>
+  <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-extrabold text-lg">📅 Calendario de precios: ¿qué día sale más barato?</h2>
     <label class="text-xs font-bold flex items-center gap-2" for="calFlex">Flexibilidad ±<span id="calFlexN">3</span> días <input id="calFlex" type="range" min="0" max="10" value="3" oninput="state.flex=+this.value;$('calFlexN').textContent=this.value;renderCalendar()"></label></div>
   <details id="calDetails" class="mt-2" open><summary class="text-xs font-bold cursor-pointer">Mostrar / ocultar calendarios (referencia de la caché de Aviasales, no precios de compra)</summary>
   <p class="text-xs text-slate-500 mt-1">Cada barra es el vuelo más barato de ese día en la caché de Aviasales (orientativo: confirma antes de comprar). <span class="font-bold" style="color:#10b981">■</span> los 3 días más baratos del mes · <span class="font-bold" style="color:#60a5fa">■</span> dentro de tu flexibilidad · <span class="font-bold" style="color:#d19a3a">▭</span> tu fecha · borde superior claro = precio exacto (la misma consulta que usa el monitor para tu tramo; es el más fiable).</p>
@@ -372,9 +373,9 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 </section>
 
 </div></details></section>
-<div class="phase"><span>③</span><div><b>Decide y compra</b><small>Compara alternativas y, dentro de la elegida, escoge un vuelo por tramo y obtén la lista de compra</small></div></div>
+<div class="phase"><span>C</span><div><b>Decide y compra</b><small>Compara alternativas y, dentro de la elegida, escoge un vuelo por tramo y obtén la lista de compra</small></div></div>
 <section id="sec-comp">
-  <div class="flex flex-wrap items-end justify-between gap-2 mb-3"><div><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">6</span>Comparativa <span class="help r" tabindex="0" data-tip="Ordenadas de mejor a peor puntuación. La puntuación son «euros equivalentes»: dinero + tiempo + riesgo.">?</span></h2><p class="sec-sub">De la mejor a la peor opción según precio real, tiempo y riesgo.</p></div>
+  <div class="flex flex-wrap items-end justify-between gap-2 mb-3"><div><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">5</span>Comparativa <span class="help r" tabindex="0" data-tip="Ordenadas de mejor a peor puntuación. La puntuación son «euros equivalentes»: dinero + tiempo + riesgo.">?</span></h2><p class="sec-sub">De la mejor a la peor opción según precio real, tiempo y riesgo.</p></div>
     <div class="flex flex-wrap gap-2"><button class="btn pri" onclick="refreshMonitor()" title="Vuelve a leer los últimos precios guardados por el monitor">🔄 Actualizar precios</button><button class="btn" onclick="toggleSearch()" title="Enlaces para buscar cada tramo en Google Flights, Skyscanner y Kayak">🔎 Buscar vuelos</button><button class="btn" onclick="copySummary()">📋 Copiar resumen</button></div></div>
   <div id="searchPanel" class="card p-4 mb-4 hidden"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-extrabold">🔎 Buscar cada tramo</h3><a class="btn" target="_blank" rel="noopener" href="https://github.com/AugustoMaidana/aerooptima-multidestino/actions/workflows/flight-alerts.yml" title="Se abre GitHub: pulsa «Run workflow» para que el monitor consulte precios ahora">⚡ Ejecutar el monitor ahora (GitHub)</a></div>
     <p class="text-xs text-slate-500 mt-1">La web no puede consultar precios en directo (la clave del servicio es secreta). Aquí tienes enlaces de búsqueda y, si hay datos, el último precio del monitor. Tras ejecutar el monitor, pulsa «🔄 Actualizar precios».</p>
@@ -384,15 +385,15 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 </section>
 
 
-<div class="phase"><span>④</span><div><b>Revisa</b><small>Dónde se va el dinero, mapa y agenda</small></div></div>
+<div class="phase"><span>D</span><div><b>Revisa</b><small>Dónde se va el dinero, mapa y agenda</small></div></div>
 <section id="sec-graf" class="grid md:grid-cols-2 gap-4">
-  <div class="card p-5"><h3 class="font-extrabold"><span class="sec-n">7</span>📊 ¿En qué se va el dinero?</h3><div class="mt-3 h-64"><canvas id="chBreak"></canvas></div></div>
+  <div class="card p-5"><h3 class="font-extrabold"><span class="sec-n">6</span>📊 ¿En qué se va el dinero?</h3><div class="mt-3 h-64"><canvas id="chBreak"></canvas></div></div>
   <div class="card p-5"><h3 class="font-extrabold">⏱️ Precio vs. horas de viaje <span class="help l" tabindex="0" data-tip="Abajo-izquierda es lo ideal: barato y rápido.">?</span></h3><div class="mt-3 h-64"><canvas id="chScatter"></canvas></div></div>
 </section>
 
 <section id="mapa" class="card p-5">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <div><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">8</span>Mapa de tus rutas <span class="help r" tabindex="0" data-tip="Arrastra para girar, rueda del ratón para acercar. ✈ marca el sentido de cada vuelo.">?</span></h2><p class="sec-sub">Los aviones ✈ sobre cada línea muestran el sentido del viaje. Avión relleno y línea continua = ida · avión hueco y línea discontinua = vuelta.</p></div>
+    <div><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">7</span>Mapa de tus rutas <span class="help r" tabindex="0" data-tip="Arrastra para girar, rueda del ratón para acercar. ✈ marca el sentido de cada vuelo.">?</span></h2><p class="sec-sub">Los aviones ✈ sobre cada línea muestran el sentido del viaje. Avión relleno y línea continua = ida · avión hueco y línea discontinua = vuelta.</p></div>
     <div class="flex flex-wrap gap-1.5">
       <button class="map-btn" data-dir="ida" onclick="setDir('ida')">➤ Solo ida</button><button class="map-btn" data-dir="vuelta" onclick="setDir('vuelta')">↩ Solo vuelta</button><button class="map-btn on" data-dir="both" onclick="setDir('both')">⇄ Ambas</button>
       <span class="w-2"></span>
@@ -419,7 +420,7 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 
 <section id="sec-agenda" class="card p-5" aria-labelledby="agTitle">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <div><h2 id="agTitle" class="font-extrabold text-xl sec-h"><span class="sec-n">9</span>🗓 Agenda de viajes</h2><p class="sec-sub">Tus próximos viajes planeados (los guardados y el que tienes en pantalla) sobre un calendario mensual.</p></div>
+    <div><h2 id="agTitle" class="font-extrabold text-xl sec-h"><span class="sec-n">8</span>🗓 Agenda de viajes</h2><p class="sec-sub">Tus próximos viajes planeados (los guardados y el que tienes en pantalla) sobre un calendario mensual.</p></div>
     <div class="flex gap-2 items-center"><button class="btn" onclick="agendaGo(-1)" aria-label="Mes anterior">‹</button><b id="agMonth" class="text-sm" style="min-width:8.5rem;text-align:center" aria-live="polite"></b><button class="btn" onclick="agendaGo(1)" aria-label="Mes siguiente">›</button><button class="btn" onclick="agendaGo(0)" title="Ir al mes de hoy">Hoy</button></div>
   </div>
   <div id="agGrid" class="ag-grid mt-3" role="grid" aria-label="Calendario mensual de viajes"></div>
@@ -427,7 +428,7 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 </section>
 
 <section id="advancedPanel" class="card p-5 hidden">
-  <h2 class="font-extrabold text-xl sec-h"><span class="sec-n">5</span>Laboratorio avanzado</h2><p class="sec-sub">Para investigar: grafo de rutas, percentiles de precio, desglose y datos del monitor.</p>
+  <h2 class="font-extrabold text-xl sec-h"><span class="sec-n">9</span>Laboratorio avanzado</h2><p class="sec-sub">Para investigar: grafo de rutas, percentiles de precio, desglose y datos del monitor.</p>
   <div class="mt-3 flex gap-1.5 overflow-x-auto" id="advTabs">
     <button class="tab-btn on" data-t="ajustes" onclick="showTab('ajustes')">🎚️ Ajustes</button>
     <button class="tab-btn" data-t="grafo" onclick="showTab('grafo')">🕸️ Grafo y Dijkstra</button>
@@ -467,6 +468,6 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 </main>
 <footer class="text-center text-xs text-slate-400 pb-8 px-4">AeroOptima · Los precios son orientativos (caché de Aviasales/Travelpayouts o manuales). Verifica siempre antes de comprar.<div id="verInfo" class="mt-1 opacity-80"></div></footer>
 <div id="toast" class="toast"></div>
-<script src="app.js?v=1.21.1"></script>
+<script src="app.js?v=1.21.2"></script>
 </body>
 </html>
