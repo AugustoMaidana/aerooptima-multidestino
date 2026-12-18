@@ -313,16 +313,28 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 </section>
 
 <section id="sec-alt" class="card p-5">
-  <div class="flex flex-wrap items-center justify-between gap-2">
-    <div><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">2</span>Alternativas de ruta <span class="help r" tabindex="0" data-tip="Cada alternativa es una forma completa de hacer el viaje. Añade escalas o stopovers y pon los precios de cada tramo.">?</span></h2><p class="sec-sub">Cada pestaña es una forma de hacer el viaje. Añade conexiones o stopovers y rellena el precio de cada tramo.</p></div>
-    <div class="flex flex-wrap gap-2">
+  <div><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">2</span>Alternativas de ruta <span class="help r" tabindex="0" data-tip="La aplicación sugiere el vuelo directo y cada conexión posible entre tu origen y destino, usando los vuelos reales que trae el monitor. Tú solo añades un stopover si quieres parar en otra ciudad.">?</span></h2>
+    <p class="sec-sub">Las condiciones (pasajeros, maletas, fechas) son las de «Tu viaje» y valen para todas las alternativas.</p></div>
+  <label class="text-sm font-bold flex items-center gap-2 mt-3"><input id="autoChk" type="checkbox" onchange="setAuto(this.checked)"> Sugerir alternativas automáticamente (directo y cada conexión)</label>
+  <div id="autoStatus" class="text-xs text-slate-600 mt-2"></div>
+  <div class="mt-4 rounded-xl border border-slate-200 p-3"><div class="text-sm font-extrabold">📍 ¿Quieres hacer un stopover? (opcional)</div>
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-2 items-end">
+      <div class="col-span-2"><label class="lbl" for="soCity">Ciudad o aeropuerto</label><input id="soCity" list="placeList" class="fld sm" placeholder="Ej.: Asunción" maxlength="40"></div>
+      <div><label class="lbl" for="soNights">Noches</label><input id="soNights" type="number" min="1" max="30" value="3" class="fld sm"></div>
+      <div><label class="lbl" for="soHotel">€ hotel/noche</label><input id="soHotel" type="number" min="0" max="5000" value="0" class="fld sm"></div>
+      <div><label class="lbl" for="soDir">Dónde</label><select id="soDir" class="fld sm"><option value="ida">En la ida</option><option value="vuelta">En la vuelta</option></select></div>
+    </div>
+    <div class="mt-2 flex flex-wrap items-center gap-2"><button type="button" class="btn pri" onclick="addStopover()">＋ Añadir stopover</button><span id="soList" class="flex flex-wrap gap-2"></span></div></div>
+  <div class="mt-3 text-xs font-bold text-slate-500">Alternativas ahora:</div><div id="autoList" class="flex flex-wrap gap-2 mt-1"></div>
+  <details id="altAdvanced" class="mt-4"><summary class="text-xs font-bold cursor-pointer">Modo avanzado: crear y editar tramos a mano (precios, transfers, billetes separados…)</summary>
+    <div class="flex flex-wrap gap-2 mt-3">
       <button class="btn pri" onclick="addAlt('direct')">＋ Directo</button>
       <button class="btn pri" onclick="addAlt('conn')">＋ Con conexión</button>
       <button class="btn pri" onclick="addAlt('stop')">＋ Con stopover</button>
     </div>
-  </div>
-  <div id="altTabs" class="mt-4 flex gap-2 overflow-x-auto pb-1"></div>
-  <div id="editor" class="mt-4"></div>
+    <div id="altTabs" class="mt-4 flex gap-2 overflow-x-auto pb-1"></div>
+    <div id="editor" class="mt-4"></div>
+  </details>
 </section>
 
 <div class="phase"><span>②</span><div><b>Busca precios</b><small>Referencias del monitor, vuelos reales de Google Flights y calendario</small></div></div>
@@ -451,6 +463,6 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 </main>
 <footer class="text-center text-xs text-slate-400 pb-8 px-4">AeroOptima · Los precios son orientativos (caché de Aviasales/Travelpayouts o manuales). Verifica siempre antes de comprar.<div id="verInfo" class="mt-1 opacity-80"></div></footer>
 <div id="toast" class="toast"></div>
-<script src="app.js?v=1.19.0"></script>
+<script src="app.js?v=1.20.0"></script>
 </body>
 </html>
