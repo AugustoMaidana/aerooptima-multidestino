@@ -1,7 +1,41 @@
 {
-  "updated_at": "2026-12-18T20:49:19.264305+00:00",
-  "tracker_version": "1.21.0",
+  "updated_at": "2026-12-18T22:29:14.177123+00:00",
+  "tracker_version": "1.21.1",
   "routes": [
+    {
+      "id": "BCN-RES",
+      "label": "Barcelona → Resistencia",
+      "origin": "BCN",
+      "dest": "RES",
+      "date": "2027-01-03",
+      "price_eur": 1156.0,
+      "source": "vivo",
+      "p20_eur": null,
+      "samples": 1,
+      "history": [
+        [
+          "2026-12-18",
+          1156.0
+        ]
+      ]
+    },
+    {
+      "id": "RES-BCN",
+      "label": "Resistencia → Barcelona",
+      "origin": "RES",
+      "dest": "BCN",
+      "date": "2027-01-30",
+      "price_eur": 1275.0,
+      "source": "vivo",
+      "p20_eur": null,
+      "samples": 1,
+      "history": [
+        [
+          "2026-12-18",
+          1275.0
+        ]
+      ]
+    },
     {
       "id": "BCN-EZE",
       "label": "Barcelona → Buenos Aires Ezeiza",
@@ -11,7 +45,7 @@
       "price_eur": 823.0,
       "source": "vivo",
       "p20_eur": 781.0,
-      "samples": 9,
+      "samples": 10,
       "history": [
         [
           "2026-12-17",
@@ -40,6 +74,10 @@
         [
           "2026-12-18",
           781.0
+        ],
+        [
+          "2026-12-18",
+          823.0
         ],
         [
           "2026-12-18",
@@ -60,8 +98,12 @@
       "price_eur": 107.0,
       "source": "vivo",
       "p20_eur": 107.0,
-      "samples": 5,
+      "samples": 6,
       "history": [
+        [
+          "2026-12-18",
+          107.0
+        ],
         [
           "2026-12-18",
           107.0
@@ -93,8 +135,12 @@
       "price_eur": 774.0,
       "source": "vivo",
       "p20_eur": 774.0,
-      "samples": 5,
+      "samples": 6,
       "history": [
+        [
+          "2026-12-18",
+          774.0
+        ],
         [
           "2026-12-18",
           774.0
@@ -126,8 +172,12 @@
       "price_eur": 243.0,
       "source": "vivo",
       "p20_eur": null,
-      "samples": 3,
+      "samples": 4,
       "history": [
+        [
+          "2026-12-18",
+          243.0
+        ],
         [
           "2026-12-18",
           243.0
@@ -151,8 +201,12 @@
       "price_eur": 587.0,
       "source": "vivo",
       "p20_eur": 587.0,
-      "samples": 5,
+      "samples": 6,
       "history": [
+        [
+          "2026-12-18",
+          587.0
+        ],
         [
           "2026-12-18",
           587.0
@@ -400,7 +454,7 @@
         "2027-01-06": 418.0,
         "2027-01-08": 346.0,
         "2027-01-09": 356.0,
-        "2027-01-10": 436.0,
+        "2027-01-10": 426.0,
         "2027-01-11": 422.0,
         "2027-01-12": 384.0,
         "2027-01-13": 336.0,
@@ -521,168 +575,6 @@
         [
           "2026-12-18",
           220.0
-        ]
-      ]
-    },
-    {
-      "v": 2,
-      "origin": "EZE",
-      "dest": "GRU",
-      "month": "2027-05",
-      "days": {
-        "2027-05-04": 229.0,
-        "2027-05-06": 196.0,
-        "2027-05-11": 196.0
-      },
-      "trend": [
-        [
-          "2026-12-18",
-          196.0
-        ]
-      ]
-    },
-    {
-      "v": 2,
-      "origin": "EZE",
-      "dest": "GRU",
-      "month": "2027-06",
-      "days": {
-        "2027-06-02": 186.0,
-        "2027-06-05": 232.0
-      },
-      "trend": [
-        [
-          "2026-12-18",
-          209.0
-        ]
-      ]
-    },
-    {
-      "v": 2,
-      "origin": "GRU",
-      "dest": "BCN",
-      "month": "2027-02",
-      "days": {
-        "2027-02-02": 426.0,
-        "2027-02-18": 402.0,
-        "2027-02-19": 422.0,
-        "2027-02-24": 396.0
-      },
-      "trend": [
-        [
-          "2026-12-13",
-          383.0
-        ],
-        [
-          "2026-12-15",
-          396.5
-        ],
-        [
-          "2026-12-16",
-          402.0
-        ],
-        [
-          "2026-12-17",
-          399.0
-        ],
-        [
-          "2026-12-18",
-          412.0
-        ]
-      ]
-    },
-    {
-      "v": 2,
-      "origin": "GRU",
-      "dest": "BCN",
-      "month": "2027-03",
-      "days": {
-        "2027-03-20": 377.0,
-        "2027-03-21": 378.0
-      },
-      "trend": [
-        [
-          "2026-12-13",
-          377.0
-        ],
-        [
-          "2026-12-15",
-          377.5
-        ],
-        [
-          "2026-12-16",
-          377.5
-        ],
-        [
-          "2026-12-17",
-          377.5
-        ],
-        [
-          "2026-12-18",
-          377.5
-        ]
-      ]
-    },
-    {
-      "v": 2,
-      "origin": "GRU",
-      "dest": "BCN",
-      "month": "2027-04",
-      "days": {
-        "2027-04-10": 407.0,
-        "2027-04-13": 351.0
-      },
-      "trend": [
-        [
-          "2026-12-13",
-          351.0
-        ],
-        [
-          "2026-12-15",
-          379.0
-        ],
-        [
-          "2026-12-16",
-          379.0
-        ],
-        [
-          "2026-12-17",
-          379.0
-        ],
-        [
-          "2026-12-18",
-          379.0
-        ]
-      ]
-    },
-    {
-      "v": 2,
-      "origin": "GRU",
-      "dest": "BCN",
-      "month": "2027-05",
-      "days": {
-        "2027-05-31": 376.0
-      },
-      "trend": [
-        [
-          "2026-12-13",
-          374.0
-        ],
-        [
-          "2026-12-15",
-          376.0
-        ],
-        [
-          "2026-12-16",
-          376.0
-        ],
-        [
-          "2026-12-17",
-          376.0
-        ],
-        [
-          "2026-12-18",
-          376.0
         ]
       ]
     }
@@ -892,131 +784,667 @@
           196.0
         ]
       ]
-    },
-    {
-      "origin": "EZE",
-      "dest": "GRU",
-      "month": "2027-05",
-      "price_eur": 196.0,
-      "best_day": "2027-05-06",
-      "p20_eur": null,
-      "samples": 1,
-      "history": [
-        [
-          "2026-12-18",
-          196.0
-        ]
-      ]
-    },
-    {
-      "origin": "EZE",
-      "dest": "GRU",
-      "month": "2027-06",
-      "price_eur": 186.0,
-      "best_day": "2027-06-02",
-      "p20_eur": null,
-      "samples": 1,
-      "history": [
-        [
-          "2026-12-18",
-          186.0
-        ]
-      ]
-    },
-    {
-      "origin": "GRU",
-      "dest": "BCN",
-      "month": "2027-02",
-      "price_eur": 396.0,
-      "best_day": "2027-02-24",
-      "p20_eur": null,
-      "samples": 3,
-      "history": [
-        [
-          "2026-12-16",
-          375.0
-        ],
-        [
-          "2026-12-17",
-          375.0
-        ],
-        [
-          "2026-12-18",
-          396.0
-        ]
-      ]
-    },
-    {
-      "origin": "GRU",
-      "dest": "BCN",
-      "month": "2027-03",
-      "price_eur": 377.0,
-      "best_day": "2027-03-20",
-      "p20_eur": null,
-      "samples": 3,
-      "history": [
-        [
-          "2026-12-16",
-          377.0
-        ],
-        [
-          "2026-12-17",
-          377.0
-        ],
-        [
-          "2026-12-18",
-          377.0
-        ]
-      ]
-    },
-    {
-      "origin": "GRU",
-      "dest": "BCN",
-      "month": "2027-04",
-      "price_eur": 351.0,
-      "best_day": "2027-04-13",
-      "p20_eur": null,
-      "samples": 3,
-      "history": [
-        [
-          "2026-12-16",
-          351.0
-        ],
-        [
-          "2026-12-17",
-          351.0
-        ],
-        [
-          "2026-12-18",
-          351.0
-        ]
-      ]
-    },
-    {
-      "origin": "GRU",
-      "dest": "BCN",
-      "month": "2027-05",
-      "price_eur": 376.0,
-      "best_day": "2027-05-31",
-      "p20_eur": null,
-      "samples": 3,
-      "history": [
-        [
-          "2026-12-16",
-          376.0
-        ],
-        [
-          "2026-12-17",
-          376.0
-        ],
-        [
-          "2026-12-18",
-          376.0
-        ]
-      ]
     }
   ],
   "live": [
+    {
+      "options": [
+        {
+          "id": "IB2603|AR1736",
+          "price_eur": 1156.0,
+          "stops": 1,
+          "duration_min": 1595,
+          "segs": [
+            {
+              "n": "IB 2603",
+              "a": "Iberia",
+              "from": "BCN",
+              "to": "EZE",
+              "dep": "2027-01-03 08:20",
+              "arr": "2027-01-03 18:00"
+            },
+            {
+              "n": "AR 1736",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "RES",
+              "dep": "2027-01-04 05:20",
+              "arr": "2027-01-04 06:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 680,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AZ79|AR1141|AR1744",
+          "price_eur": 1267.0,
+          "stops": 2,
+          "duration_min": 3300,
+          "segs": [
+            {
+              "n": "AZ 79",
+              "a": "ITA",
+              "from": "BCN",
+              "to": "FCO",
+              "dep": "2027-01-03 16:50",
+              "arr": "2027-01-03 18:35"
+            },
+            {
+              "n": "AR 1141",
+              "a": "Aerolíneas Argentinas",
+              "from": "FCO",
+              "to": "EZE",
+              "dep": "2027-01-04 18:15",
+              "arr": "2027-01-05 04:40"
+            },
+            {
+              "n": "AR 1744",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "RES",
+              "dep": "2027-01-05 18:15",
+              "arr": "2027-01-05 19:50"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "FCO",
+              "min": 1420,
+              "night": false
+            },
+            {
+              "id": "EZE",
+              "min": 815,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AF1449|AF412|AR1736",
+          "price_eur": 2396.0,
+          "stops": 2,
+          "duration_min": 1735,
+          "segs": [
+            {
+              "n": "AF 1449",
+              "a": "Air France",
+              "from": "BCN",
+              "to": "CDG",
+              "dep": "2027-01-03 06:00",
+              "arr": "2027-01-03 08:00"
+            },
+            {
+              "n": "AF 412",
+              "a": "Air France",
+              "from": "CDG",
+              "to": "EZE",
+              "dep": "2027-01-03 10:25",
+              "arr": "2027-01-03 20:20"
+            },
+            {
+              "n": "AR 1736",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "RES",
+              "dep": "2027-01-04 05:20",
+              "arr": "2027-01-04 06:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "CDG",
+              "min": 145,
+              "night": false
+            },
+            {
+              "id": "EZE",
+              "min": 540,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ],
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTAzagcIARIDQkNOcgcIARIDUkVTQAFIAXABmAEC&tfu=EgIIAQ",
+      "id": "L-BCN-RES",
+      "label": "Barcelona → Resistencia",
+      "origin": "BCN",
+      "dest": "RES",
+      "date": "2027-01-03",
+      "day": "2026-12-18",
+      "price_eur": 1156.0,
+      "min_eur": 1156.0,
+      "samples": 1,
+      "cheapest": {
+        "price_eur": 1156.0,
+        "stops": 1,
+        "duration_min": 1595,
+        "airlines": [
+          "Iberia",
+          "Aerolíneas Argentinas"
+        ],
+        "dep": "2027-01-03 08:20",
+        "arr": "2027-01-04 06:55"
+      },
+      "comfortable": null,
+      "level": null,
+      "typical": [],
+      "google_history": [],
+      "history": [
+        [
+          "2026-12-18",
+          1156.0
+        ]
+      ]
+    },
+    {
+      "options": [
+        {
+          "id": "AR1741|AR1132|AZ63|AZ78",
+          "price_eur": 1275.0,
+          "stops": 3,
+          "duration_min": 1660,
+          "segs": [
+            {
+              "n": "AR 1741",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-30 15:35",
+              "arr": "2027-01-30 17:05"
+            },
+            {
+              "n": "AR 1132",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-01-30 23:55",
+              "arr": "2027-01-31 16:10"
+            },
+            {
+              "n": "AZ 63",
+              "a": "ITA",
+              "from": "MAD",
+              "to": "FCO",
+              "dep": "2027-01-31 18:00",
+              "arr": "2027-01-31 20:30"
+            },
+            {
+              "n": "AZ 78",
+              "a": "ITA",
+              "from": "FCO",
+              "to": "BCN",
+              "dep": "2027-01-31 21:25",
+              "arr": "2027-01-31 23:15"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 410,
+              "night": false
+            },
+            {
+              "id": "MAD",
+              "min": 110,
+              "night": false
+            },
+            {
+              "id": "FCO",
+              "min": 55,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1741|AZ681|AZ74",
+          "price_eur": 1550.0,
+          "stops": 2,
+          "duration_min": 2355,
+          "segs": [
+            {
+              "n": "AR 1741",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-30 15:35",
+              "arr": "2027-01-30 17:05"
+            },
+            {
+              "n": "AZ 681",
+              "a": "ITA",
+              "from": "EZE",
+              "to": "FCO",
+              "dep": "2027-01-31 13:55",
+              "arr": "2027-02-01 06:35"
+            },
+            {
+              "n": "AZ 74",
+              "a": "ITA",
+              "from": "FCO",
+              "to": "BCN",
+              "dep": "2027-02-01 09:00",
+              "arr": "2027-02-01 10:50"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 1250,
+              "night": false
+            },
+            {
+              "id": "FCO",
+              "min": 145,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1741|IB102|IB409",
+          "price_eur": 1744.0,
+          "stops": 2,
+          "duration_min": 2410,
+          "segs": [
+            {
+              "n": "AR 1741",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-30 15:35",
+              "arr": "2027-01-30 17:05"
+            },
+            {
+              "n": "IB 102",
+              "a": "Iberia",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-01-31 13:50",
+              "arr": "2027-02-01 05:25"
+            },
+            {
+              "n": "IB 409",
+              "a": "Iberia",
+              "from": "MAD",
+              "to": "BCN",
+              "dep": "2027-02-01 10:25",
+              "arr": "2027-02-01 11:45"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 1245,
+              "night": false
+            },
+            {
+              "id": "MAD",
+              "min": 300,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1741|AR1132|UX7701",
+          "price_eur": 1910.0,
+          "stops": 2,
+          "duration_min": 2240,
+          "segs": [
+            {
+              "n": "AR 1741",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-30 15:35",
+              "arr": "2027-01-30 17:05"
+            },
+            {
+              "n": "AR 1132",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-01-30 23:55",
+              "arr": "2027-01-31 16:10"
+            },
+            {
+              "n": "UX 7701",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "BCN",
+              "dep": "2027-02-01 07:30",
+              "arr": "2027-02-01 08:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 410,
+              "night": false
+            },
+            {
+              "id": "MAD",
+              "min": 920,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1737|LH511|LH1130",
+          "price_eur": 1964.0,
+          "stops": 2,
+          "duration_min": 1630,
+          "segs": [
+            {
+              "n": "AR 1737",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-30 09:20",
+              "arr": "2027-01-30 10:50"
+            },
+            {
+              "n": "LH 511",
+              "a": "Lufthansa",
+              "from": "EZE",
+              "to": "FRA",
+              "dep": "2027-01-30 17:45",
+              "arr": "2027-01-31 11:00"
+            },
+            {
+              "n": "LH 1130",
+              "a": "Lufthansa",
+              "from": "FRA",
+              "to": "BCN",
+              "dep": "2027-01-31 14:30",
+              "arr": "2027-01-31 16:30"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 415,
+              "night": false
+            },
+            {
+              "id": "FRA",
+              "min": 210,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1737|IB2604",
+          "price_eur": 1997.0,
+          "stops": 1,
+          "duration_min": 2815,
+          "segs": [
+            {
+              "n": "AR 1737",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-30 09:20",
+              "arr": "2027-01-30 10:50"
+            },
+            {
+              "n": "IB 2604",
+              "a": "Iberia",
+              "from": "EZE",
+              "to": "BCN",
+              "dep": "2027-01-31 19:45",
+              "arr": "2027-02-01 12:15"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 1975,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1737|IB106|IB413",
+          "price_eur": 2039.0,
+          "stops": 2,
+          "duration_min": 1500,
+          "segs": [
+            {
+              "n": "AR 1737",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-30 09:20",
+              "arr": "2027-01-30 10:50"
+            },
+            {
+              "n": "IB 106",
+              "a": "Iberia",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-01-30 19:10",
+              "arr": "2027-01-31 10:55"
+            },
+            {
+              "n": "IB 413",
+              "a": "Iberia",
+              "from": "MAD",
+              "to": "BCN",
+              "dep": "2027-01-31 13:00",
+              "arr": "2027-01-31 14:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 500,
+              "night": false
+            },
+            {
+              "id": "MAD",
+              "min": 125,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1741|IB108|IB425",
+          "price_eur": 2039.0,
+          "stops": 2,
+          "duration_min": 1545,
+          "segs": [
+            {
+              "n": "AR 1741",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-30 15:35",
+              "arr": "2027-01-30 17:05"
+            },
+            {
+              "n": "IB 108",
+              "a": "Iberia",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-01-30 22:30",
+              "arr": "2027-01-31 14:40"
+            },
+            {
+              "n": "IB 425",
+              "a": "Iberia",
+              "from": "MAD",
+              "to": "BCN",
+              "dep": "2027-01-31 20:00",
+              "arr": "2027-01-31 21:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 325,
+              "night": false
+            },
+            {
+              "id": "MAD",
+              "min": 320,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1737|KL702|HV5135",
+          "price_eur": 2317.0,
+          "stops": 2,
+          "duration_min": 1480,
+          "segs": [
+            {
+              "n": "AR 1737",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-30 09:20",
+              "arr": "2027-01-30 10:50"
+            },
+            {
+              "n": "KL 702",
+              "a": "KLM",
+              "from": "EZE",
+              "to": "AMS",
+              "dep": "2027-01-30 17:00",
+              "arr": "2027-01-31 10:30"
+            },
+            {
+              "n": "HV 5135",
+              "a": "Transavia",
+              "from": "AMS",
+              "to": "BCN",
+              "dep": "2027-01-31 11:45",
+              "arr": "2027-01-31 14:00"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 370,
+              "night": false
+            },
+            {
+              "id": "AMS",
+              "min": 75,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1741|AF411|AF1048",
+          "price_eur": 3332.0,
+          "stops": 2,
+          "duration_min": 1425,
+          "segs": [
+            {
+              "n": "AR 1741",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-30 15:35",
+              "arr": "2027-01-30 17:05"
+            },
+            {
+              "n": "AF 411",
+              "a": "Air France",
+              "from": "EZE",
+              "to": "CDG",
+              "dep": "2027-01-30 22:40",
+              "arr": "2027-01-31 15:35"
+            },
+            {
+              "n": "AF 1048",
+              "a": "Air France",
+              "from": "CDG",
+              "to": "BCN",
+              "dep": "2027-01-31 17:30",
+              "arr": "2027-01-31 19:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 335,
+              "night": false
+            },
+            {
+              "id": "CDG",
+              "min": 115,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ],
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTMwagcIARIDUkVTcgcIARIDQkNOQAFIAXABmAEC&tfu=EgIIAQ",
+      "id": "L-RES-BCN",
+      "label": "Resistencia → Barcelona",
+      "origin": "RES",
+      "dest": "BCN",
+      "date": "2027-01-30",
+      "day": "2026-12-18",
+      "price_eur": 1275.0,
+      "min_eur": 1275.0,
+      "samples": 1,
+      "cheapest": {
+        "price_eur": 1275.0,
+        "stops": 3,
+        "duration_min": 1660,
+        "airlines": [
+          "Aerolíneas Argentinas",
+          "ITA"
+        ],
+        "dep": "2027-01-30 15:35",
+        "arr": "2027-01-31 23:15"
+      },
+      "comfortable": null,
+      "level": "typical",
+      "typical": [
+        1100.0,
+        2300.0
+      ],
+      "google_history": [],
+      "history": [
+        [
+          "2026-12-18",
+          1275.0
+        ]
+      ]
+    },
     {
       "options": [
         {
@@ -3017,7 +3445,7 @@
   ],
   "live_meta": {
     "month": "2026-12",
-    "used": 15,
+    "used": 17,
     "cap": 200,
     "enabled": true
   }
