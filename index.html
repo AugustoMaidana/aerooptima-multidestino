@@ -320,7 +320,7 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
   <div class="mt-4 rounded-xl border border-slate-200 p-3"><div class="text-sm font-extrabold">📍 ¿Quieres hacer un stopover? (opcional)</div>
     <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-2 items-end">
       <div class="col-span-2"><label class="lbl" for="soCity">Ciudad o aeropuerto</label><input id="soCity" list="placeList" class="fld sm" placeholder="Ej.: Asunción" maxlength="40"></div>
-      <div><label class="lbl" for="soNights">Noches</label><input id="soNights" type="number" min="1" max="30" value="3" class="fld sm"></div>
+      <div><label class="lbl" for="soDate">Sales de allí el (dd/mm/aaaa)</label><input id="soDate" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" class="fld sm"></div>
       <div><label class="lbl" for="soHotel">€ hotel/noche</label><input id="soHotel" type="number" min="0" max="5000" value="0" class="fld sm"></div>
       <div><label class="lbl" for="soDir">Dónde</label><select id="soDir" class="fld sm"><option value="ida">En la ida</option><option value="vuelta">En la vuelta</option></select></div>
     </div>
@@ -463,6 +463,6 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 </main>
 <footer class="text-center text-xs text-slate-400 pb-8 px-4">AeroOptima · Los precios son orientativos (caché de Aviasales/Travelpayouts o manuales). Verifica siempre antes de comprar.<div id="verInfo" class="mt-1 opacity-80"></div></footer>
 <div id="toast" class="toast"></div>
-<script src="app.js?v=1.20.0"></script>
+<script src="app.js?v=1.20.1"></script>
 </body>
 </html>

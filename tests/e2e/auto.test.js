@@ -25,10 +25,13 @@ describe('Alternativas sugeridas automáticamente', () => {
   });
   test('stopover: se añade desde el formulario, genera su alternativa con dos tramos y se puede quitar', async () => {
     const a = await open(LIVE()); await setup(a);
-    await a.page.fill('#soCity', 'Lisboa'); await a.page.fill('#soNights', '4'); await a.page.click('text=Añadir stopover'); await a.page.waitForTimeout(250);
+    await a.page.fill('#soCity', 'Lisboa'); await a.page.fill('#soDate', '07/01/2027'); await a.page.click('text=Añadir stopover'); await a.page.waitForTimeout(250);
     let n = await names(a); assert.ok(n.some(x => /Stopover en Lisboa \(4 noches\)/.test(x)), n.join('|'));
     const legs = await a.page.evaluate(() => LIST.find(x => /Stopover/.test(x.it.name)).legs.filter(l => l.dir === 'ida').map(l => nm(l.from) + '>' + nm(l.to) + '@' + l.date)); assert.deepEqual(legs, ['Barcelona>Lisboa@2027-01-03', 'Lisboa>Buenos Aires Ezeiza@2027-01-07']);
-    await a.page.fill('#soCity', 'zzzz'); await a.page.click('text=Añadir stopover'); assert.equal(await a.page.evaluate(() => T().stopovers.length), 1);
+    await a.page.fill('#soCity', 'Madrid'); await a.page.fill('#soDate', '02/02/2027'); await a.page.selectOption('#soDir', 'vuelta'); await a.page.click('text=Añadir stopover'); await a.page.waitForTimeout(250);
+    const rl = await a.page.evaluate(() => LIST.find(x => /Stopover en Madrid/.test(x.it.name)).legs.filter(l => l.dir === 'vuelta').map(l => nm(l.from) + '>' + nm(l.to) + '@' + l.date)); assert.deepEqual(rl, ['Buenos Aires Ezeiza>Madrid@2027-01-31', 'Madrid>Barcelona@2027-02-02']);
+    await a.page.fill('#soCity', 'Lisboa'); await a.page.fill('#soDate', '01/01/2027'); await a.page.click('text=Añadir stopover'); assert.equal(await a.page.evaluate(() => T().stopovers.length), 2);   // fecha anterior a la llegada: se rechaza
+    await a.page.fill('#soCity', 'zzzz'); await a.page.click('text=Añadir stopover'); assert.equal(await a.page.evaluate(() => T().stopovers.length), 2);
     await a.page.evaluate(() => { for (let i = 0; i < 5; i++) { $('soCity').value = 'MAD'; addStopover(); } }); assert.ok(await a.page.evaluate(() => T().stopovers.length) <= 3);
     await a.page.evaluate(() => delStopover(0)); await a.page.waitForTimeout(150); assert.ok(!(await names(a)).some(x => /Lisboa \(4/.test(x)));
     assert.deepEqual(a.errors, []); await a.ctx.close();

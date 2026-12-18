@@ -891,7 +891,7 @@ class LiveTests(InDir):
     def test_live_list_limite_y_datos_hostiles(self):
         many = {"best_flights": [{"flights": [{"flight_number": f"IB {100 + i}", "airline": "Iberia"}], "price": 100 + i, "total_duration": 600 + i} for i in range(30)]}
         o = tracker.live_list(many)
-        self.assertEqual(len(o), 8); self.assertEqual(o[0]["price_eur"], 100.0)
+        self.assertEqual(len(o), 16); self.assertEqual(o[0]["price_eur"], 100.0)
         for bad in (None, [], "x", {}, {"best_flights": "no"}, {"best_flights": [None, 5, {"price": "x"}, {"price": 5}, {"price": 5, "flights": []}, {"price": -1, "flights": [{}]}, {"price": 1e9, "flights": [{}]}]}):
             self.assertEqual(tracker.live_list(bad), [])
         h = tracker.live_list({"best_flights": [{"price": 50, "flights": [{"flight_number": "<img onerror=1>", "airline": "<b>x*_`", "departure_airport": {"id": "<x>", "time": "ayer"}, "arrival_airport": 5}],
@@ -912,6 +912,24 @@ class LiveTests(InDir):
             tracker.run_live(conn, [self.WATCH], today)                                                        # ya medido hoy: no consulta
             nxt = (tracker._date.fromisoformat(today) + tracker.timedelta(days=1)).isoformat(); tracker.run_live(conn, [self.WATCH], nxt)       # mañana: aún no toca
             tracker.run_live(conn, [self.WATCH], (tracker._date.fromisoformat(today) + tracker.timedelta(days=2)).isoformat())                  # pasado: sí
+        self.assertEqual(len(calls), 1)
+
+    def test_live_list_una_opcion_por_conexion(self):
+        def f(i, price, lay):
+            segs = [{"flight_number": f"XX {i}", "airline": "X"}] + ([{"flight_number": f"XX {i + 500}", "airline": "X"}] if lay else [])
+            return {"flights": segs, "layovers": [{"id": lay, "duration": 90}] if lay else [], "price": price, "total_duration": 700}
+        # 12 vuelos baratos por Lisboa y uno más caro por cada otra ciudad: todas las conexiones deben aparecer
+        resp = {"best_flights": [f(i, 100 + i, "LIS") for i in range(12)] + [f(50 + j, 400 + j, c) for j, c in enumerate(["MAD", "FCO", "CDG", "LHR", "AMS"])] + [f(90, 900, None)]}
+        o = tracker.live_list(resp)
+        vias = {(x["layovers"][0]["id"] if x["layovers"] else "direct") for x in o}
+        self.assertEqual(vias, {"LIS", "MAD", "FCO", "CDG", "LHR", "AMS", "direct"}); self.assertLessEqual(len(o), 16)
+
+    def test_medicion_vieja_sin_vuelos_se_repite(self):
+        conn = tracker.init_db(); today = tracker.datetime.now(tracker.timezone.utc).strftime("%Y-%m-%d"); calls = []
+        ayer = (tracker._date.fromisoformat(today) - tracker.timedelta(days=1)).isoformat()
+        conn.execute("INSERT OR REPLACE INTO live_prices (day, id, price_eur, detail) VALUES (?, ?, ?, ?)", (ayer, self.WATCH["id"], 781, "{}")); conn.commit()   # medición de una versión antigua: sin lista de vuelos
+        with mock.patch.object(tracker, "SERPAPI_KEY", "K"), mock.patch.object(tracker, "fetch_live", side_effect=lambda w: (calls.append(1) or None, False)), contextlib.redirect_stdout(io.StringIO()):
+            tracker.run_live(conn, [self.WATCH], today)
         self.assertEqual(len(calls), 1)
 
     def test_fetch_live_errores(self):

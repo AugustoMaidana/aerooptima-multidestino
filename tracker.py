@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.20.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.20.1"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -596,7 +596,7 @@ FLIGHT_NO_RE = re.compile(r"^[A-Z0-9]{2} ?\d{1,4}[A-Z]?$")
 BAG_RE = re.compile(r"(checked|carry-on|baggage|bag)", re.I)
 
 
-def live_list(resp, limit=8):
+def live_list(resp, limit=16):
     """Opciones de vuelo reales de una respuesta de SerpApi, para elegir una por tramo: precio, vuelos (número, horas), escalas,
     esperas, equipaje y marcas de «más barata», «más rápida» y «más cómoda». Máximo `limit`, ordenadas por precio."""
     opts, seen = [], set()
@@ -650,13 +650,20 @@ def live_list(resp, limit=8):
         o["comfy"] = bool(o["stops"] <= 1 and not any(l["night"] or l["min"] > 360 for l in o["layovers"])
                           and (shortest is None or (o["duration_min"] and o["duration_min"] <= shortest * 1.5)))
     opts.sort(key=lambda o: (o["price_eur"], o["duration_min"] or 10**6))
-    chosen = opts[:limit - 2]
+    def grp(o):   # una opción por tipo de itinerario: directo o por la primera ciudad de conexión
+        return "direct" if o["stops"] == 0 else (o["layovers"][0]["id"] if o["layovers"] and o["layovers"][0]["id"] else "?")
+    chosen, groups = [], set()
+    for o in opts:                                      # primero la más barata de cada conexión (directo, vía Madrid, vía Roma…)
+        g = grp(o)
+        if g not in groups and len(chosen) < limit:
+            groups.add(g)
+            chosen.append(o)
     fast = min((o for o in opts if o["duration_min"]), key=lambda o: o["duration_min"], default=None)
     comfy = next((o for o in opts if o["comfy"]), None)
     for extra in (fast, comfy):
         if extra and extra not in chosen and len(chosen) < limit:
             chosen.append(extra)
-    for o in opts[limit - 2:]:
+    for o in opts:
         if len(chosen) >= limit:
             break
         if o not in chosen:
@@ -808,9 +815,9 @@ def run_live(conn, watch, today):
     used, sent, t0 = serp_used(conn, today), 0, time.monotonic()
     for w in watch:
         recent = (_date.fromisoformat(today) - timedelta(days=LIVE_EVERY_DAYS - 1)).isoformat()
-        if conn.execute("SELECT 1 FROM live_prices WHERE day >= ? AND id = ?", (recent, w["id"])).fetchone() or \
+        if conn.execute("SELECT 1 FROM live_options WHERE day >= ? AND id = ?", (recent, w["id"])).fetchone() or \
                 conn.execute("SELECT 1 FROM live_fail WHERE day = ? AND id = ?", (today, w["id"])).fetchone():
-            continue                                    # como mucho una búsqueda cada LIVE_EVERY_DAYS días por tramo (y una al día si no hubo resultados)
+            continue                                    # como mucho una búsqueda cada LIVE_EVERY_DAYS días por tramo (si la medición vieja no guardó vuelos, se repite) (y una al día si no hubo resultados)
         if live_backoff(conn, w["id"], today):
             continue
         if used >= SERP_MONTHLY_CAP or sent >= SERP_RUN_CAP:
