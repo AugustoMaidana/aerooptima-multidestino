@@ -48,4 +48,9 @@ describe('Alternativas sugeridas automáticamente', () => {
     const c = await a.page.evaluate(() => { const m = clean({ trip: { auto: 'sí', stopovers: [{ city: '<img>', nights: 9999, dir: 'x' }, 5, null, {}, {}, {}, {}] }, its: [{ ida: { legs: [{ filter: '<script>' }] } }] }); return { auto: m.trip.auto, s: m.trip.stopovers, f: m.its[0].ida.legs[0].filter }; });
     assert.equal(c.auto, false); assert.equal(c.f, ''); assert.ok(c.s.length <= 3 && c.s.every(s => s.nights <= 30 && s.dir === 'ida')); assert.deepEqual(a.errors, []); await a.ctx.close();
   });
+  test('regresión: con un stopover guardado la página arranca al recargar (clean() se ejecuta al cargar)', async () => {
+    const a = await open(LIVE()); await setup(a, { stopovers: [{ city: 'LIS', nights: 4, date: '2027-01-07', hotel: 0, dir: 'ida' }] });
+    await a.page.reload(); await a.page.waitForTimeout(800);
+    assert.deepEqual(a.errors, []); const n = await names(a); assert.ok(n.some(x => /Stopover en Lisboa/.test(x)), n.join('|')); assert.notEqual(await a.page.locator('#cards article').count(), 0); await a.ctx.close();
+  });
 });
