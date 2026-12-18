@@ -1,5 +1,33 @@
 [
   {
+    "id": "BCN-RES",
+    "origin": "BCN",
+    "dest": "RES",
+    "date": "2027-01-03",
+    "label": "Barcelona → Resistencia",
+    "months": [
+      "2027-02",
+      "2027-03",
+      "2027-04",
+      "2027-05",
+      "2027-06"
+    ]
+  },
+  {
+    "id": "RES-BCN",
+    "origin": "RES",
+    "dest": "BCN",
+    "date": "2027-01-30",
+    "label": "Resistencia → Barcelona",
+    "months": [
+      "2027-02",
+      "2027-03",
+      "2027-04",
+      "2027-05",
+      "2027-06"
+    ]
+  },
+  {
     "id": "BCN-EZE",
     "origin": "BCN",
     "dest": "EZE",
