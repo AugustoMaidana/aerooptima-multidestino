@@ -28,9 +28,10 @@ describe('Alternativas sugeridas automáticamente', () => {
     await a.page.fill('#soCity', 'Lisboa'); await a.page.fill('#soDate', '07/01/2027'); await a.page.click('text=Añadir stopover'); await a.page.waitForTimeout(250);
     let n = await names(a); assert.ok(n.some(x => /Stopover en Lisboa \(4 noches\)/.test(x)), n.join('|'));
     const legs = await a.page.evaluate(() => LIST.find(x => /Stopover/.test(x.it.name)).legs.filter(l => l.dir === 'ida').map(l => nm(l.from) + '>' + nm(l.to) + '@' + l.date)); assert.deepEqual(legs, ['Barcelona>Lisboa@2027-01-03', 'Lisboa>Buenos Aires Ezeiza@2027-01-07']);
-    await a.page.fill('#soCity', 'Madrid'); await a.page.fill('#soDate', '02/02/2027'); await a.page.selectOption('#soDir', 'vuelta'); await a.page.click('text=Añadir stopover'); await a.page.waitForTimeout(250);
-    const rl = await a.page.evaluate(() => LIST.find(x => /Stopover en Madrid/.test(x.it.name)).legs.filter(l => l.dir === 'vuelta').map(l => nm(l.from) + '>' + nm(l.to) + '@' + l.date)); assert.deepEqual(rl, ['Buenos Aires Ezeiza>Madrid@2027-01-31', 'Madrid>Barcelona@2027-02-02']);
-    await a.page.fill('#soCity', 'Lisboa'); await a.page.fill('#soDate', '01/01/2027'); await a.page.click('text=Añadir stopover'); assert.equal(await a.page.evaluate(() => T().stopovers.length), 2);   // fecha anterior a la llegada: se rechaza
+    await a.page.fill('#soCity', 'Madrid'); await a.page.fill('#soDate', '20/01/2027'); await a.page.selectOption('#soDir', 'vuelta'); await a.page.click('text=Añadir stopover'); await a.page.waitForTimeout(250);
+    const rl = await a.page.evaluate(() => LIST.find(x => /Stopover en Madrid/.test(x.it.name)).legs.filter(l => l.dir === 'vuelta').map(l => nm(l.from) + '>' + nm(l.to) + '@' + l.date)); assert.deepEqual(rl, ['Buenos Aires Ezeiza>Madrid@2027-01-20', 'Madrid>Barcelona@2027-01-31']);
+    assert.ok(await a.page.evaluate(() => LIST.some(x => /Stopover en Madrid \(11 noches\)/.test(x.it.name))));
+    await a.page.selectOption('#soDir', 'ida'); await a.page.fill('#soCity', 'Lisboa'); await a.page.fill('#soDate', '01/01/2027'); await a.page.click('text=Añadir stopover'); assert.equal(await a.page.evaluate(() => T().stopovers.length), 2);   // fecha anterior a la llegada: se rechaza
     await a.page.fill('#soCity', 'zzzz'); await a.page.click('text=Añadir stopover'); assert.equal(await a.page.evaluate(() => T().stopovers.length), 2);
     await a.page.evaluate(() => { for (let i = 0; i < 5; i++) { $('soCity').value = 'MAD'; addStopover(); } }); assert.ok(await a.page.evaluate(() => T().stopovers.length) <= 3);
     await a.page.evaluate(() => delStopover(0)); await a.page.waitForTimeout(150); assert.ok(!(await names(a)).some(x => /Lisboa \(4/.test(x)));
@@ -68,5 +69,14 @@ describe('Alternativas sugeridas automáticamente', () => {
     assert.equal(await a.page.evaluate(() => T().dateOut), '2027-01-05'); assert.equal(await a.page.inputValue('#fOut'), '05/01/2027');
     await a.page.fill('#fOut', '06/01/2027'); await a.page.dispatchEvent('#fOut', 'change'); assert.equal(await a.page.evaluate(() => T().dateOut), '2027-01-06');
     assert.ok(await a.page.locator('.leg-date + .dp-btn').count() >= 1); assert.deepEqual(a.errors, []); await a.ctx.close();
+  });
+  test('caso real: regreso RES → GRU (17/01, te quedas) → BCN (30/01), con tramos sin datos y botón para el monitor', async () => {
+    const a = await open([]); await setup(a, { dest: 'RES', dateBack: '2027-01-30' });
+    await a.page.evaluate(() => { $('soDir').value = 'vuelta'; renderAutoPanel(); $('soCity').value = 'GRU'; $('soDate').value = '17/01/2027'; addStopover(); });
+    const r = await a.page.evaluate(() => { const x = LIST.find(y => /Stopover en São Paulo/.test(y.it.name)); return x ? { n: x.it.name, legs: x.legs.filter(l => l.dir === 'vuelta').map(l => l.from + '>' + l.to + '@' + l.date), stay: x.stay } : null; });
+    assert.ok(r, 'sin alternativa'); assert.match(r.n, /13 noches/); assert.deepEqual(r.legs, ['RES>GRU@2027-01-17', 'GRU>BCN@2027-01-30']);
+    const routes = await a.page.evaluate(() => monitorRoutes().map(x => `${x.origin}>${x.dest}@${x.date}`)); assert.ok(routes.includes('RES>GRU@2027-01-17') && routes.includes('GRU>BCN@2027-01-30'), routes.join(','));
+    assert.match(await a.page.locator('#lpActions').innerText(), /sin precio real/); await a.page.reload(); await a.page.waitForTimeout(700);
+    assert.deepEqual(a.errors, []); assert.ok((await names(a)).some(x => /Stopover en São Paulo/.test(x))); await a.ctx.close();
   });
 });

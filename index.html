@@ -322,7 +322,7 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
   <div class="mt-4 rounded-xl border border-slate-200 p-3"><div class="text-sm font-extrabold">📍 ¿Quieres hacer un stopover? (opcional)</div>
     <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-2 items-end">
       <div class="col-span-2"><label class="lbl" for="soCity">Ciudad o aeropuerto</label><input id="soCity" list="placeList" class="fld sm" placeholder="Ej.: Asunción" maxlength="40"></div>
-      <div class="dpw"><label class="lbl" for="soDate">Sales de allí el</label><input id="soDate" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" class="fld sm" style="padding-right:1.8rem"><button type="button" class="dp-btn" onclick="pickDate(this)" aria-label="Abrir calendario" title="Elegir en el calendario">📅</button></div>
+      <div class="dpw"><label class="lbl" for="soDate" id="soDateLbl">Sales de allí el</label><input id="soDate" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" class="fld sm" style="padding-right:1.8rem"><button type="button" class="dp-btn" onclick="pickDate(this)" aria-label="Abrir calendario" title="Elegir en el calendario">📅</button></div>
       <div><label class="lbl" for="soHotel">€ hotel/noche</label><input id="soHotel" type="number" min="0" max="5000" value="0" class="fld sm"></div>
       <div><label class="lbl" for="soDir">Dónde</label><select id="soDir" class="fld sm" onchange="renderAutoPanel()"><option value="ida">En la ida</option><option value="vuelta">En la vuelta</option></select></div>
     </div>
@@ -342,6 +342,7 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 
 <div class="phase"><span>②</span><div><b>Busca precios</b><small>Referencias del monitor, vuelos reales de Google Flights y calendario</small></div></div>
 <section id="sec-lp" class="card p-5 hidden"><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">3</span>Precios de cada tramo</h2><p class="sec-sub">Para cada vuelo del viaje: el precio real de Google Flights primero, y la referencia de caché atenuada.</p>
+<div id="lpActions"></div>
 <div id="legPrices" class="mt-3 grid gap-3" style="grid-template-columns:minmax(0,1fr)"></div>
 <details id="srcDetails" class="mt-4"><summary class="text-xs font-bold cursor-pointer">Ver el detalle por fuente: monitor, vuelos reales y calendario</summary>
 <div id="sec-precios" class="space-y-6 mt-3">
@@ -466,6 +467,6 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 </main>
 <footer class="text-center text-xs text-slate-400 pb-8 px-4">AeroOptima · Los precios son orientativos (caché de Aviasales/Travelpayouts o manuales). Verifica siempre antes de comprar.<div id="verInfo" class="mt-1 opacity-80"></div></footer>
 <div id="toast" class="toast"></div>
-<script src="app.js?v=1.21.0"></script>
+<script src="app.js?v=1.21.1"></script>
 </body>
 </html>

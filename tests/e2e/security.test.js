@@ -81,7 +81,7 @@ describe('Sanitización y robustez de datos', () => {
       const m = clean({ trip: { pax: 99999, bags: -5, origin: 'x'.repeat(500), dateOut: 'mal' }, its: [{ name: 'n'.repeat(500), ida: { stops: Array(50).fill({ city: 'MAD', nights: 1e9 }), legs: [{ price: 1e12, hours: -1, mode: 'rocket' }] }, vuelta: null }] });
       const it = m.its[0]; return { pax: m.trip.pax, bags: m.trip.bags, ol: m.trip.origin.length, d: m.trip.dateOut, nl: it.name.length, stops: it.ida.stops.length, legs: it.ida.legs.length, nights: it.ida.stops[0].nights, price: it.ida.legs[0].price, hours: it.ida.legs[0].hours, mode: it.ida.legs[0].mode, v: it.vuelta.legs.length };
     });
-    assert.equal(r.pax, 9); assert.equal(r.bags, 0); assert.equal(r.ol, 40); assert.match(r.d, /^\d{4}-\d{2}-\d{2}$/); assert.equal(r.nl, 40);
+    assert.equal(r.pax, 9); assert.equal(r.bags, 0); assert.equal(r.ol, 40); assert.match(r.d, /^\d{4}-\d{2}-\d{2}$/); assert.equal(r.nl, 60);
     assert.equal(r.stops, 6); assert.equal(r.legs, 7); assert.ok(r.nights <= 60); assert.ok(r.price <= 50000); assert.ok(r.hours >= 0); assert.equal(r.mode, 'flight'); assert.equal(r.v, 1);
     await a.ctx.close();
   });

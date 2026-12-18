@@ -1,7 +1,7 @@
 {
   "name": "aerooptima-multidestino",
   "private": true,
-  "version": "1.21.0",
+  "version": "1.21.1",
   "description": "AeroOptima: planificador de viajes con escalas y stopovers + monitor de precios",
   "scripts": {
     "test": "npm run test:py && npm run test:e2e",
