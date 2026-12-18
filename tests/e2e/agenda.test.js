@@ -34,7 +34,7 @@ describe('Agenda mensual', () => {
     const a = await setup([], '2027-01-20'); const p = a.page;
     await p.evaluate(() => agendaGo(-1)); assert.equal(await txt(p, 'agMonth'), 'Diciembre 2026');
     await p.evaluate(() => { agendaGo(1); agendaGo(1); }); assert.equal(await txt(p, 'agMonth'), 'Febrero 2027');
-    await p.click('text=Hoy'); assert.equal(await txt(p, 'agMonth'), 'Enero 2027');
+    await p.click('#sec-agenda button:text-is("Hoy")'); assert.equal(await txt(p, 'agMonth'), 'Enero 2027');
     for (let i = 0; i < 30; i++) await p.evaluate(() => agendaGo(-12)); assert.ok(+(await txt(p, 'agMonth')).slice(-4) >= 1970);   // acotado
     assert.deepEqual(a.errors, []); await a.ctx.close();
   });
