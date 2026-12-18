@@ -62,4 +62,13 @@ describe('Mapa 3D', () => {
     await setModel(page, { trip: trip({ origin: 'BCN', dest: 'BCN' }), its: [{ name: 'Y', ida: { stops: [], legs: [L()] }, vuelta: { stops: [], legs: [L()] } }] });
     await ev(() => { setMapMode('flat'); setMapMode('globe'); }); assert.deepEqual(a.errors, []);
   });
+  test('el mapa dibuja las escalas reales del vuelo (BCN→MAD→ASU) con etiqueta de aerolínea y número', async () => {
+    await setModel(page, { trip: trip({ origin: 'BCN', dest: 'ASU', round: false, dateOut: '2027-01-03' }), its: [{ name: 'D', ida: { stops: [], legs: [L()] }, vuelta: { stops: [], legs: [] } }] });
+    await ev(() => { GLOBE.mode = 'flat'; GLOBE.dir = 'both'; });
+    await ev(() => { const o = { id: 'x', price: 774, dur: 900, stops: 1, lays: [{ id: 'MAD', min: 105 }], bag: 0, segs: [{ n: 'UX 7708', a: 'Air Europa', from: 'BCN', to: 'MAD', dep: '2027-01-03T20:30', arr: '2027-01-03T22:00' }, { n: 'UX 23', a: 'Air Europa', from: 'MAD', to: 'ASU', dep: '2027-01-04T00:00', arr: '2027-01-04T07:30' }] };
+      state.useMonitor = true; state.live = [{ origin: 'BCN', dest: 'ASU', date: '2027-01-03', options: [o], price: 774, cheapest: 774, gh: [], history: [], typical: [], url: '' }]; recalc(); renderGlobe(); });
+    const r = await ev(() => ({ labs: [...document.querySelectorAll('#globeSvg .flt-lab > text')].map(t => t.textContent), mad: [...document.querySelectorAll('#globeSvg text')].some(t => t.textContent.startsWith('MAD')) }));
+    assert.ok(r.labs.includes('Air Europa UX 7708') && r.labs.includes('Air Europa UX 23'), JSON.stringify(r));
+    assert.ok(r.mad, 'Madrid debe verse como parada');
+  });
 });
