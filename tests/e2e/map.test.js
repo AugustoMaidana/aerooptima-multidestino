@@ -67,8 +67,28 @@ describe('Mapa 3D', () => {
     await ev(() => { GLOBE.mode = 'flat'; GLOBE.dir = 'both'; });
     await ev(() => { const o = { id: 'x', price: 774, dur: 900, stops: 1, lays: [{ id: 'MAD', min: 105 }], bag: 0, segs: [{ n: 'UX 7708', a: 'Air Europa', from: 'BCN', to: 'MAD', dep: '2027-01-03T20:30', arr: '2027-01-03T22:00' }, { n: 'UX 23', a: 'Air Europa', from: 'MAD', to: 'ASU', dep: '2027-01-04T00:00', arr: '2027-01-04T07:30' }] };
       state.useMonitor = true; state.live = [{ origin: 'BCN', dest: 'ASU', date: '2027-01-03', options: [o], price: 774, cheapest: 774, gh: [], history: [], typical: [], url: '' }]; recalc(); renderGlobe(); });
+    await ev(() => { GLOBE.pins.clear(); renderGlobe(); });
+    assert.equal(await ev(() => document.querySelectorAll('#globeSvg .flt-lab').length), 0, 'sin etiquetas fijas por defecto');
+    const keys = await ev(() => [...document.querySelectorAll('#globeSvg path[data-key]')].map(p => p.getAttribute('data-key')).filter((k, i, a) => a.indexOf(k) === i));
+    assert.equal(keys.length, 2, keys.join(','));
+    // hover: aparece el tooltip con aerolínea y número
+    const tip = await ev(() => { const p = document.querySelector('#globeSvg path[data-key][stroke="transparent"]'); p.dispatchEvent(new MouseEvent('mouseenter', { clientX: 300, clientY: 300 })); const t = document.getElementById('fltTip'); return { d: t.style.display, h: t.textContent }; });
+    assert.equal(tip.d, 'block'); assert.match(tip.h, /Air Europa UX (7708|23)/);
+    // clic: fija la etiqueta y sobrevive al zoom
+    await ev(() => { GLOBE.pins.add(document.querySelector('#globeSvg path[data-key]').getAttribute('data-key')); renderGlobe(); zoomBy(1.4); });
+    await settle(page);
     const r = await ev(() => ({ labs: [...document.querySelectorAll('#globeSvg .flt-lab > text')].map(t => t.textContent), mad: [...document.querySelectorAll('#globeSvg text')].some(t => t.textContent.startsWith('MAD')) }));
-    assert.ok(r.labs.includes('Air Europa UX 7708') && r.labs.includes('Air Europa UX 23'), JSON.stringify(r));
+    assert.equal(r.labs.length, 1, JSON.stringify(r)); assert.match(r.labs[0], /^Air Europa UX (7708|23)$/);
     assert.ok(r.mad, 'Madrid debe verse como parada');
+  });
+  test('clic real del ratón sobre un tramo fija y quita la etiqueta; el hover muestra el tooltip', async () => {
+    await ev(() => { GLOBE.pins.clear(); GLOBE.mode = 'flat'; renderGlobe(); });
+    await ev(() => document.getElementById('globeSvg').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForTimeout(300);
+    const pt = await ev(() => { const p = document.querySelector('#globeSvg path[data-key][stroke="transparent"]'), m = p.getPointAtLength(p.getTotalLength() * .3), c = p.getScreenCTM(); return { x: m.x * c.a + c.e, y: m.y * c.d + c.f }; });
+    await page.mouse.move(pt.x, pt.y); assert.equal(await ev(() => document.getElementById('fltTip').style.display), 'block');
+    await page.mouse.click(pt.x, pt.y); assert.equal(await ev(() => GLOBE.pins.size), 1);
+    assert.equal(await ev(() => document.querySelectorAll('#globeSvg .flt-lab').length), 1);
+    await page.mouse.click(pt.x, pt.y); assert.equal(await ev(() => GLOBE.pins.size), 0);
   });
 });

@@ -56,6 +56,7 @@
     .ag-d.out { opacity:.45; } .ag-d.today { border-color:#10b981; box-shadow:0 0 0 1px #10b981 inset; }
     .ag-n { font-size:.65rem; font-weight:800; color:#64748b; line-height:1; }
     .ag-e { display:block; width:100%; min-height:.95rem; font-size:.6rem; line-height:.95rem; font-weight:700; color:#fff; border:0; border-radius:3px; padding:0 3px; text-align:left; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; cursor:pointer; }
+    .ag-e.stay { cursor:default; opacity:.92; border-radius:0; }
     .ag-e.draft { background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 4px,transparent 4px 8px); cursor:default; }
     .ag-more { font-size:.58rem; color:#64748b; }
     .ag-up { display:flex; flex-wrap:wrap; gap:.3rem .75rem; align-items:center; padding:.35rem 0; border-top:1px solid #e2e8f0; }
@@ -393,7 +394,7 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 
 <section id="mapa" class="card p-5">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <div><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">7</span>Mapa de tus rutas <span class="help r" tabindex="0" data-tip="Arrastra para girar, rueda del ratón para acercar. ✈ marca el sentido de cada vuelo.">?</span></h2><p class="sec-sub">Los aviones ✈ sobre cada línea muestran el sentido del viaje. Avión relleno y línea continua = ida · avión hueco y línea discontinua = vuelta.</p></div>
+    <div><h2 class="font-extrabold text-xl sec-h"><span class="sec-n">7</span>Mapa de tus rutas <span class="help r" tabindex="0" data-tip="Arrastra para girar, rueda del ratón para acercar. ✈ marca el sentido de cada vuelo.">?</span></h2><p class="sec-sub">Los aviones ✈ sobre cada línea muestran el sentido del viaje. Avión relleno y línea continua = ida · avión hueco y línea discontinua = vuelta. <b>Pasa el ratón por un tramo para ver su vuelo; haz clic para dejar la etiqueta fija.</b></p></div>
     <div class="flex flex-wrap gap-1.5">
       <button class="map-btn" data-dir="ida" onclick="setDir('ida')">➤ Solo ida</button><button class="map-btn" data-dir="vuelta" onclick="setDir('vuelta')">↩ Solo vuelta</button><button class="map-btn on" data-dir="both" onclick="setDir('both')">⇄ Ambas</button>
       <span class="w-2"></span>
@@ -468,6 +469,6 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 </main>
 <footer class="text-center text-xs text-slate-400 pb-8 px-4">AeroOptima · Los precios son orientativos (caché de Aviasales/Travelpayouts o manuales). Verifica siempre antes de comprar.<div id="verInfo" class="mt-1 opacity-80"></div></footer>
 <div id="toast" class="toast"></div>
-<script src="app.js?v=1.21.3"></script>
+<script src="app.js?v=1.21.4"></script>
 </body>
 </html>

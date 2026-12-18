@@ -107,4 +107,14 @@ describe('Agenda mensual', () => {
     const r = await p.evaluate(() => { const t = performance.now(); renderAgenda(); const ms = performance.now() - t, n = document.querySelectorAll('#sec-agenda *').length; for (let i = 0; i < 20; i++) renderAgenda(); return { ms, same: n === document.querySelectorAll('#sec-agenda *').length }; });
     assert.ok(r.ms < 100, r.ms + ' ms'); assert.ok(r.same); await a.ctx.close();
   });
+  test('marca las estancias en cada ciudad (Resistencia 03/01→17/01, São Paulo 17/01→30/01)', async () => {
+    const a = await h.open(), p = a.page, f = (fixed) => ({ mode: 'flight', price: 100, hours: 2, ...(fixed ? { fixed } : {}) });
+    await p.evaluate(m => { model.trip = { ...model.trip, ...m.trip }; model.its = m.its; recalc(); }, { trip: { origin: 'BCN', dest: 'RES', dateOut: '2027-01-03', dateBack: '2027-01-30', round: true, retFrom: '', retTo: '', pax: 1, bags: 0, auto: false, stopovers: [] },
+      its: [{ id: 'z1', name: 'Con GRU', ida: { stops: [], legs: [f()] }, vuelta: { stops: [{ city: 'GRU', kind: 'conn', nights: 0, fee: 0, hotel: 0 }], legs: [f('2027-01-17'), f('2027-01-30')] } }] });
+    const st = await p.evaluate(() => agendaStays()); assert.deepEqual(st.map(s => [s.city, s.start, s.end]), [['Resistencia', '2027-01-03', '2027-01-17'], ['São Paulo Guarulhos', '2027-01-17', '2027-01-30']]);
+    await p.evaluate(() => { agMonth = '2027-01'; renderAgenda(); });
+    assert.ok(await p.evaluate(() => document.querySelectorAll('#agGrid .ag-e.stay').length) >= 27);
+    assert.match(await p.evaluate(() => document.querySelector('#agGrid .ag-e.stay').title), /Resistencia.*03\/01\/2027.*17\/01\/2027/);
+    await a.ctx.close();
+  });
 });
