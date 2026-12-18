@@ -37,9 +37,9 @@ describe('Alternativas sugeridas automáticamente', () => {
     assert.deepEqual(a.errors, []); await a.ctx.close();
   });
   test('sin datos reales sugiere una alternativa genérica; al desactivar las sugerencias pasan a ser tuyas', async () => {
-    const a = await open([]); await setup(a); assert.ok((await names(a)).includes('Directo o con conexión')); assert.match(await a.page.locator('#autoStatus').innerText(), /Aún no hay vuelos reales/);
+    const a = await open([]); await setup(a); assert.ok((await names(a)).includes('BCN→EZE · sin datos reales aún')); assert.match(await a.page.locator('#autoStatus').innerText(), /Aún no hay vuelos reales/);
     await a.page.evaluate(() => setAuto(false)); assert.equal(await a.page.evaluate(() => model.its.some(x => x.auto)), false);
-    await a.page.evaluate(() => recalc()); assert.ok((await names(a)).includes('Directo o con conexión')); await a.ctx.close();
+    await a.page.evaluate(() => recalc()); assert.ok((await names(a)).includes('BCN→EZE · sin datos reales aún')); await a.ctx.close();
   });
   test('un precio escrito a mano en una alternativa sugerida sobrevive a recalcular; datos hostiles se limpian', async () => {
     const a = await open(LIVE()); await setup(a);
@@ -52,5 +52,21 @@ describe('Alternativas sugeridas automáticamente', () => {
     const a = await open(LIVE()); await setup(a, { stopovers: [{ city: 'LIS', nights: 4, date: '2027-01-07', hotel: 0, dir: 'ida' }] });
     await a.page.reload(); await a.page.waitForTimeout(800);
     assert.deepEqual(a.errors, []); const n = await names(a); assert.ok(n.some(x => /Stopover en Lisboa/.test(x)), n.join('|')); assert.notEqual(await a.page.locator('#cards article').count(), 0); await a.ctx.close();
+  });
+  test('sin vuelos reales al destino propone llegar vía las ciudades con datos, y una conexión del mismo día es válida', async () => {
+    const a = await open([L('BCN', 'EZE', '2027-01-03', [opt('IB1', 540, 0), opt('TP1', 600, 1, 'LIS')]), L('EZE', 'RES', '2027-01-03', [opt('IB1', 120, 0)])]);
+    await setup(a, { dest: 'RES' });
+    const names0 = await names(a); assert.ok(!names0.some(x => /directo/i.test(x)), names0.join('|')); assert.ok(names0.some(x => /sin datos reales/.test(x)));
+    const sug = await a.page.locator('#autoSuggest').innerText(); assert.match(sug, /Ida vía Buenos Aires Ezeiza/);
+    await a.page.locator('#autoSuggest button', { hasText: 'Ida vía Buenos Aires' }).click(); await a.page.waitForTimeout(250);
+    const r = await a.page.evaluate(() => LIST.find(x => /Vía Buenos Aires/.test(x.it.name)).legs.filter(l => l.dir === 'ida').map(l => nm(l.from) + '>' + nm(l.to) + '@' + l.date + ':' + l.price)); assert.deepEqual(r, ['Barcelona>Buenos Aires Ezeiza@2027-01-03:540', 'Buenos Aires Ezeiza>Resistencia@2027-01-03:120']);
+    assert.match(await a.page.locator('#soList').innerText(), /mismo día/); assert.deepEqual(a.errors, []); await a.ctx.close();
+  });
+  test('calendario: el botón 📅 vuelca la fecha elegida al campo y dispara el cambio; el campo también admite escribir', async () => {
+    const a = await open(LIVE()); await setup(a);
+    await a.page.evaluate(() => { document.querySelector('#fOut + .dp-btn').click(); const d = document.querySelector('.dpw input[type=date]'); d.value = '2027-01-05'; d.dispatchEvent(new Event('change', { bubbles: true })); });
+    assert.equal(await a.page.evaluate(() => T().dateOut), '2027-01-05'); assert.equal(await a.page.inputValue('#fOut'), '05/01/2027');
+    await a.page.fill('#fOut', '06/01/2027'); await a.page.dispatchEvent('#fOut', 'change'); assert.equal(await a.page.evaluate(() => T().dateOut), '2027-01-06');
+    assert.ok(await a.page.locator('.leg-date + .dp-btn').count() >= 1); assert.deepEqual(a.errors, []); await a.ctx.close();
   });
 });

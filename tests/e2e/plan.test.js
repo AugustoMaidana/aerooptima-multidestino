@@ -38,11 +38,11 @@ describe('Plan de vuelos: elegir un vuelo real por tramo', () => {
   });
   test('elegir un vuelo recalcula el total y se puede quitar', async () => {
     const a = await open([BCN(), EZE(), RES(), GRU()]); const t0 = await total(a.page);
-    await click(a.page, 'IB6844'); await a.page.waitForTimeout(200);
-    assert.equal(await total(a.page), t0 + (540 - 477) * 2);                       // 2 pasajeros
+    await click(a.page, 'TP88|TP1036'); await a.page.waitForTimeout(200);
+    assert.equal(await total(a.page), t0 + (600 - 540) * 2);                       // 2 pasajeros
     assert.match(await txt(a.page), /1 de 4 vuelos elegidos/); assert.equal(await a.page.locator('#planBody .plan-opt.sel').count(), 1);
     assert.equal(await a.page.locator('#planBody .plan-opt.sel').getAttribute('aria-pressed'), 'true');
-    await click(a.page, 'IB6844'); await a.page.waitForTimeout(200); assert.equal(await total(a.page), t0); assert.match(await txt(a.page), /0 de 4 vuelos elegidos/); await a.ctx.close();
+    await click(a.page, 'TP88|TP1036'); await a.page.waitForTimeout(200); assert.equal(await total(a.page), t0); assert.match(await txt(a.page), /0 de 4 vuelos elegidos/); await a.ctx.close();
   });
   test('la elección sobrevive a recargar y alimenta la comparativa', async () => {
     const a = await open([BCN(), EZE(), RES(), GRU()]); await click(a.page, 'TP88|TP1036'); await a.page.waitForTimeout(200); const t1 = await total(a.page);

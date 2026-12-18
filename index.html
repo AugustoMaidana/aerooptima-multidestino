@@ -192,6 +192,7 @@
 .plan-alt{display:flex;flex-direction:column;gap:.15rem;text-align:left;border:2px solid #e2e8f0;border-radius:.75rem;padding:.6rem .75rem;background:#fff;cursor:pointer}
 .plan-alt.on{border-color:#2563eb;background:#eff6ff}.plan-alt-tot{font-size:1.25rem;font-weight:800}
 .plan-inline{border-top:1px dashed #cbd5e1;padding-top:.7rem}.plan-inline.on{background:#f0fdf4;border:2px solid #10b981;border-radius:.75rem;padding:.8rem}html.dark .plan-inline.on{background:#052e22}
+.dpw{position:relative;display:inline-block}div.dpw{display:block}.dp-btn{position:absolute;right:.35rem;bottom:.3rem;font-size:.95rem;line-height:1;background:none;border:0;cursor:pointer;padding:.1rem}
 .plan-ref{font-size:.7rem;color:#94a3b8}
 html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.dark .plan-alt.on{background:#172554;border-color:#60a5fa}
 .plan-leg { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.5rem; }
@@ -291,8 +292,8 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
   <div class="mt-4 grid grid-cols-1 md:grid-cols-4 gap-3">
     <div><label class="lbl" for="fOrigin">🛫 Origen</label><input id="fOrigin" class="fld" list="placeList" placeholder="Ciudad o código (BCN)" onchange="setTrip('origin',this)"></div>
     <div><label class="lbl" for="fDest">🛬 Destino</label><input id="fDest" class="fld" list="placeList" placeholder="Ciudad o código (RES)" onchange="setTrip('dest',this)"></div>
-    <div><label class="lbl" for="fOut">📅 Salida</label><input id="fOut" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" class="fld" onchange="setTrip('dateOut',this)"></div>
-    <div><label class="lbl" for="fBack">📅 Regreso <label class="normal-case font-semibold"><input id="fRound" type="checkbox" onchange="setTrip('round',this)"> ida y vuelta</label></label><input id="fBack" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" class="fld" onchange="setTrip('dateBack',this)"></div>
+    <div class="dpw"><label class="lbl" for="fOut">📅 Salida</label><input id="fOut" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" class="fld" style="padding-right:1.8rem" onchange="setTrip('dateOut',this)"><button type="button" class="dp-btn" onclick="pickDate(this)" aria-label="Abrir calendario de salida" title="Elegir en el calendario">📅</button></div>
+    <div class="dpw"><label class="lbl" for="fBack">📅 Regreso <label class="normal-case font-semibold"><input id="fRound" type="checkbox" onchange="setTrip('round',this)"> ida y vuelta</label></label><input id="fBack" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" class="fld" style="padding-right:1.8rem" onchange="setTrip('dateBack',this)"><button type="button" class="dp-btn" onclick="pickDate(this)" aria-label="Abrir calendario de regreso" title="Elegir en el calendario">📅</button></div>
   </div>
   <div class="mt-4 flex flex-wrap items-end gap-5">
     <div><span class="lbl">👥 Pasajeros</span><div class="stp"><button onclick="step('pax',-1)" aria-label="Menos pasajeros">−</button><span id="paxN">2</span><button onclick="step('pax',1)" aria-label="Más pasajeros">+</button></div></div>
@@ -317,13 +318,15 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
     <p class="sec-sub">Las condiciones (pasajeros, maletas, fechas) son las de «Tu viaje» y valen para todas las alternativas.</p></div>
   <label class="text-sm font-bold flex items-center gap-2 mt-3"><input id="autoChk" type="checkbox" onchange="setAuto(this.checked)"> Sugerir alternativas automáticamente (directo y cada conexión)</label>
   <div id="autoStatus" class="text-xs text-slate-600 mt-2"></div>
+  <div id="autoSuggest"></div>
   <div class="mt-4 rounded-xl border border-slate-200 p-3"><div class="text-sm font-extrabold">📍 ¿Quieres hacer un stopover? (opcional)</div>
     <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-2 items-end">
       <div class="col-span-2"><label class="lbl" for="soCity">Ciudad o aeropuerto</label><input id="soCity" list="placeList" class="fld sm" placeholder="Ej.: Asunción" maxlength="40"></div>
-      <div><label class="lbl" for="soDate">Sales de allí el (dd/mm/aaaa)</label><input id="soDate" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" class="fld sm"></div>
+      <div class="dpw"><label class="lbl" for="soDate">Sales de allí el</label><input id="soDate" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" class="fld sm" style="padding-right:1.8rem"><button type="button" class="dp-btn" onclick="pickDate(this)" aria-label="Abrir calendario" title="Elegir en el calendario">📅</button></div>
       <div><label class="lbl" for="soHotel">€ hotel/noche</label><input id="soHotel" type="number" min="0" max="5000" value="0" class="fld sm"></div>
-      <div><label class="lbl" for="soDir">Dónde</label><select id="soDir" class="fld sm"><option value="ida">En la ida</option><option value="vuelta">En la vuelta</option></select></div>
+      <div><label class="lbl" for="soDir">Dónde</label><select id="soDir" class="fld sm" onchange="renderAutoPanel()"><option value="ida">En la ida</option><option value="vuelta">En la vuelta</option></select></div>
     </div>
+    <div id="soHint" class="text-xs text-slate-500 mt-2"></div>
     <div class="mt-2 flex flex-wrap items-center gap-2"><button type="button" class="btn pri" onclick="addStopover()">＋ Añadir stopover</button><span id="soList" class="flex flex-wrap gap-2"></span></div></div>
   <div class="mt-3 text-xs font-bold text-slate-500">Alternativas ahora:</div><div id="autoList" class="flex flex-wrap gap-2 mt-1"></div>
   <details id="altAdvanced" class="mt-4"><summary class="text-xs font-bold cursor-pointer">Modo avanzado: crear y editar tramos a mano (precios, transfers, billetes separados…)</summary>
@@ -463,6 +466,6 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 </main>
 <footer class="text-center text-xs text-slate-400 pb-8 px-4">AeroOptima · Los precios son orientativos (caché de Aviasales/Travelpayouts o manuales). Verifica siempre antes de comprar.<div id="verInfo" class="mt-1 opacity-80"></div></footer>
 <div id="toast" class="toast"></div>
-<script src="app.js?v=1.20.2"></script>
+<script src="app.js?v=1.21.0"></script>
 </body>
 </html>
