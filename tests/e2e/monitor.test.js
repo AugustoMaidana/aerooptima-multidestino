@@ -69,10 +69,11 @@ describe('Monitor de precios', () => {
     const a = await h.open(); const r = await a.page.evaluate(() => monitorRoutes().map(x => x.origin + x.dest));
     assert.ok(!r.includes('ASURES') && !r.includes('RESASU')); await a.ctx.close();
   });
-  test('monitor_routes.json del repositorio está sincronizado con el ejemplo Argentina', async () => {
-    const a = await h.open(); const exp = await a.page.evaluate(() => monitorRoutes().map(x => `${x.origin}|${x.dest}|${x.date}`).sort());
-    const file = JSON.parse(fs.readFileSync(path.join(ROOT, 'monitor_routes.json'), 'utf8')).filter(x => !x.airline).map(x => `${x.origin}|${x.dest}|${x.date}`).sort();
-    assert.deepEqual(file, exp, 'Regenera monitor_routes.json desde Avanzado → Datos y monitor'); await a.ctx.close();
+  test('monitor_routes.json del repositorio es válido (es el viaje real del usuario, ya no el ejemplo)', async () => {
+    const file = JSON.parse(fs.readFileSync(path.join(ROOT, 'monitor_routes.json'), 'utf8'));
+    assert.ok(Array.isArray(file) && file.length > 0 && file.length <= 60);
+    for (const r of file) { assert.match(r.origin, /^[A-Z]{3}$/); assert.match(r.dest, /^[A-Z]{3}$/); assert.match(r.date, /^\d{4}-\d{2}-\d{2}$/); }
+    assert.equal(new Set(file.map(r => `${r.origin}|${r.dest}|${r.date}`)).size, file.length, 'rutas duplicadas');
   });
   test('data/prices.json real del repo es compatible con la web', async () => {
     const real = fs.readFileSync(path.join(ROOT, 'data/prices.json'), 'utf8');

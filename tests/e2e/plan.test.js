@@ -64,7 +64,7 @@ describe('Plan de vuelos: elegir un vuelo real por tramo', () => {
     assert.match(await txt(a.page), /ya no aparece en los precios actuales/); await a.ctx.close();
   });
   test('cambiar de alternativa muestra sus tramos', async () => {
-    const a = await open([BCN(), EZE(), RES(), GRU()]); await a.page.selectOption('#planAlt', { label: /Asunci/ }.label ? await a.page.evaluate(() => model.its.find(x => /Asunci/.test(x.name)).id) : ''); await a.page.waitForTimeout(200);
+    const a = await open([BCN(), EZE(), RES(), GRU()]); await a.page.evaluate(() => setPlanAlt(model.its.find(x => /Asunci/.test(x.name)).id)); await a.page.waitForTimeout(200);
     const t = await txt(a.page); assert.match(t, /Barcelona → Asunción/); assert.match(t, /Transfer privado/); assert.deepEqual(a.errors, []); await a.ctx.close();
   });
   test('seguridad: datos hostiles se descartan y pickFlight con argumentos manipulados no hace nada', async () => {
@@ -94,5 +94,21 @@ describe('Plan de vuelos: elegir un vuelo real por tramo', () => {
     const a = await open([many('BCN', 'EZE', '2027-01-03'), many('EZE', 'RES', '2027-01-03'), many('RES', 'GRU', '2027-01-31'), many('GRU', 'BCN', '2027-02-03')]);
     const r = await a.page.evaluate(() => { const n0 = document.querySelectorAll('*').length, t = performance.now(); for (let i = 0; i < 20; i++) renderPlan(); return { ms: (performance.now() - t) / 20, grow: document.querySelectorAll('*').length - n0 }; });
     assert.ok(r.ms < 100, r.ms); assert.equal(r.grow, 0); await a.ctx.close();
+  });
+  test('las dos alternativas se ven a la vez con su total y qué tramos no tienen precio real', async () => {
+    const a = await open([BCN(), EZE(), RES(), GRU()]);
+    const n = await a.page.locator('#planCmp .plan-alt').count(); assert.ok(n >= 3, n);
+    const txtc = await a.page.locator('#planCmp').innerText(); assert.match(txtc, /Asunci/); assert.match(txtc, /Buenos Aires/); assert.match(txtc, /Sin precio real/); assert.match(txtc, /vuelos con precio real/);
+    await a.page.locator('#planCmp .plan-alt', { hasText: 'Asunci' }).first().click(); await a.page.waitForTimeout(200);
+    assert.match(await txt(a.page), /Barcelona → Asunción/); assert.deepEqual(a.errors, []); await a.ctx.close();
+  });
+  test('tramo sin precios reales: caché atenuada y precio manual que cambia el total', async () => {
+    const a = await h.open({ prices: { updated_at: new Date().toISOString(), routes: [{ id: 'R', origin: 'BCN', dest: 'EZE', date: '2027-01-03', price_eur: 520, p20_eur: 500, samples: 9, source: 'calendario', history: [] }], calendar: [], monthly: [], live: [EZE(), RES(), GRU()], live_meta: null } }); await a.page.waitForTimeout(500);
+    await a.page.evaluate(() => setPlanAlt(model.its.find(x => /Buenos Aires/.test(x.name)).id));
+    const t = await txt(a.page); assert.match(t, /referencia caché: 520/); const t0 = await total(a.page);
+    await a.page.evaluate(() => planManual(planCur().it.id, 'ida', 0, '900')); await a.page.waitForTimeout(200);
+    assert.ok(await total(a.page) > t0); assert.match(await txt(a.page), /precio escrito por ti/);
+    await a.page.evaluate(() => { planManual('nope', 'ida', 0, '5'); planManual(planCur().it.id, 'x', 0, '5'); planManual(planCur().it.id, 'ida', 0, '-4'); planManual(planCur().it.id, 'ida', 0, 'abc'); });
+    assert.deepEqual(a.errors, []); await a.ctx.close();
   });
 });
