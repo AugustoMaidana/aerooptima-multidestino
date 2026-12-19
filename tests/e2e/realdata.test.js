@@ -170,6 +170,21 @@ describe('Datos reales del monitor', () => {
     assert.ok(own === 80 || own === -1);
     await noJunk();
   });
+  test('traslados cuentan como «Traslados» (no billetes), se pueden editar, el hotel del stopover se edita y las escalas completas salen en el grafo', async () => {
+    await setTrip({ ...TRIP, bags: 0, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] }); await settle(p);
+    const r1 = await ev(() => { const g = LIST.find(x => x.it.id === 'a-g-ASU'); return { gr: g.ground, tk: g.tickets, tot: g.total, fl: g.legs.filter(l => l.leg.mode === 'flight').reduce((a, l) => a + l.tickets, 0), stay: g.stay }; });
+    assert.equal(r1.gr, 600, 'dos traslados de 150 € × 2 personas'); assert.equal(r1.tk, r1.fl); assert.equal(r1.tot, r1.tk + r1.gr + r1.stay);
+    await ev(() => setGround('RES', 'ASU', 200, 5)); await settle(p);
+    const r2 = await ev(() => { const g = LIST.find(x => x.it.id === 'a-g-ASU'); return { gr: g.ground, ls: localStorage.getItem('aerooptima.ground') }; });
+    assert.equal(r2.gr, 800); assert.match(r2.ls, /"ASU-RES":\[200,5\]/);
+    await ev(() => setGround('RES', 'ASU', -5, 5)); await ev(() => setGround('RES<', 'ASU', 5, 5));
+    assert.equal((await ev(() => LIST.find(x => x.it.id === 'a-g-ASU').ground)), 800, 'valores no válidos se rechazan');
+    await ev(() => setSoHotel(0, 80)); await settle(p);
+    assert.equal(await ev(() => LIST.find(x => x.it.id === 'a-g-ASU').stay), 80 * 13 * 1, '13 noches × 80 € × 1 habitación (2 personas)');
+    const g = await ev(() => { const gr = buildGraph(); const byTag = {}; gr.nodes.filter(n => n.includes('~')).forEach(n => { const tag = n.split('~')[1]; (byTag[tag] = byTag[tag] || []).push(nodeLabel(n)); }); return Object.values(byTag); });
+    assert.ok(g.some(a => a.length >= 2), 'una conexión doble (p. ej. Roma → Buenos Aires) debe verse completa: ' + JSON.stringify(g));
+    await ev(() => localStorage.removeItem('aerooptima.ground')); await noJunk();
+  });
   test('«Quitarlas todas» elimina de una vez las alternativas manuales rotas o fuera de fecha (dos pulsaciones)', async () => {
     const f = (o) => L(o);
     await setModel(p, { trip: { ...TRIP, auto: false, stopovers: [] }, its: [
