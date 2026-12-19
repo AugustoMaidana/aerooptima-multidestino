@@ -511,7 +511,7 @@ class MainFlowTests(InDir):
     def test_prices_json_esquema_y_historial(self):
         self.run_days([462, 470, 455])
         j = json.loads(Path("data/prices.json").read_text(encoding="utf-8"))
-        self.assertEqual(set(j), {"updated_at", "tracker_version", "routes", "calendar", "monthly", "live", "live_meta"})
+        self.assertEqual(set(j), {"updated_at", "tracker_version", "routes", "calendar", "monthly", "live", "flex", "live_meta"})
         r = j["routes"][0]
         self.assertEqual(set(r), {"id", "label", "origin", "dest", "date", "price_eur", "source", "p20_eur", "samples", "history"})
         self.assertEqual(r["source"], "dia")
@@ -946,6 +946,43 @@ class LiveTests(InDir):
         self.assertEqual(len(calls), 1)                                                   # y se vuelve a buscar aunque se midió hoy
         self.assertEqual(len(tracker.live_summary(conn, [{**w, "date": "2027-02-02"}], today)), 1)   # con la fecha original sí vale
 
+    def test_fechas_cercanas_orden_tope_y_validacion(self):
+        """flex ±3: primero ±1 de todos los tramos; tope mensual propio; solo fechas futuras; flex hostil se ignora."""
+        today = "2026-12-19"
+        rs = [{"id": "A", "origin": "BCN", "dest": "ASU", "date": "2027-01-03", "label": "a", "flex": 3}, {"id": "B", "origin": "ASU", "dest": "GRU", "date": "2027-01-17", "label": "b", "flex": 1},
+              {"id": "C", "origin": "GRU", "dest": "BCN", "date": "2027-01-30", "label": "c"}]
+        w = tracker.flex_watch(rs, today)
+        self.assertEqual(len(w), 6 + 2)                                                    # A: ±1..3 = 6, B: ±1 = 2, C sin flex
+        self.assertEqual([(x["base"], x["off"]) for x in w[:4]], [("A", -1), ("A", 1), ("B", -1), ("B", 1)])   # ±1 de todos primero
+        self.assertTrue(all(x["date"] > today and len(x["id"]) <= 40 and tracker.ID_RE.match(x["id"]) for x in w))
+        self.assertEqual(tracker.flex_watch([{**rs[0], "date": "2026-12-21"}], today)[0]["date"], "2026-12-20")   # nunca fechas pasadas
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            p = os.path.join(td, "r.json")
+            json.dump([{"id": "A", "origin": "BCN", "dest": "ASU", "date": "2027-01-03", "flex": 9}, {"id": "B", "origin": "BCN", "dest": "ASU", "date": "2027-01-03", "flex": True},
+                       {"id": "C", "origin": "BCN", "dest": "ASU", "date": "2027-01-03", "flex": 2}, {"id": "D", "origin": "BCN", "dest": "ASU", "date": "2027-01-03", "flex": "3"}], open(p, "w"))
+            got = {r["id"]: r.get("flex") for r in tracker.load_routes(p)}
+        self.assertEqual(got, {"A": None, "B": None, "C": 2, "D": None})
+        conn = tracker.init_db(); calls = []
+        with mock.patch.object(tracker, "SERPAPI_KEY", "K"), mock.patch.object(tracker, "fetch_live", side_effect=lambda x: (calls.append(x["date"]) or None, False)), contextlib.redirect_stdout(io.StringIO()):
+            n = tracker.run_live(conn, w, today, every=10, run_cap=tracker.FLEX_RUN_CAP, flex_cap=tracker.FLEX_MONTHLY_CAP)
+            self.assertEqual(n, tracker.FLEX_RUN_CAP)                                        # tope por ejecución
+            conn.execute("INSERT OR REPLACE INTO serp_flex (day, n) VALUES (?, ?)", ("2026-12-01", 104)); conn.commit()
+            before = len(calls); n2 = tracker.run_live(conn, w, "2026-12-20", every=10, run_cap=6, flex_cap=tracker.FLEX_MONTHLY_CAP)
+        self.assertLessEqual(len(calls) - before, 0 if tracker.flex_used(conn, today) >= 105 else 1)   # con 104/105 solo cabe una más
+        self.assertEqual(tracker.serp_used(conn, today), 6)   # lo gastado en fechas cercanas cuenta también en el tope total
+
+    def test_fechas_cercanas_se_publican_ligeras(self):
+        conn = tracker.init_db(); today = tracker.datetime.now(tracker.timezone.utc).strftime("%Y-%m-%d")
+        d = (tracker._date.fromisoformat(today) + tracker.timedelta(days=30)).isoformat()
+        w = {"id": "F-X", "origin": "BCN", "dest": "ASU", "date": d, "label": "BCN a ASU", "base": "X", "off": -1}
+        det = json.dumps({"cheapest": {"price_eur": 702.0, "dep": d + " 20:30"}, "history": [[today, 700.0]], "date": d})
+        conn.execute("INSERT OR REPLACE INTO live_prices (day, id, price_eur, detail) VALUES (?, ?, ?, ?)", (today, w["id"], 702, det))
+        conn.execute("INSERT OR REPLACE INTO live_options (id, day, options, url, rdate) VALUES (?, ?, ?, ?, ?)", (w["id"], today, json.dumps([{"id": str(i), "price_eur": 700.0 + i} for i in range(9)]), "", d)); conn.commit()
+        out = tracker.flex_summary(conn, [w], today)
+        self.assertEqual(len(out), 1); self.assertEqual((out[0]["base"], out[0]["off"], out[0]["price_eur"]), ("X", -1, 702)); self.assertLessEqual(len(out[0]["options"]), 4)
+        self.assertNotIn("google_history", out[0]); self.assertNotIn("history", out[0])
+
     def test_fetch_live_errores(self):
         def run(resp):
             out = io.StringIO()
@@ -1054,7 +1091,7 @@ class LiveTests(InDir):
         self.assertEqual(len(j["live"]), 1)
         L = j["live"][0]
         self.assertEqual((L["id"], L["price_eur"], L["samples"], L["cheapest"]["airlines"], L["level"], L["typical"]), ("BCN-EZE-L", 612.0, 1, ["Iberia"], "low", [600.0, 750.0]))
-        self.assertEqual(j["live_meta"], {"month": L["day"][:7], "used": 1, "cap": tracker.SERP_MONTHLY_CAP, "enabled": True})
+        self.assertEqual(j["live_meta"], {"month": L["day"][:7], "used": 1, "cap": tracker.SERP_MONTHLY_CAP, "enabled": True, "flex_used": 0, "flex_cap": tracker.FLEX_MONTHLY_CAP})
         self.assertIn("1 con precio real en vivo", out); self.assertIn("SerpApi: 1 búsquedas en esta ejecución", out)
         self.assertTrue(any("PRECIO OBJETIVO" in m and "precio real" in m and "612" in m for m in sent))
         self.assertNotIn("K\"", out)

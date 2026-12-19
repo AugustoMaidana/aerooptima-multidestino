@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.24.1"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.25.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -41,6 +41,10 @@ def _int_env(name, default, lo, hi):
 
 
 SERP_MONTHLY_CAP = _int_env("SERPAPI_MONTHLY_CAP", 200, 0, 250)   # tope mensual de búsquedas (el plan gratuito da 250)
+FLEX_MAX_DAYS = 3             # ± días alrededor de la fecha de un tramo que se miran con precio REAL (Google Flights)
+FLEX_EVERY_DAYS = 10          # cada fecha cercana se vuelve a medir como pronto a los 10 días
+FLEX_RUN_CAP = 6              # búsquedas de fechas cercanas por ejecución (el escaneo se reparte en varias)
+FLEX_MONTHLY_CAP = _int_env("SERPAPI_FLEX_CAP", 105, 0, 250)   # tope mensual SOLO para fechas cercanas (dentro del tope total)
 MIN_SAMPLES = 5  # mediciones minimas para calcular el percentil 20
 DB_PATH = "flights_history.db"
 JSON_PATH = "data/prices.json"
@@ -115,6 +119,9 @@ def load_routes(path="monitor_routes.json"):
         tg = x.get("target")
         if isinstance(tg, (int, float)) and not isinstance(tg, bool) and tg == tg and 1 <= tg <= 99999:
             route["target"] = round(float(tg), 2)   # precio objetivo (€): aviso por Telegram cuando se alcanza
+        fx = x.get("flex")
+        if isinstance(fx, int) and not isinstance(fx, bool) and 1 <= fx <= FLEX_MAX_DAYS:
+            route["flex"] = fx          # mirar también fecha ± fx días con precio real
         out.append(route)
     return out or ROUTES
 
@@ -149,6 +156,7 @@ def init_db():
     conn.execute("CREATE TABLE IF NOT EXISTS target_alerts (key TEXT PRIMARY KEY, price REAL, best_day TEXT, day TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS serp_usage (day TEXT PRIMARY KEY, n INTEGER)")
+    conn.execute("CREATE TABLE IF NOT EXISTS serp_flex (day TEXT PRIMARY KEY, n INTEGER)")
     conn.execute("CREATE TABLE IF NOT EXISTS live_options (id TEXT PRIMARY KEY, day TEXT, options TEXT, url TEXT)")
     if "rdate" not in [r[1] for r in conn.execute("PRAGMA table_info(live_options)")]:
         conn.execute("ALTER TABLE live_options ADD COLUMN rdate TEXT")            # fecha de salida a la que corresponden las opciones guardadas
@@ -691,6 +699,23 @@ def auto_live_watch(routes, today):
     return out
 
 
+def flex_watch(routes, today):
+    """Fechas cercanas (fecha ± flex) de los tramos con «flex» en monitor_routes.json. Primero ±1 de todos los tramos, luego ±2, ±3:
+    así un escaneo a medias ya cubre lo más útil."""
+    out = []
+    for k in range(1, FLEX_MAX_DAYS + 1):
+        for r in routes:
+            if r.get("airline") or r.get("flex", 0) < k or r["date"] <= today:
+                continue
+            for sign in (-1, 1):
+                d = (_date.fromisoformat(r["date"]) + timedelta(days=sign * k)).isoformat()
+                if d <= today:
+                    continue
+                out.append({"id": ("F" + d.replace("-", "") + "-" + r["id"])[:40], "origin": r["origin"], "dest": r["dest"], "date": d,
+                            "label": r["label"], "base": r["id"], "off": sign * k})
+    return out
+
+
 def live_options(resp):
     """De la respuesta de SerpApi saca (el más barato, el más cómodo). Cómodo = como mucho 1 escala, sin escala nocturna,
     escalas de ≤ 6 h y duración ≤ 1,5 × la del vuelo más corto; es el más barato que cumple eso."""
@@ -800,6 +825,23 @@ def serp_used(conn, today):
     return conn.execute("SELECT COALESCE(SUM(n), 0) FROM serp_usage WHERE day LIKE ?", (today[:7] + "%",)).fetchone()[0]
 
 
+def flex_used(conn, today):
+    return conn.execute("SELECT COALESCE(SUM(n), 0) FROM serp_flex WHERE day LIKE ?", (today[:7] + "%",)).fetchone()[0]
+
+
+def flex_summary(conn, fwatch, today):
+    """Precio real de las fechas cercanas, en versión ligera (sin historial; pocas opciones) para prices.json."""
+    meta = {w["id"]: w for w in fwatch}
+    out = []
+    for x in live_summary(conn, fwatch, today):
+        w = meta.get(x["id"])
+        if not w or x["day"] < (_date.fromisoformat(today) - timedelta(days=FLEX_EVERY_DAYS * 3)).isoformat():
+            continue                                     # mediciones de hace más de un mes ya no sirven
+        out.append({**{k: x[k] for k in ("id", "label", "origin", "dest", "date", "day", "price_eur", "cheapest", "level", "url")},
+                    "base": w["base"], "off": w["off"], "options": x["options"][:4]})
+    return out
+
+
 def row_date(detail, options=None):
     """Fecha de salida a la que corresponde una medición guardada (si no la trae, se deduce del primer vuelo)."""
     try:
@@ -826,22 +868,24 @@ def live_backoff(conn, wid, today):
     return (_date.fromisoformat(today) - _date.fromisoformat(fails[-1])).days < 3
 
 
-def run_live(conn, watch, today):
+def run_live(conn, watch, today, every=None, run_cap=None, flex_cap=None):
     """Consulta en vivo los tramos vigilados que aún no se midieron hoy, respetando el tope mensual y el de la ejecución.
     Cada intento cuenta como búsqueda (también si falla), así nunca se pasa del tope. Devuelve el número de búsquedas hechas."""
     if not SERPAPI_KEY or not watch:
         return 0
+    every, run_cap = every or LIVE_EVERY_DAYS, run_cap or SERP_RUN_CAP
     used, sent, t0 = serp_used(conn, today), 0, time.monotonic()
+    fused = flex_used(conn, today) if flex_cap is not None else 0
     for w in watch:
-        recent = (_date.fromisoformat(today) - timedelta(days=LIVE_EVERY_DAYS - 1)).isoformat()
+        recent = (_date.fromisoformat(today) - timedelta(days=every - 1)).isoformat()
         orow = conn.execute("SELECT day, options, rdate FROM live_options WHERE day >= ? AND id = ?", (recent, w["id"])).fetchone()
         fresh = bool(orow) and (orow[2] or row_date(None, orow[1])) in (None, w["date"])     # una medición de OTRA fecha (el tramo cambió de día) no vale: se vuelve a buscar
         if fresh or conn.execute("SELECT 1 FROM live_fail WHERE day = ? AND id = ?", (today, w["id"])).fetchone():
             continue                                    # como mucho una búsqueda cada LIVE_EVERY_DAYS días por tramo (si la medición vieja no guardó vuelos, se repite) (y una al día si no hubo resultados)
         if live_backoff(conn, w["id"], today):
             continue
-        if used >= SERP_MONTHLY_CAP or sent >= SERP_RUN_CAP:
-            print(f"SerpApi: tope alcanzado ({used}/{SERP_MONTHLY_CAP} este mes, {sent}/{SERP_RUN_CAP} en esta ejecución); no se consultan más tramos")
+        if used >= SERP_MONTHLY_CAP or sent >= run_cap or (flex_cap is not None and fused >= flex_cap):
+            print(f"SerpApi: tope alcanzado ({used}/{SERP_MONTHLY_CAP} este mes, {sent}/{run_cap} en esta ejecución" + (f", fechas cercanas {fused}/{flex_cap}" if flex_cap is not None else "") + "); no se consultan más tramos")
             break
         if time.monotonic() - t0 > SERP_DEADLINE_S:
             print("SerpApi: tiempo máximo de la ejecución alcanzado")
@@ -849,6 +893,9 @@ def run_live(conn, watch, today):
         used += 1
         sent += 1
         conn.execute("INSERT INTO serp_usage (day, n) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1", (today,))
+        if flex_cap is not None:
+            fused += 1
+            conn.execute("INSERT INTO serp_flex (day, n) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1", (today,))
         conn.commit()
         res, fatal = fetch_live(w)
         if res:
@@ -931,6 +978,8 @@ def main():
     # Precio REAL de Google Flights (SerpApi) para los tramos de live_watch.json: manda sobre el de la caché
     watch = (load_live_watch(today=now[:10]) if os.path.exists(LIVE_WATCH_PATH) else []) or auto_live_watch(routes_all, now[:10])
     searches = run_live(conn, watch, now[:10])
+    fwatch = flex_watch(routes_all, now[:10]) if SERPAPI_KEY else []
+    fsearches = run_live(conn, fwatch, now[:10], every=FLEX_EVERY_DAYS, run_cap=FLEX_RUN_CAP, flex_cap=FLEX_MONTHLY_CAP) if fwatch and searches >= 0 else 0
     for w in watch:
         row = next(((r[0],) for r in conn.execute("SELECT price_eur, detail FROM live_prices WHERE day >= ? AND id = ? ORDER BY day DESC",
                                                    ((_date.fromisoformat(now[:10]) - timedelta(days=LIVE_EVERY_DAYS)).isoformat(), w["id"])) if row_date(r[1]) in (None, w["date"])), None)
@@ -1020,10 +1069,11 @@ def main():
     if new_alerts:
         send_telegram(alert_text(new_alerts))
     live = live_summary(conn, watch, now[:10])
-    live_meta = {"month": now[:7], "used": serp_used(conn, now[:10]), "cap": SERP_MONTHLY_CAP, "enabled": bool(SERPAPI_KEY)}
+    flex = flex_summary(conn, flex_watch(routes_all, now[:10]), now[:10])
+    live_meta = {"month": now[:7], "used": serp_used(conn, now[:10]), "cap": SERP_MONTHLY_CAP, "enabled": bool(SERPAPI_KEY), "flex_used": flex_used(conn, now[:10]), "flex_cap": FLEX_MONTHLY_CAP}
     with open(JSON_PATH, "w", encoding="utf-8") as f:
         json.dump({"updated_at": now, "tracker_version": VERSION, "routes": latest_summary, "calendar": calendar, "monthly": monthly,
-                   "live": live, "live_meta": live_meta}, f, indent=2, ensure_ascii=False)
+                   "live": live, "flex": flex, "live_meta": live_meta}, f, indent=2, ensure_ascii=False)
 
     conn.close()
 

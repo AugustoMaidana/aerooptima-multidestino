@@ -163,6 +163,10 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <li><b>Mapa</b>: se dibuja con los vuelos que elegiste y las demás alternativas se atenúan. El botón «★ Tu plan» reemplaza a «Recomendada».</li>
 <li><b>Gráficos</b>: tu plan lleva ★, y el resto se ve atenuado (en el de precio/horas, tu plan es el punto grande con borde).</li>
 <li><b>Grafo de Dijkstra</b> (Laboratorio): el camino verde grueso es el de tu plan, y debajo se compara con el óptimo teórico. Por cada par de nodos solo se dibujan tu camino y las 2-3 opciones más baratas.</li></ul>
+<h3>Días cercanos con precio real (v1.25)</h3>
+<ul><li>El monitor consulta Google Flights también la fecha de cada tramo <b>± 3 días</b> (campo <code>flex</code> de <code>monitor_routes.json</code>, que genera el botón «Copiar monitor_routes.json»).</li>
+<li>Gasta unas <b>105 búsquedas al mes</b> (tope propio <code>SERPAPI_FLEX_CAP</code>, dentro del tope total de 200). Mide primero ±1 de todos los tramos, luego ±2 y ±3, unas 6 por ejecución, y repite cada 10 días.</li>
+<li>En «4 · Precios» cada tramo muestra los días cercanos con su precio; si alguno es más barato, dice cuánto ahorras y el botón «📅 Usar este día» cambia la fecha del viaje. El deslizador «Flexibilidad ±días» decide cuántos se muestran (máx. 3 medidos).</li></ul>
 </section>
 
 <section id="agenda"><h2>🗓 Agenda de viajes</h2>

@@ -1,4 +1,4 @@
-const APP_VERSION = '1.24.1', APP_DATE = '2026-12-19';   // súbela junto con package.json y tracker.py (un test lo comprueba)
+const APP_VERSION = '1.25.0', APP_DATE = '2026-12-19';   // súbela junto con package.json y tracker.py (un test lo comprueba)
 /* ===== Aeropuertos / ciudades: código|ciudad|país|lat|lon ===== */
 const AP_RAW = `BCN|Barcelona|España|41.30|2.08;MAD|Madrid|España|40.47|-3.56;VLC|Valencia|España|39.49|-0.48;AGP|Málaga|España|36.67|-4.50;SVQ|Sevilla|España|37.42|-5.90;BIO|Bilbao|España|43.30|-2.91;PMI|Palma de Mallorca|España|39.55|2.74;LPA|Gran Canaria|España|27.93|-15.39;TFN|Tenerife Norte|España|28.48|-16.34;IBZ|Ibiza|España|38.87|1.37;LIS|Lisboa|Portugal|38.77|-9.13;OPO|Oporto|Portugal|41.24|-8.68;LHR|Londres Heathrow|Reino Unido|51.47|-0.45;LGW|Londres Gatwick|Reino Unido|51.15|-0.18;MAN|Mánchester|Reino Unido|53.35|-2.27;EDI|Edimburgo|Reino Unido|55.95|-3.37;DUB|Dublín|Irlanda|53.43|-6.25;CDG|París|Francia|49.01|2.55;ORY|París Orly|Francia|48.72|2.38;NCE|Niza|Francia|43.66|7.22;LYS|Lyon|Francia|45.73|5.08;AMS|Ámsterdam|Países Bajos|52.31|4.76;BRU|Bruselas|Bélgica|50.90|4.48;FRA|Fráncfort|Alemania|50.03|8.57;MUC|Múnich|Alemania|48.35|11.79;BER|Berlín|Alemania|52.36|13.50;HAM|Hamburgo|Alemania|53.63|9.99;ZRH|Zúrich|Suiza|47.46|8.55;GVA|Ginebra|Suiza|46.24|6.11;VIE|Viena|Austria|48.11|16.57;PRG|Praga|Chequia|50.10|14.26;WAW|Varsovia|Polonia|52.17|20.97;BUD|Budapest|Hungría|47.44|19.26;FCO|Roma|Italia|41.80|12.24;MXP|Milán Malpensa|Italia|45.63|8.72;VCE|Venecia|Italia|45.51|12.35;NAP|Nápoles|Italia|40.89|14.29;ATH|Atenas|Grecia|37.94|23.94;IST|Estambul|Turquía|41.26|28.74;CPH|Copenhague|Dinamarca|55.62|12.66;ARN|Estocolmo|Suecia|59.65|17.92;OSL|Oslo|Noruega|60.19|11.10;HEL|Helsinki|Finlandia|60.32|24.96;KEF|Reikiavik|Islandia|63.99|-22.61;SVO|Moscú|Rusia|55.97|37.41;DXB|Dubái|EAU|25.25|55.36;AUH|Abu Dabi|EAU|24.43|54.65;DOH|Doha|Catar|25.27|51.61;TLV|Tel Aviv|Israel|32.01|34.88;CAI|El Cairo|Egipto|30.12|31.41;CMN|Casablanca|Marruecos|33.37|-7.59;RAK|Marrakech|Marruecos|31.61|-8.04;ALG|Argel|Argelia|36.69|3.22;TUN|Túnez|Túnez|36.85|10.23;DKR|Dakar|Senegal|14.74|-17.49;ACC|Acra|Ghana|5.61|-0.17;LOS|Lagos|Nigeria|6.58|3.32;ADD|Adís Abeba|Etiopía|8.98|38.80;NBO|Nairobi|Kenia|-1.32|36.93;DAR|Dar es Salaam|Tanzania|-6.88|39.20;JNB|Johannesburgo|Sudáfrica|-26.14|28.25;CPT|Ciudad del Cabo|Sudáfrica|-33.97|18.60;LAD|Luanda|Angola|-8.86|13.23;DEL|Delhi|India|28.56|77.10;BOM|Bombay|India|19.09|72.87;BLR|Bangalore|India|13.20|77.71;CMB|Colombo|Sri Lanka|7.18|79.88;BKK|Bangkok|Tailandia|13.69|100.75;HKT|Phuket|Tailandia|8.11|98.32;SIN|Singapur|Singapur|1.36|103.99;KUL|Kuala Lumpur|Malasia|2.75|101.71;CGK|Yakarta|Indonesia|-6.13|106.66;DPS|Bali|Indonesia|-8.75|115.17;MNL|Manila|Filipinas|14.51|121.02;SGN|Ho Chi Minh|Vietnam|10.82|106.65;HAN|Hanói|Vietnam|21.22|105.81;HKG|Hong Kong|China|22.31|113.91;PEK|Pekín|China|40.08|116.58;PVG|Shanghái|China|31.14|121.81;CAN|Cantón|China|23.39|113.30;TPE|Taipéi|Taiwán|25.08|121.23;ICN|Seúl|Corea del Sur|37.46|126.44;NRT|Tokio Narita|Japón|35.77|140.39;HND|Tokio Haneda|Japón|35.55|139.78;KIX|Osaka|Japón|34.43|135.24;SYD|Sídney|Australia|-33.95|151.18;MEL|Melbourne|Australia|-37.67|144.84;BNE|Brisbane|Australia|-27.38|153.12;PER|Perth|Australia|-31.94|115.97;AKL|Auckland|Nueva Zelanda|-37.01|174.79;NAN|Nadi|Fiyi|-17.76|177.44;PPT|Papeete|Polinesia Francesa|-17.56|-149.61;HNL|Honolulu|EE. UU.|21.32|-157.92;JFK|Nueva York JFK|EE. UU.|40.64|-73.78;EWR|Nueva York Newark|EE. UU.|40.69|-74.17;BOS|Boston|EE. UU.|42.36|-71.01;IAD|Washington|EE. UU.|38.95|-77.46;ATL|Atlanta|EE. UU.|33.64|-84.43;MIA|Miami|EE. UU.|25.80|-80.29;MCO|Orlando|EE. UU.|28.43|-81.31;ORD|Chicago|EE. UU.|41.98|-87.90;DFW|Dallas|EE. UU.|32.90|-97.04;IAH|Houston|EE. UU.|29.98|-95.34;DEN|Denver|EE. UU.|39.86|-104.67;LAS|Las Vegas|EE. UU.|36.08|-115.15;LAX|Los Ángeles|EE. UU.|33.94|-118.41;SFO|San Francisco|EE. UU.|37.62|-122.38;SEA|Seattle|EE. UU.|47.45|-122.31;YYZ|Toronto|Canadá|43.68|-79.63;YUL|Montreal|Canadá|45.47|-73.74;YVR|Vancouver|Canadá|49.19|-123.18;MEX|Ciudad de México|México|19.44|-99.07;CUN|Cancún|México|21.04|-86.87;GDL|Guadalajara|México|20.52|-103.31;HAV|La Habana|Cuba|22.99|-82.41;SJU|San Juan|Puerto Rico|18.44|-66.00;SDQ|Santo Domingo|Rep. Dominicana|18.43|-69.67;PUJ|Punta Cana|Rep. Dominicana|18.57|-68.36;PTY|Panamá|Panamá|9.07|-79.38;SJO|San José|Costa Rica|9.99|-84.21;GUA|Guatemala|Guatemala|14.58|-90.53;BOG|Bogotá|Colombia|4.70|-74.15;MDE|Medellín|Colombia|6.16|-75.42;CTG|Cartagena|Colombia|10.44|-75.51;UIO|Quito|Ecuador|-0.14|-78.49;GYE|Guayaquil|Ecuador|-2.16|-79.88;LIM|Lima|Perú|-12.02|-77.11;CUZ|Cusco|Perú|-13.54|-71.94;LPB|La Paz|Bolivia|-16.51|-68.19;VVI|Santa Cruz (Bolivia)|Bolivia|-17.64|-63.14;CCS|Caracas|Venezuela|10.60|-66.99;SCL|Santiago de Chile|Chile|-33.39|-70.79;PUQ|Punta Arenas|Chile|-53.00|-70.85;ASU|Asunción|Paraguay|-25.24|-57.52;MVD|Montevideo|Uruguay|-34.84|-56.03;EZE|Buenos Aires Ezeiza|Argentina|-34.82|-58.54;AEP|Buenos Aires Aeroparque|Argentina|-34.56|-58.42;COR|Córdoba|Argentina|-31.32|-64.21;MDZ|Mendoza|Argentina|-32.83|-68.80;ROS|Rosario|Argentina|-32.90|-60.78;IGR|Iguazú|Argentina|-25.74|-54.47;RES|Resistencia|Argentina|-27.45|-59.06;CNQ|Corrientes|Argentina|-27.45|-58.76;SLA|Salta|Argentina|-24.86|-65.49;TUC|Tucumán|Argentina|-26.84|-65.10;BRC|Bariloche|Argentina|-41.15|-71.16;USH|Ushuaia|Argentina|-54.84|-68.31;FTE|El Calafate|Argentina|-50.28|-72.05;GRU|São Paulo Guarulhos|Brasil|-23.43|-46.47;CGH|São Paulo Congonhas|Brasil|-23.63|-46.66;GIG|Río de Janeiro|Brasil|-22.81|-43.25;BSB|Brasilia|Brasil|-15.87|-47.92;SSA|Salvador de Bahía|Brasil|-12.91|-38.33;REC|Recife|Brasil|-8.13|-34.92;FOR|Fortaleza|Brasil|-3.78|-38.53;POA|Porto Alegre|Brasil|-29.99|-51.17;FLN|Florianópolis|Brasil|-27.67|-48.55;CWB|Curitiba|Brasil|-25.53|-49.18;IGU|Foz do Iguaçu|Brasil|-25.60|-54.49;MAO|Manaos|Brasil|-3.04|-60.05`;
 const AP = {}; AP_RAW.split(';').forEach(s => { const [c, n, p, la, lo] = s.split('|'); AP[c] = { code: c, city: n, country: p, c: [+lo, +la] }; });
@@ -77,7 +77,7 @@ function clean(o) {
 let saved = {};
 try { saved = O(JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch (e) {}
 let model = clean(saved.trip ? saved : presetArg());
-const state = { comboWin: 0, monthly: [], live: [], liveMeta: null, calMonths: 1, calAll: false, monitorTotal: 0, flex: 3, trackerVersion: '', calendar: [], tv: N(saved.tv, 0, 60, 12), rv: N(saved.rv, 0, 300, 65), mct: N(saved.mct, 1, 12, 4.5), useMonitor: saved.useMonitor !== false, sel: 0, monitor: [] };
+const state = { flexLive: [], comboWin: 0, monthly: [], live: [], liveMeta: null, calMonths: 1, calAll: false, monitorTotal: 0, flex: 3, trackerVersion: '', calendar: [], tv: N(saved.tv, 0, 60, 12), rv: N(saved.rv, 0, 300, 65), mct: N(saved.mct, 1, 12, 4.5), useMonitor: saved.useMonitor !== false, sel: 0, monitor: [] };
 try { // enlace compartido
   const m = location.hash.match(/^#t=(.+)$/);
   if (m) { const j = O(JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))))); model = clean(j); if (j.tv != null) { state.tv = N(j.tv, 0, 60, 12); state.rv = N(j.rv, 0, 300, 65); state.mct = N(j.mct, 1, 12, 4.5); } }
@@ -682,7 +682,7 @@ function cleanMonitor(routes) {
 async function loadRepoData(manual) {
   try {
     const res = await fetch('./data/prices.json', { cache: 'no-store' }); if (!res.ok) return;
-    const j = await res.json(); state.monitorRaw = j; state.monitor = cleanMonitor(j.routes); state.calendar = cleanCalendar(j.calendar); state.monthly = cleanMonthly(j.monthly); state.live = cleanLive(j.live); state.liveMeta = cleanLiveMeta(j.live_meta); state.trackerVersion = /^[\w.+-]{1,20}$/.test(j.tracker_version) ? j.tracker_version : ''; renderVersion();
+    const j = await res.json(); state.monitorRaw = j; state.monitor = cleanMonitor(j.routes); state.calendar = cleanCalendar(j.calendar); state.monthly = cleanMonthly(j.monthly); state.live = cleanLive(j.live); state.flexLive = cleanLive(j.flex, 60); state.liveMeta = cleanLiveMeta(j.live_meta); state.trackerVersion = /^[\w.+-]{1,20}$/.test(j.tracker_version) ? j.tracker_version : ''; renderVersion();
     if (j.updated_at) $('syncStatus').textContent = '📡 Monitor: ' + String(j.updated_at).slice(0, 10);
     recalc(); renderSearch(); renderCalendar();
     const n = state.monitor.length, hit = LIST.reduce((a, x) => a + x.legs.filter(l => l.mon).length, 0);
@@ -736,13 +736,13 @@ function cleanCalendar(c) {
   }).filter(x => Object.keys(x.days).length);
 }
 /* Precios en vivo (Google Flights vía SerpApi): los mide el monitor; aquí se limpian y se muestran */
-function cleanLive(l) {
+function cleanLive(l, max) {
   const ISO = /^\d{4}-\d{2}-\d{2}$/, IATA = /^[A-Z]{3}$/, T = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/, price = v => typeof v === 'number' && v > 0 && v < 100000;
   const opt = o => { o = O(o); if (!price(o.price_eur)) return null; const st = Number.isInteger(o.stops) && o.stops >= 0 && o.stops <= 9 ? o.stops : 0;
     return { price: o.price_eur, stops: st, dur: Number.isFinite(o.duration_min) && o.duration_min > 0 && o.duration_min < 10000 ? Math.round(o.duration_min) : null,
       airlines: (Array.isArray(o.airlines) ? o.airlines : []).filter(s => typeof s === 'string').slice(0, 3).map(s => s.slice(0, 40)),
       dep: T.test(o.dep) ? o.dep : '', arr: T.test(o.arr) ? o.arr : '' }; };
-  return (Array.isArray(l) ? l : []).slice(0, 8).map(O).filter(x => IATA.test(x.origin) && IATA.test(x.dest) && ISO.test(x.date) && ISO.test(x.day) && price(x.price_eur)).map(x => ({
+  return (Array.isArray(l) ? l : []).slice(0, max || 8).map(O).filter(x => IATA.test(x.origin) && IATA.test(x.dest) && ISO.test(x.date) && ISO.test(x.day) && price(x.price_eur)).map(x => ({
     id: typeof x.id === 'string' ? x.id.slice(0, 40) : '', origin: x.origin, dest: x.dest, date: x.date, day: x.day, price: x.price_eur, label: typeof x.label === 'string' ? x.label.slice(0, 60) : '',
     min: price(x.min_eur) ? x.min_eur : x.price_eur, samples: Number.isInteger(x.samples) && x.samples > 0 && x.samples < 1000 ? x.samples : 1,
     cheapest: opt(x.cheapest), comfy: opt(x.comfortable), level: ['low', 'typical', 'high'].includes(x.level) ? x.level : '',
@@ -757,7 +757,7 @@ function cleanLive(l) {
       return { id: o.id, price: o.price_eur, stops: segs.length - 1, dur: Number.isFinite(o.duration_min) && o.duration_min > 0 && o.duration_min < 10000 ? Math.round(o.duration_min) : null,
         segs, lays, bag: typeof o.bag === 'string' ? o.bag.slice(0, 60) : '', comfy: o.comfy === true }; }).filter(Boolean) })).filter(x => x.cheapest && !(x.cheapest.dep && x.cheapest.dep.slice(0, 10) !== x.date));   // una medición cuyo vuelo sale otro día que el pedido es de una fecha antigua del tramo: no se usa
 }
-function cleanLiveMeta(m) { m = O(m); const n = (v, hi) => Number.isInteger(v) && v >= 0 && v <= hi ? v : null; return n(m.used, 100000) == null || n(m.cap, 100000) == null || !/^\d{4}-\d{2}$/.test(m.month) ? null : { used: m.used, cap: m.cap, month: m.month, enabled: m.enabled === true }; }
+function cleanLiveMeta(m) { m = O(m); const n = (v, hi) => Number.isInteger(v) && v >= 0 && v <= hi ? v : null; return n(m.used, 100000) == null || n(m.cap, 100000) == null || !/^\d{4}-\d{2}$/.test(m.month) ? null : { used: m.used, cap: m.cap, month: m.month, enabled: m.enabled === true, fu: n(m.flex_used, 100000), fc: n(m.flex_cap, 100000) }; }
 /* Seguimiento del mínimo mensual (lo calcula el monitor: el día más barato del mes en la caché, una medición por día) */
 function cleanMonthly(m) {
   const ISO = /^\d{4}-\d{2}-\d{2}$/, price = v => typeof v === 'number' && v > 0 && v < 100000;
@@ -825,6 +825,13 @@ function monthlyInfo(c) {
   return `<div class="text-xs mt-2"><span class="verdict ${v.cls}" title="Semáforo según el mínimo mensual, su umbral P20 y la tendencia">${v.ico} ${esc(v.txt)}</span><br>📌 Mínimo del mes: <b>${eur(m.price)}</b> el <b>${esc(toDMY(m.bestDay))}</b>${(c.area || []).includes(m.bestDay) ? ' <span title="Ese día viene de otro aeropuerto de la misma ciudad">(aeropuerto cercano)</span>' : ''}${n > 1 ? ` · récord ${eur(lowest)}` : ''}${evo} · ${zone}</div>`;
 }
 /* «Usar este día»: mueve la ida (o la vuelta) de tu viaje para que ese tramo salga en la fecha elegida */
+/* Fechas cercanas con precio REAL (Google Flights, las mide el monitor): ±N días alrededor de un tramo, N = tu flexibilidad (máx. 3 medidos) */
+function flexNear(l) {
+  const day = x => Date.UTC(+x.slice(0, 4), +x.slice(5, 7) - 1, +x.slice(8, 10)) / 864e5, lv = liveFor(l.from, l.to, l.date), win = Math.min(state.flex, 3);
+  const items = state.flexLive.filter(x => x.origin === l.from && x.dest === l.to && x.date !== l.date && Math.abs(day(x.date) - day(l.date)) <= win && x.date > new Date().toISOString().slice(0, 10)).sort((a, b) => a.date < b.date ? -1 : 1);
+  const base = lv ? lv.price : null, best = items.filter(x => base == null || x.price < base).sort((a, b) => a.price - b.price)[0] || null;
+  return { items, base, win, best, save: best && base != null ? base - best.price : 0 };
+}
 function useDay(o, d, from, to) {
   const ISO = /^\d{4}-\d{2}-\d{2}$/;
   if (!/^[A-Z]{3}$/.test(o) || !/^[A-Z]{3}$/.test(d) || !ISO.test(from) || !ISO.test(to)) return;
@@ -898,6 +905,8 @@ function renderNext() {
   if (bads.length) st.push(`Quita ${bads.length === 1 ? 'la alternativa manual que no cuadra' : 'las ' + bads.length + ' alternativas manuales que no cuadran'} con tus fechas: <button type="button" class="btn" onclick="removeBad()">${state.rmArm === 'bad' ? '⚠️ ¿Seguro? Pulsa otra vez' : '🧹 Quitarlas'}</button>`);
   if (cov && cov.miss.length) st.push(`Faltan precios reales de <b>${esc(cov.miss.slice(0, 3).join(', '))}${cov.miss.length > 3 ? '…' : ''}</b>: <a href="#sec-lp" class="underline">ver cómo conseguirlos</a> (copiar la lista al monitor y lanzarlo).`);
   if (cov && cov.picked < cov.n && cov.real > 0) st.push(`Elige un vuelo en cada tramo (${cov.picked} de ${cov.n}): <a href="#sec-plan" class="underline">ir al plan</a>.`);
+  if (cur) { const sv = cur.legs.filter(l => l.leg.mode === 'flight').map(l => ({ l, f: flexNear(l) })).filter(x => x.f.best && x.f.save >= 15).sort((p, q) => q.f.save - p.f.save)[0];
+    if (sv) st.push(`📅 <b>Ahorro posible:</b> ${esc(nm(sv.l.from))}→${esc(nm(sv.l.to))} el <b>${esc(toDMY(sv.f.best.date))}</b> cuesta ${eur(sv.f.best.price)} (ahorras ${eur(sv.f.save)} por persona sobre tu fecha). <button type="button" class="cal-use" onclick="useDay('${sv.l.from}','${sv.l.to}','${esc(sv.l.date)}','${esc(sv.f.best.date)}')">📅 Usar este día</button>`); }
   if (cov && cov.picked === cov.n && cov.n > 0) st.push(`Plan completo: <button type="button" class="btn pri" onclick="copyPlan()">📋 Copiar lista de compra</button> y confirma precio y equipaje en la web de la aerolínea antes de pagar.`);
   box.innerHTML = st.length ? `<div class="ns ${bads.length || (cov && cov.miss.length) ? 'warn' : ''}"><b class="t">👉 Qué hacer ahora</b><ol>${st.map(x => `<li>${x}</li>`).join('')}</ol></div>` : '';
 }
@@ -983,9 +992,10 @@ function renderLegPrices() {
       : `<div class="text-sm font-bold text-amber-700">Sin precio real todavía</div><div class="text-xs text-slate-500">Búscalo en Google Flights y escribe el precio en el plan (el monitor trae hasta 8 tramos cada 2 días).</div>`;
     const ref = [mon ? `≈ referencia caché ${eur(mon.price_eur)}${mon.p20_eur != null ? ' (zona de compra ≤ ' + eur(mon.p20_eur) + ')' : ''}` : '',
       best ? `día más barato de ${esc(l.date.slice(0, 7))} en caché: ${esc(toDMY(best[0]))} · ${eur(best[1])}${best[0] !== l.date ? ` <button type="button" class="cal-use" title="Cambia la fecha de tu viaje de ${esc(toDMY(l.date))} a ${esc(toDMY(best[0]))}" onclick="useDay('${l.from}','${l.to}','${esc(l.date)}','${esc(best[0])}')">📅 Usar este día</button>` : ''}` : ''].filter(Boolean).join(' · ');
+    const fx = flexNear(l), fxRow = state.flexLive.length || fx.items.length ? (fx.win < 1 ? '' : `<div class="text-xs mt-2 rounded-lg p-2" style="background:rgba(16,185,129,.08)"><b>📅 Días cercanos (±${fx.win}) con precio real de Google:</b> ${fx.items.length ? fx.items.map(x => `<span class="chip ${fx.best === x ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'}" title="medido el ${esc(toDMY(x.day))}">${esc(toDMY(x.date).slice(0, 5))} · <b>${eur(x.price)}</b></span>`).join(' ') : '<span class="opacity-70">aún sin medir (el monitor las va midiendo, unas pocas por ejecución)</span>'}${fx.best && fx.save >= 10 ? `<br>💡 Saliendo el <b>${esc(toDMY(fx.best.date))}</b> pagarías <b>${eur(fx.best.price)}</b>: ahorras <b>${eur(fx.save)}</b> por persona. <button type="button" class="cal-use" onclick="useDay('${l.from}','${l.to}','${esc(l.date)}','${esc(fx.best.date)}')" title="Cambia la fecha de tu viaje de ${esc(toDMY(l.date))} a ${esc(toDMY(fx.best.date))}">📅 Usar este día</button>` : fx.items.length && fx.base != null ? '<br>✅ Tu fecha ya es la más barata de las cercanas.' : ''}</div>`) : '';
     const goal = tg != null ? `<div class="text-xs mt-1">🎯 Tu objetivo: ${eur(tg)}${lv ? (lv.price <= tg ? ' · <b class="text-emerald-600">✅ el precio real ya está por debajo</b>' : ' · aún por encima') : ''}</div>` : '';
     const uk = [...new Set(usedIn[`${l.from}|${l.to}|${l.date}`] || [])];
-    return `<div class="rounded-xl border border-slate-200 p-3"><div class="flex flex-wrap items-center justify-between gap-2"><div class="text-sm font-extrabold">${esc(nm(l.from))} → ${esc(nm(l.to))} · vuelo del ${esc(toDMY(l.date))}</div><a class="underline text-xs" href="${esc(lv && lv.url ? lv.url : gf(l.from, l.to, l.date))}" target="_blank" rel="noopener noreferrer">abrir en Google Flights</a></div>${real}${goal}${ref ? `<div class="text-[11px] mt-1 opacity-60">${ref}</div>` : ''}<div class="text-[11px] mt-1 text-slate-500">Lo usan: ${uk.map(esc).join(' · ')}</div></div>`;
+    return `<div class="rounded-xl border border-slate-200 p-3"><div class="flex flex-wrap items-center justify-between gap-2"><div class="text-sm font-extrabold">${esc(nm(l.from))} → ${esc(nm(l.to))} · vuelo del ${esc(toDMY(l.date))}</div><a class="underline text-xs" href="${esc(lv && lv.url ? lv.url : gf(l.from, l.to, l.date))}" target="_blank" rel="noopener noreferrer">abrir en Google Flights</a></div>${real}${goal}${fxRow}${ref ? `<div class="text-[11px] mt-1 opacity-60">${ref}</div>` : ''}<div class="text-[11px] mt-1 text-slate-500">Lo usan: ${uk.map(esc).join(' · ')}</div></div>`;
   }).join('');
 }
 function renderLive() {
@@ -1006,7 +1016,7 @@ function renderLive() {
       ${ghInfo(x)}
       <div class="text-xs mt-1 text-slate-500">Medido el ${esc(toDMY(x.day))}${old ? ' · <b class="text-amber-700">⚠️ dato antiguo</b>' : ''} · ${x.samples} medición(es) · mínimo visto ${eur(x.min)}${rec ? ' · <b class="text-emerald-600">¡el más bajo hasta ahora!</b>' : ''} · <a class="underline" href="${esc(gf(x.origin, x.dest, x.date))}" target="_blank" rel="noopener noreferrer">verificar en Google Flights</a></div></div>`;
   }).join('');
-  const m = state.liveMeta; $('liveMeta').textContent = m ? `Búsquedas este mes (${m.month}): ${m.used} de ${m.cap} permitidas por el tope de seguridad.` : '';
+  const m = state.liveMeta; $('liveMeta').textContent = m ? `Búsquedas este mes (${m.month}): ${m.used} de ${m.cap} permitidas por el tope de seguridad` + (m.fc != null ? ` (fechas cercanas: ${m.fu || 0} de ${m.fc}).` : '.') : '';
 }
 function renderCalendar() {
   renderLive();
@@ -1069,6 +1079,7 @@ function monitorRoutes(max) {
     let id = `${r.origin}-${r.dest}`; if (ids[id]) id += '-' + r.date; ids[id] = 1;
     const o = { id, origin: r.origin, dest: r.dest, date: r.date, label: `${nm(r.origin)} → ${nm(r.dest)}` };
     if (n > 1) o.months = nextMonths(r.date.slice(0, 7), n);
+    if (out.length < 6) o.flex = 3;   // el monitor mide también fecha ± 3 días con precio real (reparte ~105 búsquedas al mes)
     const tg = state.targets[`${r.origin}-${r.dest}`]; if (tg != null) o.target = tg;
     out.push(o);
   });

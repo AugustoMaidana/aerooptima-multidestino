@@ -137,6 +137,22 @@ describe('Datos reales del monitor', () => {
     assert.ok(r.costFree); assert.ok(r.ties >= 1); assert.ok(r.dij > 0);
     await noJunk();
   });
+  test('fechas cercanas con precio real: se muestran ±N, se aconseja la más barata y «Usar este día» cambia la fecha', async () => {
+    const d0 = REAL.live.find(x => x.origin === 'BCN' && x.dest === 'ASU' && x.date === '2027-01-03');
+    const mk = (date, price) => ({ ...d0, id: 'F' + date.replace(/-/g, ''), date, price_eur: price, min_eur: price, google_history: [], history: [], options: d0.options.slice(0, 1), cheapest: { ...d0.cheapest, price_eur: price, dep: date + ' 20:30' } });
+    const fx = [mk('2027-01-02', 650), mk('2027-01-04', 790), mk('2027-01-07', 500)];   // el del 07 queda fuera de ±3 y no cuenta ni se aconseja
+    const a2 = await h.open({ prices: { ...REAL, flex: fx } }); const q = a2.page;
+    await q.evaluate(([t]) => { model.trip = { ...model.trip, ...t }; model.its = []; recalc(); }, [{ ...TRIP, stopovers: [] }]);
+    await settle(q);
+    const r = await q.evaluate(() => { const l = LIST.flatMap(y => y.legs).find(x => x.from === 'BCN' && x.to === 'ASU'); const f = flexNear(l); return { n: f.items.map(x => x.date), best: f.best && f.best.date, save: Math.round(f.save), html: document.getElementById('legPrices').textContent, next: document.getElementById('nextSteps').textContent, junk: /NaN|undefined|\[object/.test(document.body.innerText) }; });
+    assert.deepEqual(r.n, ['2027-01-02', '2027-01-04']); assert.equal(r.best, '2027-01-02'); assert.equal(r.save, 774 - 650);
+    assert.match(r.html, /Días cercanos \(±3\)/); assert.match(r.html, /ahorras/); assert.equal(r.junk, false);
+    await q.evaluate(() => useDay('BCN', 'ASU', '2027-01-03', '2027-01-02'));
+    assert.equal(await q.evaluate(() => model.trip.dateOut), '2027-01-02');
+    await q.evaluate(() => { state.flex = 0; recalc(); });
+    assert.ok(!/Días cercanos/.test(await q.evaluate(() => document.getElementById('legPrices').textContent)), 'con flexibilidad 0 no se muestran');
+    await a2.page.close().catch(() => {});
+  });
   test('«Quitarlas todas» elimina de una vez las alternativas manuales rotas o fuera de fecha (dos pulsaciones)', async () => {
     const f = (o) => L(o);
     await setModel(p, { trip: { ...TRIP, auto: false, stopovers: [] }, its: [
