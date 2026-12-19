@@ -1,25 +1,10 @@
 [
   {
-    "id": "BCN-ASU",
+    "id": "BCN-GRU",
     "origin": "BCN",
-    "dest": "ASU",
-    "date": "2027-01-03",
-    "label": "Barcelona → Asunción",
-    "months": [
-      "2027-02",
-      "2027-03",
-      "2027-04",
-      "2027-05",
-      "2027-06"
-    ],
-    "flex": 3
-  },
-  {
-    "id": "ASU-GRU",
-    "origin": "ASU",
     "dest": "GRU",
-    "date": "2027-01-17",
-    "label": "Asunción → São Paulo Guarulhos",
+    "date": "2027-01-03",
+    "label": "Barcelona → São Paulo Guarulhos",
     "months": [
       "2027-02",
       "2027-03",
@@ -30,11 +15,11 @@
     "flex": 3
   },
   {
-    "id": "GRU-BCN",
+    "id": "GRU-ASU",
     "origin": "GRU",
-    "dest": "BCN",
-    "date": "2027-01-30",
-    "label": "São Paulo Guarulhos → Barcelona",
+    "dest": "ASU",
+    "date": "2027-01-17",
+    "label": "São Paulo Guarulhos → Asunción",
     "months": [
       "2027-02",
       "2027-03",
@@ -42,8 +27,7 @@
       "2027-05",
       "2027-06"
     ],
-    "flex": 3,
-    "target": 300
+    "flex": 3
   },
   {
     "id": "ASU-BCN",
@@ -51,6 +35,21 @@
     "dest": "BCN",
     "date": "2027-01-30",
     "label": "Asunción → Barcelona",
+    "months": [
+      "2027-02",
+      "2027-03",
+      "2027-04",
+      "2027-05",
+      "2027-06"
+    ],
+    "flex": 3
+  },
+  {
+    "id": "BCN-ASU",
+    "origin": "BCN",
+    "dest": "ASU",
+    "date": "2027-01-03",
+    "label": "Barcelona → Asunción",
     "months": [
       "2027-02",
       "2027-03",
@@ -96,6 +95,35 @@
     "dest": "GRU",
     "date": "2027-01-17",
     "label": "Resistencia → São Paulo Guarulhos",
+    "months": [
+      "2027-02",
+      "2027-03",
+      "2027-04",
+      "2027-05",
+      "2027-06"
+    ]
+  },
+  {
+    "id": "GRU-BCN",
+    "origin": "GRU",
+    "dest": "BCN",
+    "date": "2027-01-30",
+    "label": "São Paulo Guarulhos → Barcelona",
+    "months": [
+      "2027-02",
+      "2027-03",
+      "2027-04",
+      "2027-05",
+      "2027-06"
+    ],
+    "target": 300
+  },
+  {
+    "id": "ASU-GRU",
+    "origin": "ASU",
+    "dest": "GRU",
+    "date": "2027-01-17",
+    "label": "Asunción → São Paulo Guarulhos",
     "months": [
       "2027-02",
       "2027-03",
