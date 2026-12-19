@@ -177,6 +177,10 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <li><b>Editar el traslado Asunción ↔ Resistencia</b>: en «5 · Comparativa → Elige qué comprar» (alternativa «Vía Asunción»), la fila del traslado tiene «€ por persona» y «horas». Se guarda en tu navegador y vale para ida y vuelta.</li>
 <li><b>Hotel del stopover</b>: en «¿Quieres hacer un stopover?», cada stopover tiene su casilla «🏨 €/noche» (precio por noche y habitación). Con 0 € el stopover no suma hotel.</li>
 <li><b>Grafo de Dijkstra</b>: las alternativas con varias escalas (p. ej. Barcelona → Roma → Buenos Aires → Resistencia) muestran todas sus escalas como nodos «(escala)». Solo el camino verde lleva nombre; el resto, su valor.</li></ul>
+<h3>Orden inverso y «Cómo bajar el precio» (v1.26)</h3>
+<ul><li>Botón «🔄 Añadir orden inverso» (panel «Cómo bajar el precio», bajo «Qué hacer ahora»): si tu stopover es «al volver» (Resistencia primero, São Paulo después), añade el de «al ir» con las mismas fechas (São Paulo primero y luego Resistencia). Salen las alternativas «São Paulo primero (14 noches) → Resistencia» y «Vía Asunción (por tierra) · São Paulo primero» (vuelo São Paulo → Asunción + traslado, y regreso por tierra y vuelo desde Asunción).</li>
+<li>Para que tengan precio real, el monitor vigila ahora también Barcelona → São Paulo, São Paulo → Resistencia, São Paulo → Asunción y Asunción → Barcelona (cada tramo se renueva cada 3 días).</li>
+<li>El panel «💡 Cómo bajar el precio» resume lo que más ahorra: cambiar la fecha de un tramo (precio real ±3 días), una alternativa más barata que tu plan, el orden inverso, el coste de cada maleta, fijar un precio objetivo y tramos sin precio real.</li></ul>
 </section>
 
 <section id="agenda"><h2>🗓 Agenda de viajes</h2>

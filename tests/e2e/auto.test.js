@@ -26,15 +26,15 @@ describe('Alternativas sugeridas automáticamente', () => {
   test('stopover: se añade desde el formulario, genera su alternativa con dos tramos y se puede quitar', async () => {
     const a = await open(LIVE()); await setup(a);
     await a.page.fill('#soCity', 'Lisboa'); await a.page.fill('#soDate', '07/01/2027'); await a.page.click('text=Añadir stopover'); await a.page.waitForTimeout(250);
-    let n = await names(a); assert.ok(n.some(x => /Stopover en Lisboa \(4 noches\)/.test(x)), n.join('|'));
-    const legs = await a.page.evaluate(() => LIST.find(x => /Stopover/.test(x.it.name)).legs.filter(l => l.dir === 'ida').map(l => nm(l.from) + '>' + nm(l.to) + '@' + l.date)); assert.deepEqual(legs, ['Barcelona>Lisboa@2027-01-03', 'Lisboa>Buenos Aires Ezeiza@2027-01-07']);
+    let n = await names(a); assert.ok(n.some(x => /Lisboa primero \(4 noches\)/.test(x)), n.join('|'));
+    const legs = await a.page.evaluate(() => LIST.find(x => /Lisboa primero/.test(x.it.name)).legs.filter(l => l.dir === 'ida').map(l => nm(l.from) + '>' + nm(l.to) + '@' + l.date)); assert.deepEqual(legs, ['Barcelona>Lisboa@2027-01-03', 'Lisboa>Buenos Aires Ezeiza@2027-01-07']);
     await a.page.fill('#soCity', 'Madrid'); await a.page.fill('#soDate', '20/01/2027'); await a.page.selectOption('#soDir', 'vuelta'); await a.page.click('text=Añadir stopover'); await a.page.waitForTimeout(250);
     const rl = await a.page.evaluate(() => LIST.find(x => /Stopover en Madrid/.test(x.it.name)).legs.filter(l => l.dir === 'vuelta').map(l => nm(l.from) + '>' + nm(l.to) + '@' + l.date)); assert.deepEqual(rl, ['Buenos Aires Ezeiza>Madrid@2027-01-20', 'Madrid>Barcelona@2027-01-31']);
     assert.ok(await a.page.evaluate(() => LIST.some(x => /Stopover en Madrid \(11 noches\)/.test(x.it.name))));
     await a.page.selectOption('#soDir', 'ida'); await a.page.fill('#soCity', 'Lisboa'); await a.page.fill('#soDate', '01/01/2027'); await a.page.click('text=Añadir stopover'); assert.equal(await a.page.evaluate(() => T().stopovers.length), 2);   // fecha anterior a la llegada: se rechaza
     await a.page.fill('#soCity', 'zzzz'); await a.page.click('text=Añadir stopover'); assert.equal(await a.page.evaluate(() => T().stopovers.length), 2);
     await a.page.evaluate(() => { for (let i = 0; i < 5; i++) { $('soCity').value = 'MAD'; addStopover(); } }); assert.ok(await a.page.evaluate(() => T().stopovers.length) <= 3);
-    await a.page.evaluate(() => delStopover(0)); await a.page.waitForTimeout(150); assert.ok(!(await names(a)).some(x => /Lisboa \(4/.test(x)));
+    await a.page.evaluate(() => delStopover(0)); await a.page.waitForTimeout(150); assert.ok(!(await names(a)).some(x => /Lisboa primero \(4/.test(x)));
     assert.deepEqual(a.errors, []); await a.ctx.close();
   });
   test('sin datos reales sugiere una alternativa genérica; al desactivar las sugerencias pasan a ser tuyas', async () => {
@@ -52,7 +52,7 @@ describe('Alternativas sugeridas automáticamente', () => {
   test('regresión: con un stopover guardado la página arranca al recargar (clean() se ejecuta al cargar)', async () => {
     const a = await open(LIVE()); await setup(a, { stopovers: [{ city: 'LIS', nights: 4, date: '2027-01-07', hotel: 0, dir: 'ida' }] });
     await a.page.reload(); await a.page.waitForTimeout(800);
-    assert.deepEqual(a.errors, []); const n = await names(a); assert.ok(n.some(x => /Stopover en Lisboa/.test(x)), n.join('|')); assert.notEqual(await a.page.locator('#cards article').count(), 0); await a.ctx.close();
+    assert.deepEqual(a.errors, []); const n = await names(a); assert.ok(n.some(x => /Lisboa primero/.test(x)), n.join('|')); assert.notEqual(await a.page.locator('#cards article').count(), 0); await a.ctx.close();
   });
   test('sin vuelos reales al destino propone llegar vía las ciudades con datos, y una conexión del mismo día es válida', async () => {
     const a = await open([L('BCN', 'EZE', '2027-01-03', [opt('IB1', 540, 0), opt('TP1', 600, 1, 'LIS')]), L('EZE', 'RES', '2027-01-03', [opt('IB1', 120, 0)])]);

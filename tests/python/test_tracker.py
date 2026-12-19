@@ -911,7 +911,7 @@ class LiveTests(InDir):
             today = tracker.datetime.now(tracker.timezone.utc).strftime("%Y-%m-%d")
             tracker.run_live(conn, [self.WATCH], today)                                                        # ya medido hoy: no consulta
             nxt = (tracker._date.fromisoformat(today) + tracker.timedelta(days=1)).isoformat(); tracker.run_live(conn, [self.WATCH], nxt)       # mañana: aún no toca
-            tracker.run_live(conn, [self.WATCH], (tracker._date.fromisoformat(today) + tracker.timedelta(days=2)).isoformat())                  # pasado: sí
+            tracker.run_live(conn, [self.WATCH], (tracker._date.fromisoformat(today) + tracker.timedelta(days=3)).isoformat())                  # a los 3 días: sí
         self.assertEqual(len(calls), 1)
 
     def test_live_list_una_opcion_por_conexion(self):

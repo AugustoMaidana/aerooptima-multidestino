@@ -185,6 +185,22 @@ describe('Datos reales del monitor', () => {
     assert.ok(g.some(a => a.length >= 2), 'una conexión doble (p. ej. Roma → Buenos Aires) debe verse completa: ' + JSON.stringify(g));
     await ev(() => localStorage.removeItem('aerooptima.ground')); await noJunk();
   });
+  test('orden inverso: «São Paulo primero» y «Vía Asunción · São Paulo primero» aparecen, con fechas coherentes y panel «Cómo bajar el precio»', async () => {
+    await setTrip({ ...TRIP, bags: 1, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] }); await settle(p);
+    const before = await ev(() => document.getElementById('savings').textContent);
+    assert.match(before, /Cómo bajar el precio/); assert.match(before, /orden inverso/i); assert.match(before, /maleta/);
+    await ev(() => reverseOrder()); await settle(p);
+    const r = await ev(() => { const g = id => LIST.find(x => x.it.id === id); const a = LIST.find(x => x.it.auto && /primero \(/.test(x.it.name)), b = g('a-g-ASU-i');
+      const dates = x => x && x.legs.map(l => `${l.dir[0]} ${l.from}>${l.to} ${l.date} ${l.leg.mode[0]}`);
+      return { names: LIST.map(x => x.it.name), a: dates(a), b: dates(b), offA: a && a.offDate, offB: b && b.offDate, nights: a && a.nights, sv: document.getElementById('savings').textContent, n: LIST.length, junk: /NaN|undefined|\[object/.test(document.body.innerText) }; });
+    assert.ok(r.a, 'falta la alternativa con São Paulo primero: ' + r.names.join(' | '));
+    assert.deepEqual(r.a.filter(x => x.startsWith('i')), ['i BCN>GRU 2027-01-03 f', 'i GRU>RES 2027-01-17 f']);
+    assert.equal(r.nights, 14); assert.equal(r.offA, ''); assert.ok(r.n <= 8);
+    assert.ok(r.b, 'falta Vía Asunción con São Paulo primero'); assert.deepEqual(r.b.filter(x => x.startsWith('i')), ['i BCN>GRU 2027-01-03 f', 'i GRU>ASU 2027-01-17 f', 'i ASU>RES 2027-01-17 t']);
+    assert.deepEqual(r.b.filter(x => x.startsWith('v')), ['v RES>ASU 2027-01-30 t', 'v ASU>BCN 2027-01-30 f']); assert.equal(r.offB, '');
+    assert.ok(!/Añadir orden inverso/.test(r.sv), 'ya está el inverso'); assert.equal(r.junk, false);
+    await ev(() => reverseOrder()); assert.equal((await ev(() => model.trip.stopovers.length)), 2, 'no duplica el inverso');
+  });
   test('«Quitarlas todas» elimina de una vez las alternativas manuales rotas o fuera de fecha (dos pulsaciones)', async () => {
     const f = (o) => L(o);
     await setModel(p, { trip: { ...TRIP, auto: false, stopovers: [] }, its: [

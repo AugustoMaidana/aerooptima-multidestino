@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.25.2"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.26.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -26,9 +26,9 @@ _rate_limited = False
 
 SERP_URL = "https://serpapi.com/search"
 LIVE_WATCH_PATH = "live_watch.json"
-LIVE_EVERY_DAYS = 2           # cada tramo se vuelve a consultar como pronto a los 2 días (los precios cambian despacio y así alcanza la cuota)
+LIVE_EVERY_DAYS = 3           # cada tramo se vuelve a consultar como pronto a los 3 días (los precios cambian despacio y así alcanza la cuota)
 MAX_LIVE = 8                  # tramos vigilados en vivo (como máximo)
-AUTO_LIVE = 8                 # sin live_watch.json: los primeros tramos de monitor_routes.json (el viaje abierto en la web va primero)
+AUTO_LIVE = 12                 # sin live_watch.json: los primeros tramos de monitor_routes.json (el viaje abierto en la web va primero)
 SERP_RUN_CAP = 8              # búsquedas máximas por ejecución
 SERP_DEADLINE_S = 240         # tiempo máximo total consultando SerpApi en una ejecución
 
