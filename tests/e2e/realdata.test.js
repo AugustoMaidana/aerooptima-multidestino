@@ -115,6 +115,21 @@ describe('Datos reales del monitor', () => {
     assert.ok(!r.g.some(x => x.includes('Vieja')), 'el grafo usa tramos de la alternativa vieja');
     await noJunk();
   });
+  test('con todos los vuelos elegidos, el plan se ve resaltado en mapa, gráficos y grafo de Dijkstra', async () => {
+    await setTrip({ ...TRIP, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] });
+    await settle(p);
+    const before = await ev(() => !!planDone());
+    assert.equal(before, false);
+    await ev(() => { const c = planCur(); c.legs.filter(l => l.leg.mode === 'flight').forEach(l => { const lv = liveFor(l.from, l.to, l.date); if (lv && lv.options.length) pickFlight(l.from, l.to, l.date, lv.options[0].id); }); });
+    await settle(p); await ev(() => showTab('grafo'));
+    const r = await ev(() => { const pd = planDone(); const i = LIST.indexOf(pd);
+      const op = [...document.querySelectorAll('#globeSvg path[stroke-opacity]')].map(e => e.getAttribute('stroke-opacity'));
+      return { ok: !!pd, btn: document.querySelector('#globeLegend .map-btn').textContent, dimmed: op.includes('0.16') || op.includes('.16'), lab: chBreak.data.labels.filter(l => l.startsWith('★')).length, alpha: chBreak.data.datasets[0].backgroundColor.filter(c => c.length === 9).length === LIST.length - 1, rad: chScatter.data.datasets.map(d => d.pointRadius), sum: document.getElementById('graphSummary').textContent, thick: [...document.querySelectorAll('#graphSvg path[stroke-width="4.5"]')].length }; });
+    assert.ok(r.ok); assert.match(r.btn, /Tu plan/); assert.ok(r.dimmed, 'las demás alternativas deben atenuarse en el mapa');
+    assert.equal(r.lab, 1); assert.ok(r.alpha); assert.equal(r.rad.filter(x => x === 13).length, 1);
+    assert.match(r.sum, /Camino de tu plan/); assert.ok(r.thick >= 3, 'el camino del plan va en verde grueso: ' + r.thick);
+    await noJunk();
+  });
   test('«Quitarlas todas» elimina de una vez las alternativas manuales rotas o fuera de fecha (dos pulsaciones)', async () => {
     const f = (o) => L(o);
     await setModel(p, { trip: { ...TRIP, auto: false, stopovers: [] }, its: [
