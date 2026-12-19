@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.26.2"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.27.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -44,7 +44,7 @@ SERP_MONTHLY_CAP = _int_env("SERPAPI_MONTHLY_CAP", 200, 0, 250)   # tope mensual
 FLEX_MAX_DAYS = 3             # ± días alrededor de la fecha de un tramo que se miran con precio REAL (Google Flights)
 FLEX_EVERY_DAYS = 10          # cada fecha cercana se vuelve a medir como pronto a los 10 días
 FLEX_RUN_CAP = 6              # búsquedas de fechas cercanas por ejecución (el escaneo se reparte en varias)
-FLEX_MONTHLY_CAP = _int_env("SERPAPI_FLEX_CAP", 105, 0, 250)   # tope mensual SOLO para fechas cercanas (dentro del tope total)
+FLEX_MONTHLY_CAP = _int_env("SERPAPI_FLEX_CAP", 85, 0, 250)   # tope mensual SOLO para fechas cercanas (dentro del tope total)
 MIN_SAMPLES = 5  # mediciones minimas para calcular el percentil 20
 DB_PATH = "flights_history.db"
 JSON_PATH = "data/prices.json"
@@ -123,6 +123,9 @@ def load_routes(path="monitor_routes.json", fallback=None):
         fx = x.get("flex")
         if isinstance(fx, int) and not isinstance(fx, bool) and 1 <= fx <= FLEX_MAX_DAYS:
             route["flex"] = fx          # mirar también fecha ± fx días con precio real
+        rt = x.get("ret")
+        if valid_date(rt) and rt > date:
+            route["ret"] = rt           # billete de IDA Y VUELTA (precio total de ambos tramos); solo lo usa monitor_extra.json
         out.append(route)
     return out or fallback
 
@@ -717,6 +720,25 @@ def merge_core(routes, core):
     return out[:MAX_ROUTES]
 
 
+EXTRA_PATH = "monitor_extra.json"
+EXTRA_EVERY_DAYS = 10         # las comparaciones extra (ida y vuelta, aeropuertos alternativos) se renuevan cada 10 días
+EXTRA_RUN_CAP = 6
+
+
+def extra_watch(extras, today):
+    """Búsquedas extra de monitor_extra.json: billetes de ida y vuelta (con «ret») y tramos desde/hacia aeropuertos alternativos.
+    Solo se miden con SerpApi (precio real); no pasan por Travelpayouts ni por las alertas."""
+    out = []
+    for r in extras:
+        if r["date"] <= today or (r.get("ret") and r["ret"] <= today):
+            continue
+        w = {"id": ("X-" + r["id"])[:40], "origin": r["origin"], "dest": r["dest"], "date": r["date"], "label": r["label"]}
+        if r.get("ret"):
+            w["ret"] = r["ret"]
+        out.append(w)
+    return out
+
+
 def auto_live_watch(routes, today):
     """Por defecto se vigilan en vivo los primeros AUTO_LIVE tramos de monitor_routes.json (sin filtro de aerolínea y con fecha futura)."""
     out, n = [], 0
@@ -818,8 +840,10 @@ def parse_google_history(pi):
 
 def fetch_live(w):
     """Una búsqueda en SerpApi (Google Flights, solo ida). Devuelve (resultado o None, fatal). fatal = clave rechazada o límite (429)."""
-    params = {"engine": "google_flights", "departure_id": w["origin"], "arrival_id": w["dest"], "outbound_date": w["date"], "type": "2",
+    params = {"engine": "google_flights", "departure_id": w["origin"], "arrival_id": w["dest"], "outbound_date": w["date"], "type": "1" if w.get("ret") else "2",
               "currency": "EUR", "hl": "es", "api_key": SERPAPI_KEY}      # exactamente la consulta probada en el Playground de SerpApi
+    if w.get("ret"):
+        params["return_date"] = w["ret"]            # ida y vuelta: el precio es el total del billete combinado
     if "stops" in w:
         params["stops"] = str(w["stops"] + 1)       # SerpApi: 1 = solo directos, 2 = ≤ 1 escala, 3 = ≤ 2 escalas
     try:
@@ -874,6 +898,17 @@ def flex_summary(conn, fwatch, today):
             continue                                     # mediciones de hace más de un mes ya no sirven
         out.append({**{k: x[k] for k in ("id", "label", "origin", "dest", "date", "day", "price_eur", "cheapest", "level", "url")},
                     "base": w["base"], "off": w["off"], "options": x["options"][:4]})
+    return out
+
+
+def extra_summary(conn, xwatch, today):
+    """Mediciones extra (ida y vuelta / aeropuertos alternativos) en versión ligera para prices.json."""
+    out = []
+    for x in live_summary(conn, xwatch, today):
+        if x["day"] < (_date.fromisoformat(today) - timedelta(days=EXTRA_EVERY_DAYS * 3)).isoformat():
+            continue
+        out.append({**{k: x[k] for k in ("id", "label", "origin", "dest", "date", "day", "price_eur", "cheapest", "level", "url")},
+                    **({"ret": x["ret"]} if x.get("ret") else {}), "options": x["options"][:6]})
     return out
 
 
@@ -965,7 +1000,7 @@ def live_summary(conn, watch, today):
             options = json.loads(orow[1]) if orow and orow[0] == rows[-1][0] and (orow[3] or row_date(None, orow[1])) in (None, w["date"]) else []
         except ValueError:
             options = []
-        out.append({"options": options, "url": (orow[2] if orow and orow[0] == rows[-1][0] else ""), "id": w["id"], "label": w["label"], "origin": w["origin"], "dest": w["dest"], "date": w["date"],
+        out.append({"options": options, "url": (orow[2] if orow and orow[0] == rows[-1][0] else ""), "id": w["id"], "label": w["label"], "origin": w["origin"], "dest": w["dest"], "date": w["date"], **({"ret": w["ret"]} if w.get("ret") else {}),
                     "day": rows[-1][0], "price_eur": rows[-1][1], "min_eur": min(vals), "samples": len(vals),
                     "cheapest": d.get("cheapest"), "comfortable": d.get("comfortable"), "level": d.get("level"), "typical": d.get("typical") or [],
                     "google_history": d.get("history") or [],
@@ -1018,6 +1053,8 @@ def main():
         searches += run_live(conn, [w for w in watch if not w.get("core")], now[:10], every=NONCORE_EVERY_DAYS)
     fwatch = flex_watch(routes_all, now[:10]) if SERPAPI_KEY else []
     fsearches = run_live(conn, fwatch, now[:10], every=FLEX_EVERY_DAYS, run_cap=FLEX_RUN_CAP, flex_cap=FLEX_MONTHLY_CAP) if fwatch and searches >= 0 else 0
+    xwatch = extra_watch(load_routes(EXTRA_PATH, []) if os.path.isfile(EXTRA_PATH) else [], now[:10]) if SERPAPI_KEY else []
+    xsearches = run_live(conn, xwatch, now[:10], every=EXTRA_EVERY_DAYS, run_cap=EXTRA_RUN_CAP) if xwatch else 0
     for w in watch:
         row = next(((r[0],) for r in conn.execute("SELECT price_eur, detail FROM live_prices WHERE day >= ? AND id = ? ORDER BY day DESC",
                                                    ((_date.fromisoformat(now[:10]) - timedelta(days=LIVE_EVERY_DAYS)).isoformat(), w["id"])) if row_date(r[1]) in (None, w["date"])), None)
@@ -1108,10 +1145,11 @@ def main():
         send_telegram(alert_text(new_alerts))
     live = live_summary(conn, watch, now[:10])
     flex = flex_summary(conn, flex_watch(routes_all, now[:10]), now[:10])
+    extra = extra_summary(conn, extra_watch(load_routes(EXTRA_PATH, []) if os.path.isfile(EXTRA_PATH) else [], now[:10]), now[:10])
     live_meta = {"month": now[:7], "used": serp_used(conn, now[:10]), "cap": SERP_MONTHLY_CAP, "enabled": bool(SERPAPI_KEY), "flex_used": flex_used(conn, now[:10]), "flex_cap": FLEX_MONTHLY_CAP}
     with open(JSON_PATH, "w", encoding="utf-8") as f:
         json.dump({"updated_at": now, "tracker_version": VERSION, "routes": latest_summary, "calendar": calendar, "monthly": monthly,
-                   "live": live, "flex": flex, "live_meta": live_meta}, f, indent=2, ensure_ascii=False)
+                   "live": live, "flex": flex, "extra": extra, "live_meta": live_meta}, f, indent=2, ensure_ascii=False)
 
     conn.close()
 

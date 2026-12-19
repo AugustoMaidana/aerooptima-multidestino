@@ -26,6 +26,16 @@ class DataFiles(unittest.TestCase):
             self.assertRegex(x["id"], r"^[A-Za-z0-9_-]{1,40}$")
             self.assertNotEqual(x["origin"], x["dest"])
 
+    def test_monitor_extra_esquema_y_cuota(self):
+        data = json.loads((ROOT / "monitor_extra.json").read_text(encoding="utf-8"))
+        self.assertTrue(0 < len(data) <= 10)
+        self.assertEqual(len({x["id"] for x in data}), len(data))
+        for x in data:
+            self.assertEqual(set(x) - {"label", "ret"}, {"id", "origin", "dest", "date"})
+            self.assertRegex(x["origin"], IATA); self.assertRegex(x["dest"], IATA)
+            if "ret" in x:
+                self.assertGreater(x["ret"], x["date"])
+
     def test_monitor_core_cubre_el_recorrido_en_los_dos_sentidos(self):
         """Ida BCN-ASU-RES, regreso RES-ASU-GRU-BCN y sentido contrario ida BCN-GRU-ASU-RES, regreso RES-ASU-BCN: los 6 vuelos siempre vigilados."""
         data = json.loads((ROOT / "monitor_core.json").read_text(encoding="utf-8"))

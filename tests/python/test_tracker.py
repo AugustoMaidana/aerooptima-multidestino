@@ -511,7 +511,7 @@ class MainFlowTests(InDir):
     def test_prices_json_esquema_y_historial(self):
         self.run_days([462, 470, 455])
         j = json.loads(Path("data/prices.json").read_text(encoding="utf-8"))
-        self.assertEqual(set(j), {"updated_at", "tracker_version", "routes", "calendar", "monthly", "live", "flex", "live_meta"})
+        self.assertEqual(set(j), {"updated_at", "tracker_version", "routes", "calendar", "monthly", "live", "flex", "extra", "live_meta"})
         r = j["routes"][0]
         self.assertEqual(set(r), {"id", "label", "origin", "dest", "date", "price_eur", "source", "p20_eur", "samples", "history"})
         self.assertEqual(r["source"], "dia")
@@ -849,6 +849,38 @@ class LiveTests(InDir):
         self.assertEqual((res["cheapest"]["price_eur"], res["level"], res["typical"], fatal), (600.0, "low", [600.0, 750.0], False))
         self.assertNotIn("SECRETO123", out.getvalue()); self.assertTrue(seen["url"].startswith("https://serpapi.com/"))
         self.assertNotIn("adults", p); self.assertEqual(set(p) - {"stops"}, {"engine", "departure_id", "arrival_id", "outbound_date", "type", "currency", "hl", "api_key"}); self.assertGreaterEqual(seen["timeout"], 60)
+
+    def test_ida_y_vuelta_parametros_y_extra(self):
+        seen = {}
+        def fake(url, params=None, timeout=None):
+            seen.update(params=params); return Resp(200, serp_payload((900, ["Iberia"], 0, 1000)))
+        with mock.patch.object(tracker, "SERPAPI_KEY", "K"), mock.patch.object(tracker.requests, "get", side_effect=fake), contextlib.redirect_stdout(io.StringIO()):
+            tracker.fetch_live({**self.WATCH, "ret": "2027-01-30"})
+        self.assertEqual((seen["params"]["type"], seen["params"]["return_date"]), ("1", "2027-01-30"))
+        with mock.patch.object(tracker, "SERPAPI_KEY", "K"), mock.patch.object(tracker.requests, "get", side_effect=fake), contextlib.redirect_stdout(io.StringIO()):
+            tracker.fetch_live(self.WATCH)
+        self.assertEqual(seen["params"]["type"], "2"); self.assertNotIn("return_date", seen["params"])
+
+    def test_extra_watch_y_validacion_de_ret(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "x.json")
+            json.dump([{"id": "RT-A", "origin": "BCN", "dest": "RES", "date": "2027-01-03", "ret": "2027-01-30"},
+                       {"id": "RT-B", "origin": "BCN", "dest": "ASU", "date": "2027-01-03", "ret": "2027-01-01"},
+                       {"id": "RT-C", "origin": "MAD", "dest": "ASU", "date": "2027-01-03", "ret": "no"}], open(p, "w"))
+            r = tracker.load_routes(p, [])
+        self.assertEqual([x.get("ret") for x in r], ["2027-01-30", None, None])
+        w = tracker.extra_watch(r, "2026-12-19")
+        self.assertEqual([x["id"] for x in w], ["X-RT-A", "X-RT-B", "X-RT-C"]); self.assertEqual(w[0]["ret"], "2027-01-30")
+        self.assertEqual(tracker.extra_watch(r, "2027-01-03"), [])
+        self.assertEqual(tracker.extra_watch(r, "2027-01-02")[0]["id"], "X-RT-A")
+
+    def test_extra_summary_incluye_ret(self):
+        conn = tracker.init_db() if not hasattr(self, "conn") else self.conn
+        w = [{"id": "X-RT-A", "origin": "BCN", "dest": "RES", "date": "2027-01-03", "ret": "2027-01-30", "label": "RT"}]
+        with mock.patch.object(tracker, "SERPAPI_KEY", "K"), mock.patch.object(tracker, "fetch_live", return_value=({"cheapest": {"price_eur": 1500.0}, "comfortable": None, "level": None, "typical": [], "options": [{"price_eur": 1500.0}], "url": ""}, False)), contextlib.redirect_stdout(io.StringIO()):
+            tracker.run_live(conn, w, "2026-12-19", every=10, run_cap=6)
+        out = tracker.extra_summary(conn, w, "2026-12-19")
+        self.assertEqual((out[0]["ret"], out[0]["price_eur"], out[0]["id"]), ("2027-01-30", 1500.0, "X-RT-A"))
 
     def test_historial_de_google(self):
         h = tracker.parse_google_history({"price_history": [[1795575600, 317], [1795662000, 308.456], [1796266800, 574], [1797476400, 587]]})

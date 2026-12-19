@@ -165,7 +165,7 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <li><b>Grafo de Dijkstra</b> (Laboratorio): el camino verde grueso es el de tu plan, y debajo se compara con el óptimo teórico. Por cada par de nodos solo se dibujan tu camino y las 2-3 opciones más baratas.</li></ul>
 <h3>Días cercanos con precio real (v1.25)</h3>
 <ul><li>El monitor consulta Google Flights también la fecha de cada tramo <b>± 3 días</b> (campo <code>flex</code> de <code>monitor_routes.json</code>, que genera el botón «Copiar monitor_routes.json»).</li>
-<li>Gasta unas <b>105 búsquedas al mes</b> (tope propio <code>SERPAPI_FLEX_CAP</code>, dentro del tope total de 200). Mide primero ±1 de todos los tramos, luego ±2 y ±3, unas 6 por ejecución, y repite cada 10 días.</li>
+<li>Gasta hasta <b>85 búsquedas al mes</b> (105 hasta la v1.26; bajado en la v1.27 para dejar sitio a las comparaciones extra) (tope propio <code>SERPAPI_FLEX_CAP</code>, dentro del tope total de 200). Mide primero ±1 de todos los tramos, luego ±2 y ±3, unas 6 por ejecución, y repite cada 10 días.</li>
 <li>En «4 · Precios» cada tramo muestra los días cercanos con su precio; si alguno es más barato, dice cuánto ahorras y el botón «📅 Usar este día» cambia la fecha del viaje. El deslizador «Flexibilidad ±días» decide cuántos se muestran (máx. 3 medidos).</li></ul>
 <h3>Cómo se calcula la puntuación (v1.25.1)</h3>
 <ul><li><b>Por persona</b> = billetes + maletas + traslados + hotel/stopover, más <b>horas × valor del tiempo</b>, más <b>riesgo × penalización</b>. La tarjeta de cada alternativa trae «cómo se calcula» con el desglose.</li>
@@ -189,6 +189,11 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <ul><li>Al usar «📅 Usar este día» con una fecha cercana (±3) ya medida por el monitor, el tramo conserva su <b>precio real</b> (con hasta 4 vuelos para elegir), en vez de caer a una estimación.</li>
 <li>Un tramo pegado a un stopover (p. ej. Asunción → São Paulo) mueve la <b>fecha del stopover</b>, no tu fecha de regreso. La ida y la vuelta de los extremos mueven la fecha de ida o de regreso.</li>
 <li>En «💡 Cómo bajar el precio», «🎯 Aplicar los N cambios» aplica a la vez los cambios de fecha que más ahorran (se deshace con ↶).</li></ul>
+<h3>Aeropuertos alternativos e ida y vuelta (v1.27.0)</h3>
+<ul><li>El archivo <code>monitor_extra.json</code> lista búsquedas extra de precio real, cada 10 días (≈21 al mes): <b>Madrid ⇄ Asunción</b> y <b>Madrid ⇄ São Paulo</b> (ida 03/01, vuelta 30/01) y los billetes de <b>ida y vuelta</b> Barcelona ⇄ Resistencia / Asunción / São Paulo.</li>
+<li>Con los precios de Madrid, la web crea sola la alternativa <b>«Desde Madrid (tren) → Asunción → Resistencia»</b>: tren Barcelona→Madrid (90 € y 3 h por defecto, editable como cualquier traslado), vuelo Madrid→Asunción, traslado por tierra, y al volver al revés. El enlace de tren y el vuelo van en reservas separadas, así que cuenta tiempo de espera y riesgo.</li>
+<li>En «💡 Cómo bajar el precio» aparece «🎫 Ida y vuelta en un solo billete»: compara el billete combinado con dos billetes sueltos del mismo par de ciudades (solo sin stopover) y te dice cuánto ahorras o si los sueltos salen más baratos.</li>
+<li>Cuota: núcleo 60 + resto ≈20 + extras ≈21 + fechas cercanas ≤85 ≈ 186 de las 200 búsquedas al mes.</li></ul>
 </section>
 
 <section id="agenda"><h2>🗓 Agenda de viajes</h2>

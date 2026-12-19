@@ -1,0 +1,54 @@
+[
+  {
+    "id": "RT-BCN-RES",
+    "origin": "BCN",
+    "dest": "RES",
+    "date": "2027-01-03",
+    "label": "Ida y vuelta Barcelona ⇄ Resistencia",
+    "ret": "2027-01-30"
+  },
+  {
+    "id": "RT-BCN-ASU",
+    "origin": "BCN",
+    "dest": "ASU",
+    "date": "2027-01-03",
+    "label": "Ida y vuelta Barcelona ⇄ Asunción",
+    "ret": "2027-01-30"
+  },
+  {
+    "id": "RT-BCN-GRU",
+    "origin": "BCN",
+    "dest": "GRU",
+    "date": "2027-01-03",
+    "label": "Ida y vuelta Barcelona ⇄ São Paulo",
+    "ret": "2027-01-30"
+  },
+  {
+    "id": "MAD-ASU",
+    "origin": "MAD",
+    "dest": "ASU",
+    "date": "2027-01-03",
+    "label": "Madrid → Asunción"
+  },
+  {
+    "id": "ASU-MAD",
+    "origin": "ASU",
+    "dest": "MAD",
+    "date": "2027-01-30",
+    "label": "Asunción → Madrid"
+  },
+  {
+    "id": "MAD-GRU",
+    "origin": "MAD",
+    "dest": "GRU",
+    "date": "2027-01-03",
+    "label": "Madrid → São Paulo Guarulhos"
+  },
+  {
+    "id": "GRU-MAD",
+    "origin": "GRU",
+    "dest": "MAD",
+    "date": "2027-01-30",
+    "label": "São Paulo Guarulhos → Madrid"
+  }
+]

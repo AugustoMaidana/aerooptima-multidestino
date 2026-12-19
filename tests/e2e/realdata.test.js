@@ -239,4 +239,21 @@ describe('Datos reales del monitor', () => {
     await p.locator('#autoList button', { hasText: 'Quitarlas todas' }).click(); assert.equal((await ev(() => model.its.length)), 3);
     await p.locator('#autoList button.rm-arm').click(); assert.deepEqual(await ev(() => model.its.map(x => x.name)), ['Buena']);
   });
+  test('aeropuertos alternativos (Madrid en tren) e ida y vuelta en un solo billete', async () => {
+    const find = (o, d) => REAL.live.find(x => x.origin === o && x.dest === d);
+    const clone = (x, o, d, extra = {}, mul = 1) => ({ ...JSON.parse(JSON.stringify(x)), id: 'X-' + o + d, origin: o, dest: d, ...extra, price_eur: Math.round(x.price_eur * mul), options: x.options.map(op => ({ ...op, price_eur: Math.round(op.price_eur * mul) })) });
+    const ext = [clone(find('BCN', 'ASU'), 'MAD', 'ASU', {}, .8), clone(find('ASU', 'BCN'), 'ASU', 'MAD', {}, .8),
+      clone(find('BCN', 'RES'), 'BCN', 'RES', { ret: '2027-01-30' }, 1.6)];
+    const b = await h.open({ prices: { ...REAL, extra: ext } }); const q = b.page;
+    await q.evaluate(([t]) => { model.trip = { ...model.trip, ...t, stopovers: [] }; model.its = []; recalc(); }, [TRIP]); await settle(q);
+    const r = await q.evaluate(() => ({ xl: state.extraLive.map(x => x.origin + x.dest + (x.ret ? '>' + x.ret : '')), mad: LIST.find(x => x.it.id === 'a-m-MAD-ASU'), rt: rtCompare().map(x => [Math.round(x.rt), Math.round(x.one)]),
+      sav: document.getElementById('savings').textContent, n: model.its.length, junk: /NaN|undefined|\[object/.test(document.body.innerText) }));
+    assert.deepEqual(r.xl, ['MADASU', 'ASUMAD', 'BCNRES>2027-01-30']);
+    assert.ok(r.mad, 'alternativa desde Madrid'); assert.ok(!r.mad.incomplete); assert.ok(r.mad.ground > 0 && r.mad.tickets > 0);
+    assert.equal(r.rt.length, 1); assert.ok(r.rt[0][0] > 0 && r.rt[0][1] > 0);
+    assert.match(r.sav, /Ida y vuelta en un solo billete/); assert.equal(r.junk, false);
+    const noRet = await q.evaluate(() => [liveFor('BCN', 'RES', '2027-01-03').options.length > 0, !!state.extraLive.find(x => x.ret && liveFor(x.origin, x.dest, x.date) === x)]);
+    assert.deepEqual(noRet, [true, false]);          // la medición de ida y vuelta nunca se usa como precio de un tramo suelto
+    await b.page.close();
+  });
 });
