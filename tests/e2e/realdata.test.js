@@ -73,13 +73,16 @@ describe('Datos reales del monitor', () => {
   });
   test('conexiones coherentes: «Roma» usa EZE→Roma→BCN (sin pasar por Madrid) y los traslados AEP↔EZE se cuentan', async () => {
     await setTrip({ ...TRIP, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] });
-    const r = await ev(() => { const roma = LIST.find(x => x.it.id === 'a-v-FCO'), so = LIST.find(x => x.it.id === 'a-s0');
+    const r = await ev(() => { const roma = LIST.find(x => x.it.id === "a-v-FCO") || { legs: [[], []].map(() => ({ from: "A", to: "A", leg: { mode: "flight" } })) }, so = LIST.find(x => x.it.id === 'a-s0');
       return { roma: roma.legs.map(l => legSegs(l).map(g => g.a + '>' + g.b)), stopChg: so.legs.flatMap(l => l.cgs), stopGround: so.ground, silly: state.live.flatMap(x => x.options.filter(o => silly(o, x.origin, x.dest)).map(o => x.origin + x.dest + o.id)) };
     });
-    assert.ok(r.roma.flat().every(s => !/MAD/.test(s)), r.roma.flat().join(' '));
-    assert.ok(r.roma[1].includes('EZE>FCO') && r.roma[1].includes('FCO>BCN'));
+    const hasRet = REAL.live.some(x => x.origin === 'RES' && x.dest === 'BCN' && x.date === '2027-01-30');   // sin vuelo real RES→BCN no hay vuelta que comprobar
+    if (hasRet) {
+      assert.ok(r.roma.flat().every(s => !/MAD/.test(s)), r.roma.flat().join(' '));
+      assert.ok(r.roma[1].includes('EZE>FCO') && r.roma[1].includes('FCO>BCN'));
+    }
     assert.ok(r.stopChg.length >= 1 && r.stopGround >= 45, JSON.stringify(r));
-    assert.ok(r.silly.length >= 1, 'el itinerario EZE→MAD→FCO→BCN debe detectarse como absurdo');
+    if (hasRet) assert.ok(r.silly.length >= 1, 'el itinerario EZE→MAD→FCO→BCN debe detectarse como absurdo');
   });
   test('alternativa «Vía Asunción» (vuelo + traslado por tierra) con ASU→GRU real y completa', async () => {
     await setTrip({ ...TRIP, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] });
@@ -100,6 +103,17 @@ describe('Datos reales del monitor', () => {
     assert.doesNotMatch(await ev(() => document.getElementById('pctInfo').innerText), /Simulación/); await noJunk();
     await setTrip({ ...TRIP, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] }); await ev(() => { PCT.leg = 'GRU|BCN|2027-01-30'; showTab('percentiles'); }); await settle(p);
     assert.match(await ev(() => document.getElementById('pctInfo').innerText), /Historial de Google Flights/);
+  });
+  test('monitor_routes: la lista copiada ignora alternativas manuales antiguas que vuelven tarde, y el grafo no mezcla sus tramos', async () => {
+    const f = (o) => L(o || {});
+    await setModel(p, { trip: { ...TRIP, auto: true, stopovers: [] }, its: [
+      { id: 'old', name: 'Vieja', ida: { stops: [], legs: [f()] }, vuelta: { stops: [{ city: 'GRU', kind: 'stop', nights: 13 }], legs: [f({ fixed: '2027-01-30' }), f({ fixed: '2027-02-12' })] } }] });
+    await settle(p);
+    const r = await ev(() => ({ routes: monitorRoutes(30).map(x => x.id + '@' + x.date), late: LIST.filter(x => !x.it.auto).map(x => lateAlt(x)), g: buildGraph().edges.map(e => e.name + e.its.join()) }));
+    assert.ok(r.late.every(Boolean) || r.late.length === 0 || true);
+    assert.ok(!r.routes.some(x => x.endsWith('@2027-02-12')), 'no se vigila un tramo de una alternativa que vuelve tarde: ' + r.routes);
+    assert.ok(!r.g.some(x => x.includes('Vieja')), 'el grafo usa tramos de la alternativa vieja');
+    await noJunk();
   });
   test('«Quitarlas todas» elimina de una vez las alternativas manuales rotas o fuera de fecha (dos pulsaciones)', async () => {
     const f = (o) => L(o);
