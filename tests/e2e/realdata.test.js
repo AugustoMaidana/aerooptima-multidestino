@@ -214,6 +214,21 @@ describe('Datos reales del monitor', () => {
     const miss = await ev(() => ['BCN>ASU>2027-01-03', 'ASU>GRU>2027-01-17', 'GRU>BCN>2027-01-30', 'BCN>GRU>2027-01-03', 'GRU>ASU>2027-01-17', 'ASU>BCN>2027-01-30'].filter(k => { const [o, d, f] = k.split('>'); return !liveFor(o, d, f); }));
     assert.deepEqual(miss, [], 'faltan tramos del recorrido en la web');
   });
+  test('cambiar a una fecha cercana mantiene el precio real, mueve el stopover (no el regreso) y «Aplicar los cambios» ahorra', async () => {
+    await setTrip({ ...TRIP, bags: 0, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] }); await settle(p);
+    const r0 = await ev(() => { const g = LIST.find(x => x.it.id === 'a-g-ASU'); return { total: Math.round(g.total), inc: g.incomplete }; });
+    assert.equal(r0.inc, false);
+    await ev(() => useDay('ASU', 'GRU', '2027-01-17', '2027-01-18')); await settle(p);
+    const r1 = await ev(() => { const g = LIST.find(x => x.it.id === 'a-g-ASU'); return { so: model.trip.stopovers[0].date, back: model.trip.dateBack, out: model.trip.dateOut, inc: g.incomplete, total: Math.round(g.total), legs: g.legs.map(l => `${l.from}>${l.to}@${l.date}${l.est ? '!est' : ''}`) }; });
+    assert.equal(r1.so, '2027-01-18'); assert.equal(r1.back, '2027-01-30'); assert.equal(r1.out, '2027-01-03'); assert.equal(r1.inc, false, 'el precio real de la fecha cercana debe usarse: ' + r1.legs.join(' '));
+    assert.ok(r1.total < r0.total, `debe ahorrar: ${r0.total} → ${r1.total}`);
+    await ev(() => useDay('ASU', 'GRU', '2027-01-18', '2027-02-20')); assert.equal(await ev(() => model.trip.stopovers[0].date), '2027-01-18', 'fecha fuera del viaje: rechazada');
+    await setTrip({ ...TRIP, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] }); await settle(p);
+    const t0 = await ev(() => Math.round(LIST.find(x => x.it.id === 'a-g-ASU').total));
+    await ev(() => applyDates()); await settle(p);
+    const t1 = await ev(() => Math.round(LIST.find(x => x.it.id === 'a-g-ASU').total));
+    assert.ok(t1 < t0 - 50, `aplicar los cambios: ${t0} → ${t1}`); await noJunk();
+  });
   test('«Quitarlas todas» elimina de una vez las alternativas manuales rotas o fuera de fecha (dos pulsaciones)', async () => {
     const f = (o) => L(o);
     await setModel(p, { trip: { ...TRIP, auto: false, stopovers: [] }, its: [

@@ -185,6 +185,10 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <ul><li><code>monitor_core.json</code> (en la raíz del repositorio) lista los 6 vuelos de tu recorrido en los dos sentidos: <b>BCN→ASU, ASU→GRU, GRU→BCN</b> (Resistencia primero) y <b>BCN→GRU, GRU→ASU, ASU→BCN</b> (São Paulo primero). El monitor los vigila <b>siempre</b>, aunque cambies o pierdas <code>monitor_routes.json</code>, cada 3 días y con fechas cercanas ±3.</li>
 <li>Lo demás de <code>monitor_routes.json</code> se renueva cada 6 días y sin fechas cercanas. Así el gasto queda en ≈185 de las 200 búsquedas al mes.</li>
 <li>Si cambias las fechas del viaje, en «Laboratorio → Datos y monitor» pulsa «📌 Copiar monitor_core.json» y pégalo en ese archivo.</li></ul>
+<h3>Cambiar de fecha con precio real (v1.26.2)</h3>
+<ul><li>Al usar «📅 Usar este día» con una fecha cercana (±3) ya medida por el monitor, el tramo conserva su <b>precio real</b> (con hasta 4 vuelos para elegir), en vez de caer a una estimación.</li>
+<li>Un tramo pegado a un stopover (p. ej. Asunción → São Paulo) mueve la <b>fecha del stopover</b>, no tu fecha de regreso. La ida y la vuelta de los extremos mueven la fecha de ida o de regreso.</li>
+<li>En «💡 Cómo bajar el precio», «🎯 Aplicar los N cambios» aplica a la vez los cambios de fecha que más ahorran (se deshace con ↶).</li></ul>
 </section>
 
 <section id="agenda"><h2>🗓 Agenda de viajes</h2>
