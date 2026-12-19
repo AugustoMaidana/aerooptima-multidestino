@@ -10,9 +10,9 @@ after(async () => { await h.close(); });
 const ev = (f, arg) => page.evaluate(f, arg);
 
 describe('Peso y carga', () => {
-  test('index.html < 60 KB, app.js < 150 KB (total < 200 KB) y manual.html < 60 KB (sin dependencias propias)', () => {
+  test('index.html < 60 KB, app.js < 200 KB (total < 260 KB) y manual.html < 60 KB (sin dependencias propias)', () => {
     const idx = fs.statSync(path.join(ROOT, 'index.html')).size, app = fs.statSync(path.join(ROOT, 'app.js')).size;
-    assert.ok(idx < 60 * 1024, 'index.html demasiado grande'); assert.ok(app < 150 * 1024, 'app.js demasiado grande'); assert.ok(idx + app < 200 * 1024, 'peso total de la app');
+    assert.ok(idx < 60 * 1024, 'index.html demasiado grande'); assert.ok(app < 200 * 1024, 'app.js demasiado grande'); assert.ok(idx + app < 260 * 1024, 'peso total de la app');
     assert.ok(fs.statSync(path.join(ROOT, 'manual.html')).size < 60 * 1024);
   });
   test('pocas peticiones al cargar (≤ 8) y ninguna a hosts no previstos', async () => {

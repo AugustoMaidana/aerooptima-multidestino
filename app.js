@@ -1,4 +1,4 @@
-const APP_VERSION = '1.22.0', APP_DATE = '2026-12-18';   // súbela junto con package.json y tracker.py (un test lo comprueba)
+const APP_VERSION = '1.23.0', APP_DATE = '2026-12-18';   // súbela junto con package.json y tracker.py (un test lo comprueba)
 /* ===== Aeropuertos / ciudades: código|ciudad|país|lat|lon ===== */
 const AP_RAW = `BCN|Barcelona|España|41.30|2.08;MAD|Madrid|España|40.47|-3.56;VLC|Valencia|España|39.49|-0.48;AGP|Málaga|España|36.67|-4.50;SVQ|Sevilla|España|37.42|-5.90;BIO|Bilbao|España|43.30|-2.91;PMI|Palma de Mallorca|España|39.55|2.74;LPA|Gran Canaria|España|27.93|-15.39;TFN|Tenerife Norte|España|28.48|-16.34;IBZ|Ibiza|España|38.87|1.37;LIS|Lisboa|Portugal|38.77|-9.13;OPO|Oporto|Portugal|41.24|-8.68;LHR|Londres Heathrow|Reino Unido|51.47|-0.45;LGW|Londres Gatwick|Reino Unido|51.15|-0.18;MAN|Mánchester|Reino Unido|53.35|-2.27;EDI|Edimburgo|Reino Unido|55.95|-3.37;DUB|Dublín|Irlanda|53.43|-6.25;CDG|París|Francia|49.01|2.55;ORY|París Orly|Francia|48.72|2.38;NCE|Niza|Francia|43.66|7.22;LYS|Lyon|Francia|45.73|5.08;AMS|Ámsterdam|Países Bajos|52.31|4.76;BRU|Bruselas|Bélgica|50.90|4.48;FRA|Fráncfort|Alemania|50.03|8.57;MUC|Múnich|Alemania|48.35|11.79;BER|Berlín|Alemania|52.36|13.50;HAM|Hamburgo|Alemania|53.63|9.99;ZRH|Zúrich|Suiza|47.46|8.55;GVA|Ginebra|Suiza|46.24|6.11;VIE|Viena|Austria|48.11|16.57;PRG|Praga|Chequia|50.10|14.26;WAW|Varsovia|Polonia|52.17|20.97;BUD|Budapest|Hungría|47.44|19.26;FCO|Roma|Italia|41.80|12.24;MXP|Milán Malpensa|Italia|45.63|8.72;VCE|Venecia|Italia|45.51|12.35;NAP|Nápoles|Italia|40.89|14.29;ATH|Atenas|Grecia|37.94|23.94;IST|Estambul|Turquía|41.26|28.74;CPH|Copenhague|Dinamarca|55.62|12.66;ARN|Estocolmo|Suecia|59.65|17.92;OSL|Oslo|Noruega|60.19|11.10;HEL|Helsinki|Finlandia|60.32|24.96;KEF|Reikiavik|Islandia|63.99|-22.61;SVO|Moscú|Rusia|55.97|37.41;DXB|Dubái|EAU|25.25|55.36;AUH|Abu Dabi|EAU|24.43|54.65;DOH|Doha|Catar|25.27|51.61;TLV|Tel Aviv|Israel|32.01|34.88;CAI|El Cairo|Egipto|30.12|31.41;CMN|Casablanca|Marruecos|33.37|-7.59;RAK|Marrakech|Marruecos|31.61|-8.04;ALG|Argel|Argelia|36.69|3.22;TUN|Túnez|Túnez|36.85|10.23;DKR|Dakar|Senegal|14.74|-17.49;ACC|Acra|Ghana|5.61|-0.17;LOS|Lagos|Nigeria|6.58|3.32;ADD|Adís Abeba|Etiopía|8.98|38.80;NBO|Nairobi|Kenia|-1.32|36.93;DAR|Dar es Salaam|Tanzania|-6.88|39.20;JNB|Johannesburgo|Sudáfrica|-26.14|28.25;CPT|Ciudad del Cabo|Sudáfrica|-33.97|18.60;LAD|Luanda|Angola|-8.86|13.23;DEL|Delhi|India|28.56|77.10;BOM|Bombay|India|19.09|72.87;BLR|Bangalore|India|13.20|77.71;CMB|Colombo|Sri Lanka|7.18|79.88;BKK|Bangkok|Tailandia|13.69|100.75;HKT|Phuket|Tailandia|8.11|98.32;SIN|Singapur|Singapur|1.36|103.99;KUL|Kuala Lumpur|Malasia|2.75|101.71;CGK|Yakarta|Indonesia|-6.13|106.66;DPS|Bali|Indonesia|-8.75|115.17;MNL|Manila|Filipinas|14.51|121.02;SGN|Ho Chi Minh|Vietnam|10.82|106.65;HAN|Hanói|Vietnam|21.22|105.81;HKG|Hong Kong|China|22.31|113.91;PEK|Pekín|China|40.08|116.58;PVG|Shanghái|China|31.14|121.81;CAN|Cantón|China|23.39|113.30;TPE|Taipéi|Taiwán|25.08|121.23;ICN|Seúl|Corea del Sur|37.46|126.44;NRT|Tokio Narita|Japón|35.77|140.39;HND|Tokio Haneda|Japón|35.55|139.78;KIX|Osaka|Japón|34.43|135.24;SYD|Sídney|Australia|-33.95|151.18;MEL|Melbourne|Australia|-37.67|144.84;BNE|Brisbane|Australia|-27.38|153.12;PER|Perth|Australia|-31.94|115.97;AKL|Auckland|Nueva Zelanda|-37.01|174.79;NAN|Nadi|Fiyi|-17.76|177.44;PPT|Papeete|Polinesia Francesa|-17.56|-149.61;HNL|Honolulu|EE. UU.|21.32|-157.92;JFK|Nueva York JFK|EE. UU.|40.64|-73.78;EWR|Nueva York Newark|EE. UU.|40.69|-74.17;BOS|Boston|EE. UU.|42.36|-71.01;IAD|Washington|EE. UU.|38.95|-77.46;ATL|Atlanta|EE. UU.|33.64|-84.43;MIA|Miami|EE. UU.|25.80|-80.29;MCO|Orlando|EE. UU.|28.43|-81.31;ORD|Chicago|EE. UU.|41.98|-87.90;DFW|Dallas|EE. UU.|32.90|-97.04;IAH|Houston|EE. UU.|29.98|-95.34;DEN|Denver|EE. UU.|39.86|-104.67;LAS|Las Vegas|EE. UU.|36.08|-115.15;LAX|Los Ángeles|EE. UU.|33.94|-118.41;SFO|San Francisco|EE. UU.|37.62|-122.38;SEA|Seattle|EE. UU.|47.45|-122.31;YYZ|Toronto|Canadá|43.68|-79.63;YUL|Montreal|Canadá|45.47|-73.74;YVR|Vancouver|Canadá|49.19|-123.18;MEX|Ciudad de México|México|19.44|-99.07;CUN|Cancún|México|21.04|-86.87;GDL|Guadalajara|México|20.52|-103.31;HAV|La Habana|Cuba|22.99|-82.41;SJU|San Juan|Puerto Rico|18.44|-66.00;SDQ|Santo Domingo|Rep. Dominicana|18.43|-69.67;PUJ|Punta Cana|Rep. Dominicana|18.57|-68.36;PTY|Panamá|Panamá|9.07|-79.38;SJO|San José|Costa Rica|9.99|-84.21;GUA|Guatemala|Guatemala|14.58|-90.53;BOG|Bogotá|Colombia|4.70|-74.15;MDE|Medellín|Colombia|6.16|-75.42;CTG|Cartagena|Colombia|10.44|-75.51;UIO|Quito|Ecuador|-0.14|-78.49;GYE|Guayaquil|Ecuador|-2.16|-79.88;LIM|Lima|Perú|-12.02|-77.11;CUZ|Cusco|Perú|-13.54|-71.94;LPB|La Paz|Bolivia|-16.51|-68.19;VVI|Santa Cruz (Bolivia)|Bolivia|-17.64|-63.14;CCS|Caracas|Venezuela|10.60|-66.99;SCL|Santiago de Chile|Chile|-33.39|-70.79;PUQ|Punta Arenas|Chile|-53.00|-70.85;ASU|Asunción|Paraguay|-25.24|-57.52;MVD|Montevideo|Uruguay|-34.84|-56.03;EZE|Buenos Aires Ezeiza|Argentina|-34.82|-58.54;AEP|Buenos Aires Aeroparque|Argentina|-34.56|-58.42;COR|Córdoba|Argentina|-31.32|-64.21;MDZ|Mendoza|Argentina|-32.83|-68.80;ROS|Rosario|Argentina|-32.90|-60.78;IGR|Iguazú|Argentina|-25.74|-54.47;RES|Resistencia|Argentina|-27.45|-59.06;CNQ|Corrientes|Argentina|-27.45|-58.76;SLA|Salta|Argentina|-24.86|-65.49;TUC|Tucumán|Argentina|-26.84|-65.10;BRC|Bariloche|Argentina|-41.15|-71.16;USH|Ushuaia|Argentina|-54.84|-68.31;FTE|El Calafate|Argentina|-50.28|-72.05;GRU|São Paulo Guarulhos|Brasil|-23.43|-46.47;CGH|São Paulo Congonhas|Brasil|-23.63|-46.66;GIG|Río de Janeiro|Brasil|-22.81|-43.25;BSB|Brasilia|Brasil|-15.87|-47.92;SSA|Salvador de Bahía|Brasil|-12.91|-38.33;REC|Recife|Brasil|-8.13|-34.92;FOR|Fortaleza|Brasil|-3.78|-38.53;POA|Porto Alegre|Brasil|-29.99|-51.17;FLN|Florianópolis|Brasil|-27.67|-48.55;CWB|Curitiba|Brasil|-25.53|-49.18;IGU|Foz do Iguaçu|Brasil|-25.60|-54.49;MAO|Manaos|Brasil|-3.04|-60.05`;
 const AP = {}; AP_RAW.split(';').forEach(s => { const [c, n, p, la, lo] = s.split('|'); AP[c] = { code: c, city: n, country: p, c: [+lo, +la] }; });
@@ -249,11 +249,36 @@ function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add
 const T = () => model.trip;
 const pathNodes = (it, dir) => { const t = T(); const a = dir === 'ida' ? t.origin : (t.retFrom || t.dest), b = dir === 'ida' ? t.dest : (t.retTo || t.origin); return [a, ...it[dir].stops.map(s => s.city), b]; };
 const monChip = m => !m ? '' : m.source === 'vivo' ? '<span class="chip bg-emerald-100 text-emerald-800" title="Precio real de Google Flights consultado por el monitor">✈️ precio real</span>' : '<span class="chip bg-slate-100 text-slate-500" title="Precio visto en la caché de Aviasales: solo orientativo, puede estar desfasado">≈ estimación (caché)</span>';
-const optMatch = (o, f) => !f || (f === 'direct' ? o.stops === 0 : o.stops > 0 && o.lays.some(x => x.id === f));
-function filtBest(o, d, date, f) { const lv = liveFor(o, d, date); if (!lv) return null; const arr = lv.options.filter(x => optMatch(x, f)); return arr.length ? arr.reduce((m, x) => x.price < m.price ? x : m) : null; }
+/* Conexión que caracteriza un vuelo: la 1.ª escala FUERA de los países de salida y llegada (Roma, París…); si no hay (p. ej. solo Buenos Aires o Madrid) la 1.ª escala.
+   Un itinerario «absurdo» (vuelve al país de destino antes de salir de él, o al de origen después de salir) no pertenece a ninguna conexión. */
+const ctry = c => AP[c] ? AP[c].country : '';
+const metro = c => AP[c] ? AP[c].country + '|' + AP[c].city.split(' ')[0] : c;      // EZE y AEP son la misma ciudad (Buenos Aires)
+function silly(o, from, to) {
+  const L = o.lays.map(x => x.id).filter(Boolean), cf = ctry(from), ct = ctry(to); if (!cf || !ct || cf === ct) return false;
+  return L.some((c, i) => (ctry(c) === ct && L.slice(i + 1).some(d => ctry(d) !== ct)) || (ctry(c) === cf && L.slice(0, i).some(d => ctry(d) !== cf)));
+}
+function hubOf(o, from, to) {
+  if (!o.stops) return 'direct'; const L = o.lays.map(x => x.id).filter(Boolean); if (!L.length) return '';
+  if (from && to && silly(o, from, to)) return '';
+  const cf = ctry(from), ct = ctry(to); return (cf && ct && L.find(c => AP[c] && ctry(c) !== cf && ctry(c) !== ct)) || L[0];
+}
+const optMatch = (o, f, from, to) => !f || (f === 'direct' ? o.stops === 0 : o.stops > 0 && (from && to ? (h => !!h && h !== 'direct' && metro(h) === metro(f))(hubOf(o, from, to)) : o.lays.some(x => x.id === f)));
+function filtBest(o, d, date, f) { const lv = liveFor(o, d, date); if (!lv) return null; const arr = lv.options.filter(x => optMatch(x, f, o, d)); return arr.length ? arr.reduce((m, x) => x.price < m.price ? x : m) : null; }
 /* Alternativas sugeridas: a partir de origen/destino y de los vuelos reales que trae el monitor (directo + cada conexión) y de los stopovers que añade el usuario */
 const soNights = s => { const t = T(); if (!s.date || !validISO(t.dateOut) || !validISO(t.dateBack)) return s.nights;
   return Math.round(s.dir === 'ida' ? (Date.parse(s.date) - Date.parse(t.dateOut)) / 864e5 : (Date.parse(t.dateBack) - Date.parse(s.date)) / 864e5); };   // ida: noches hasta salir de allí · vuelta: noches desde que llegas hasta el regreso   // las noches se calculan con las fechas
+const NEAR = { RES: [['ASU', 150, 4]], CNQ: [['ASU', 150, 5]], FSA: [['ASU', 120, 3.5]] };   // aeropuertos grandes a los que se llega por tierra desde el destino: [código, € por persona, horas]
+function groundAlts(t) {   // «Vía Asunción»: vuelo hasta el aeropuerto cercano + traslado por tierra (taxi/transfer/bus) hasta el destino, y a la vuelta al revés
+  if (t.retFrom && t.retFrom !== t.dest) return [];
+  return (NEAR[t.dest] || []).filter(([x]) => AP[x] && x !== t.origin && liveFor(t.origin, x, t.dateOut) && liveFor(t.origin, x, t.dateOut).options.length).map(([x, eur, h]) => {
+    const best = liveFor(t.origin, x, t.dateOut).options.reduce((m, o) => o.price < m.price ? o : m), tr = (o) => leg(Object.assign({ mode: 'transfer', carrier: 'Traslado por tierra', price: eur, hours: h }, o));
+    const ida = { stops: [stp({ city: x, kind: 'conn' })], legs: [leg({ price: best.price, hours: best.dur ? Math.round(best.dur / 6) / 10 : 8 }), tr()] };
+    const so = t.stopovers.find(s => s.dir === 'vuelta' && AP[resolvePlace(s.city)] && soNights(s) >= 0 && soNights(s) <= 30), c = so ? resolvePlace(so.city) : '', nn = so ? soNights(so) : 0;
+    let vuelta = { stops: [stp({ city: x, kind: 'conn' })], legs: [tr(), leg({ hours: 8 })] }, nameS = '';
+    if (t.round && so && c !== x) { vuelta = { stops: [stp({ city: x, kind: 'conn' }), stp({ city: c, kind: nn > 0 ? 'stop' : 'conn', nights: nn, hotel: so.hotel })], legs: [tr({ fixed: so.date }), leg({ hours: 6, fixed: so.date }), leg({ hours: 6, fixed: t.dateBack })] }; nameS = ` + stopover en ${nm(c).split(' ').slice(0, 2).join(' ')}`; }
+    return { id: 'a-g-' + x, name: `Vía ${nm(x)} (por tierra)${nameS}`.slice(0, 60), auto: true, ida, vuelta: t.round ? vuelta : { stops: [], legs: [leg()] } };
+  });
+}
 function buildAutoAlts(keepN) {
   const t = T(); if (!AP[t.origin] || !AP[t.dest] || t.origin === t.dest) return [];
   const rf = t.retFrom || t.dest, rt = t.retTo || t.origin, lvA = liveFor(t.origin, t.dest, t.dateOut), lvB = t.round ? liveFor(rf, rt, t.dateBack) : null;
@@ -261,10 +286,10 @@ function buildAutoAlts(keepN) {
   const one = (f, o) => ({ stops: [], legs: [leg(Object.assign({ filter: f || '' }, o || {}))] });
   const out = [], groups = new Map();
   if (lvA && lvA.options.length) {
-    lvA.options.forEach(o => { const k = o.stops === 0 ? 'direct' : (o.lays[0] && o.lays[0].id) || ''; if (!k) return; const g = groups.get(k); if (!g || o.price < g.price) groups.set(k, { f: k, price: o.price, hours: o.dur ? Math.round(o.dur / 6) / 10 : 8 }); });
-    const cap = Math.max(1, 8 - keepN - t.stopovers.length);
+    lvA.options.forEach(o => { const k = hubOf(o, t.origin, t.dest); if (!k) return; const g = groups.get(k); if (!g || o.price < g.price) groups.set(k, { f: k, price: o.price, hours: o.dur ? Math.round(o.dur / 6) / 10 : 8 }); });
+    const cap = Math.max(1, 8 - keepN - t.stopovers.length - groundAlts(t).length);
     [...groups.values()].sort((p, q) => (p.f === 'direct' ? -1 : 0) - (q.f === 'direct' ? -1 : 0) || p.price - q.price).slice(0, cap).forEach(g => {
-      const vf = lvB && lvB.options.some(o => optMatch(o, g.f)) ? g.f : '', hb = vf ? filtBest(rf, rt, t.dateBack, vf) : null;
+      const vf = lvB && lvB.options.some(o => optMatch(o, g.f, rf, rt)) ? g.f : '', hb = vf ? filtBest(rf, rt, t.dateBack, vf) : null;
       out.push(mk(g.f === 'direct' ? 'a-direct' : 'a-v-' + g.f, g.f === 'direct' ? 'Vuelo directo' : 'Con escala en ' + nm(g.f), one(g.f, { price: g.price, hours: g.hours }), t.round ? one(vf, { price: hb ? hb.price : 250, hours: hb && hb.dur ? Math.round(hb.dur / 6) / 10 : g.hours }) : one('')));
     });
   } else out.push(mk('a-any', `${t.origin}→${t.dest} · sin datos reales aún`, one(''), one('')));
@@ -273,7 +298,7 @@ function buildAutoAlts(keepN) {
     const stp1 = [stp({ city: c, kind: nn > 0 ? 'stop' : 'conn', nights: nn, hotel: s.hotel })], two = () => ({ stops: stp1, legs: s.dir === 'vuelta' ? [leg({ hours: 6, fixed: s.date }), leg({ hours: 6, fixed: t.dateBack })] : [leg({ hours: 6 }), leg({ hours: 6 })] });
     out.push(mk('a-s' + j, nn > 0 ? `Stopover en ${nm(c)} (${nn} noche${nn === 1 ? '' : 's'})` : `Vía ${nm(c)} (mismo día)`, s.dir === 'ida' ? two() : one(''), s.dir === 'vuelta' ? two() : one('')));
   });
-  return out;
+  return out.concat(groundAlts(t));
 }
 function syncAutoAlts() {
   const t = T(); if (!t || !t.auto) return false;
@@ -288,6 +313,8 @@ function monitorFor(o, d, date) {
   if (!state.useMonitor) return null;
   return state.monitor.find(x => x.origin === o && x.dest === d && x.date === date && !x.airline && x.price_eur != null) || null;
 }
+const CHG_EUR = 45, CHG_H = 2;   // estimación de un taxi/transfer entre aeropuertos de la misma ciudad (por coche de hasta 3 personas) y del tiempo perdido
+const airportChanges = o => (o && Array.isArray(o.segs) ? o.segs.slice(1).map((g, i) => o.segs[i].to !== g.from ? `${o.segs[i].to}→${g.from}` : '').filter(Boolean) : []);
 function computeIt(it) {
   const t = T(), P = t.pax, rooms = Math.ceil(P / 2), res = { incomplete: false, missing: false, offDate: '', legs: [], tickets: 0, bags: 0, ground: 0, stay: 0, hours: 0, risk: 0, warns: [], nights: 0 };
   ['ida', 'vuelta'].forEach(dir => {
@@ -303,10 +330,11 @@ function computeIt(it) {
       const invalid = !AP[from] || !AP[to], est = l.mode === 'flight' && !pk && !fo && !(mon && mon.source === 'vivo') && !l.edited;   // est: el importe no es un precio real
       if (invalid || (it.auto && est)) res.missing = true;
       const stay = next ? (next.fee * P + (next.kind === 'stop' ? next.hotel * next.nights * rooms : 0)) : 0;
-      const bags = l.bagFee * t.bags, ground = l.ground * P, tickets = price * P;
-      const hrs = l.hours + l.wait, risk = (prev && l.sep && !(prev.kind === 'stop' && prev.nights > 0)) ? 1 : 0;
+      const cgs = (pk ? pk.opt : fo) ? airportChanges(pk ? pk.opt : fo) : [], chgCost = cgs.length * CHG_EUR * Math.ceil(P / 3);   // cambio de aeropuerto (p. ej. EZE→AEP): taxi/transfer por tu cuenta
+      const bags = l.bagFee * t.bags, ground = l.ground * P + chgCost, tickets = price * P;
+      const hrs = l.hours + l.wait + cgs.length * CHG_H, risk = (prev && l.sep && !(prev.kind === 'stop' && prev.nights > 0)) ? 1 : 0;
       const money = (tickets + bags + ground + stay) / P;
-      const info = { dir, i, leg: l, from, to, date, price, mon, pk, opt: pk ? pk.opt : fo, est, invalid, tickets, bags, ground, stay, hrs, risk, money, score: money + hrs * state.tv + risk * state.rv, next, prev };
+      const info = { dir, i, leg: l, from, to, date, price, mon, pk, opt: pk ? pk.opt : fo, cgs, chgCost, est, invalid, tickets, bags, ground, stay, hrs, risk, money, score: money + hrs * state.tv + risk * state.rv, next, prev };
       res.legs.push(info); res.tickets += tickets; res.bags += bags; res.ground += ground; res.stay += stay; res.hours += hrs; res.risk += risk;
       if (prev && l.sep && l.wait < state.mct && !(prev.kind === 'stop' && prev.nights > 0)) res.warns.push(`Margen corto (${num(l.wait)} h) en ${nm(from)} con billetes separados: si el anterior se retrasa pierdes el siguiente.`);
       if (!AP[from] || !AP[to]) res.warns.push(`Falta elegir una ciudad válida en ${nm(from)} → ${nm(to)}.`);
@@ -314,8 +342,9 @@ function computeIt(it) {
       if (next && next.kind === 'stop') cur = addDays(cur, next.nights);
     });
   });
-  const lastV = t.round ? [...res.legs].reverse().find(l => l.dir === 'vuelta') : null;
-  if (lastV && validISO(t.dateBack) && lastV.date !== t.dateBack) { res.offDate = lastV.date; res.warns.push(`Esta alternativa vuelve el ${toDMY(lastV.date)}, no el ${toDMY(t.dateBack)} que pusiste como regreso.`); }
+  const lastV = t.round ? [...res.legs].reverse().find(l => l.dir === 'vuelta') : null, firstV = t.round ? res.legs.find(l => l.dir === 'vuelta') : null;
+  // solo con fechas fijadas por ti o por las sugeridas: en las manuales antiguas «Regreso» es el día que sales del destino
+  if (lastV && firstV && firstV.leg.fixed && validISO(t.dateBack) && lastV.date !== t.dateBack) { res.offDate = lastV.date; res.warns.push(`Esta alternativa vuelve el ${toDMY(lastV.date)}, no el ${toDMY(t.dateBack)} que pusiste como regreso.`); }
   res.incomplete = res.missing || !!res.offDate;
   res.total = res.tickets + res.bags + res.ground + res.stay;
   res.perPax = res.total / P;
@@ -333,7 +362,7 @@ function recalc(skipEditor) {
     ['plan', 'legPrices', 'lpActions'].forEach(i => { const e = $(i); if (e) e.innerHTML = ''; });
     renderAutoPanel(); persist(); scheduleHeavy(); return;
   }
-  renderHeader(); renderCards(); renderPlan(); renderLegPrices(); renderAutoPanel(); persist(); scheduleHeavy();
+  renderHeader(); renderCards(); renderPlan(); renderLegPrices(); renderAutoPanel(); renderNext(); persist(); scheduleHeavy();
 }
 /* Lo costoso (gráficas, mapa, laboratorio) se agrupa en un único frame aunque cambies varios datos seguidos */
 let heavyQueued = false;
@@ -405,7 +434,7 @@ function renderCards() {
           <span class="text-xs text-slate-400 w-20">${fmtDate(l.date)}</span>
           <span class="font-bold text-sm">${MODES[l.leg.mode][0]} ${esc(nm(l.from))} → ${esc(nm(l.to))}</span>
           <span class="text-xs text-slate-500">${esc(l.leg.carrier)}${l.leg.via ? ' · vía ' + esc(l.leg.via) : ''} · ${num(l.leg.hours)} h${l.leg.wait ? ' + ' + num(l.leg.wait) + ' h espera' : ''}</span>
-          ${monChip(l.pk ? { source: 'vivo' } : l.mon)}${l.invalid ? '<span class="chip bg-rose-50 text-rose-700">⚠️ falta elegir la ciudad</span>' : l.est && !(l.mon && l.mon.source !== 'vivo') && (x.it.auto || state.live.length) ? '<span class="chip bg-amber-100 text-amber-800" title="No hay precio real de este tramo: el importe es un valor de relleno o escrito por ti">⚠️ sin precio real</span>' : ''}
+          ${monChip(l.pk ? { source: 'vivo' } : l.mon)}${l.cgs && l.cgs.length ? `<span class="chip bg-amber-100 text-amber-800" title="El vuelo cambia de aeropuerto en la misma ciudad (${esc(l.cgs.join(', '))}): taxi o transfer privado por tu cuenta. Se suma una estimación de ${CHG_EUR} € por traslado y ${CHG_H} h">🚕 traslado ${esc(l.cgs.join(', '))} ≈ ${eur(l.chgCost)} · ${CHG_H * l.cgs.length} h</span>` : ''}${l.invalid ? '<span class="chip bg-rose-50 text-rose-700">⚠️ falta elegir la ciudad</span>' : l.est && !(l.mon && l.mon.source !== 'vivo') && (x.it.auto || state.live.length) ? '<span class="chip bg-amber-100 text-amber-800" title="No hay precio real de este tramo: el importe es un valor de relleno o escrito por ti">⚠️ sin precio real</span>' : ''}
           <span class="ml-auto font-black text-sm">${eur(l.price)}<span class="text-[10px] font-semibold text-slate-400"> /pers</span></span>
           <span class="text-[11px] w-full sm:w-auto">${searchLinks(l)}</span>
         </div>
@@ -426,7 +455,7 @@ function renderCards() {
       ${bar}${body}
       <details class="mt-3"><summary class="text-xs font-bold text-slate-500"><span class="chev">▶</span> Avisos y lista de comprobación</summary>
         <ul class="mt-2 text-xs space-y-1 text-slate-600">${tips}${check}</ul></details>
-      <div class="mt-3 flex flex-wrap gap-2"><button class="btn" onclick="editAlt('${x.it.id}')">✏️ Editar esta alternativa</button>${x.it.auto ? '' : `<button class="btn" onclick="removeAlt('${x.it.id}')" title="Quita esta alternativa del viaje">🗑 Quitar</button>`}</div>
+      <div class="mt-3 flex flex-wrap gap-2"><button class="btn" onclick="editAlt('${x.it.id}')">✏️ Editar esta alternativa</button>${x.it.auto ? '' : `<button class="btn ${state.rmArm === x.it.id ? 'rm-arm' : ''}" onclick="removeAlt('${x.it.id}')" title="Quita esta alternativa del viaje">${state.rmArm === x.it.id ? '⚠️ ¿Seguro? Pulsa otra vez' : '🗑 Quitar'}</button>`}</div>
       ${planInline(x, k)}
     </article>`;
   }).join('');
@@ -531,14 +560,23 @@ function renderAutoPanel() {
     if (lb) lb.textContent = d === 'ida' ? 'Sales de allí el' : 'Llegas allí el';
     hint.textContent = d === 'ida' ? `Sales de ${nm(t.origin)} el ${toDMY(t.dateOut)} y llegas a esa ciudad ese día. Elige la fecha en que sales de allí rumbo a ${nm(t.dest)} (ese mismo día = conexión).`
       : `Vuelves a ${nm(t.origin)} el ${toDMY(t.dateBack)} (fecha de regreso del viaje). Elige la fecha en que llegas a esa ciudad desde ${nm(t.retFrom || t.dest)}: te quedas allí hasta el regreso (la misma fecha = conexión).`; }
-  $('autoList').innerHTML = LIST.map(x => `<span class="chip bg-slate-100 text-slate-700">${esc(x.it.name)} · <b>${eur(x.total)}</b></span>`).join('');
+  const bads = LIST.filter(badAlt);
+  $('autoList').innerHTML = (bads.length ? `<div class="w-full lp-warn text-xs rounded-lg p-2 mb-1">⚠️ ${bads.length} alternativa${bads.length > 1 ? 's' : ''} manual${bads.length > 1 ? 'es' : ''} no cuadra${bads.length > 1 ? 'n' : ''} con tus fechas o ${bads.length > 1 ? 'tienen' : 'tiene'} una ciudad sin elegir (marcadas con ⚠️). <button type="button" class="btn ${state.rmArm === 'bad' ? 'rm-arm' : ''}" onclick="removeBad()">${state.rmArm === 'bad' ? '⚠️ ¿Seguro? Pulsa otra vez' : '🧹 Quitarlas todas'}</button></div>` : '')
+    + LIST.map(x => { const b = badAlt(x), mine = !x.it.auto; return `<span class="chip ${b ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700'}">${b ? '⚠️ ' : ''}${esc(x.it.name)} · <b>${eur(x.total)}</b>${mine ? ` <button type="button" class="chip-x ${state.rmArm === x.it.id ? 'rm-arm' : ''}" onclick="removeAlt('${esc(x.it.id)}')" aria-label="Quitar la alternativa ${esc(x.it.name)}" title="Quitar esta alternativa">${state.rmArm === x.it.id ? '¿Seguro? Otra vez' : '✕'}</button>` : ''}</span>`; }).join('');
 }
+const badAlt = x => !x.it.auto && (!!x.offDate || x.legs.some(l => l.invalid));   // alternativa manual que no cuadra con tus fechas o tiene una ciudad sin elegir
+function armRm(key) { if (state.rmArm === key) { state.rmArm = null; return true; } state.rmArm = key; clearTimeout(state.rmTimer); state.rmTimer = setTimeout(() => { state.rmArm = null; recalc(); }, 5000); recalc(); return false; }
 function removeAlt(id) {
   const i = model.its.findIndex(x => x.id === id); if (i < 0 || model.its[i].auto) return;
   if (model.its.length < 2) return toast('Debe quedar al menos una alternativa');
-  if (state.rmArm !== id) { state.rmArm = id; clearTimeout(state.rmTimer); state.rmTimer = setTimeout(() => { state.rmArm = null; }, 4000); return toast('Pulsa «🗑 Quitar» otra vez para eliminar esta alternativa'); }
-  state.rmArm = null;
+  if (!armRm(id)) return;   // el botón pasa a «¿Seguro? Pulsa otra vez»
   model.its.splice(i, 1); state.sel = 0; renderEditor(); recalc(); toast('Alternativa quitada (↶ para deshacer)');
+}
+function removeBad() {
+  const ids = LIST.filter(badAlt).map(x => x.it.id); if (!ids.length) return;
+  if (!armRm('bad')) return;
+  const keep = model.its.filter(x => !ids.includes(x.id)); if (!keep.length) return toast('Debe quedar al menos una alternativa');
+  model.its = keep; state.sel = 0; renderEditor(); recalc(); toast(`${ids.length} alternativa${ids.length > 1 ? 's' : ''} quitada${ids.length > 1 ? 's' : ''} (↶ para deshacer)`);
 }
 function addAlt(kind) {
   if (model.its.length >= 8) return toast('Máximo 8 alternativas: elimina o edita alguna');
@@ -851,6 +889,16 @@ function optText(o) {
     chg: o.segs.slice(1).map((g, i) => o.segs[i].to !== g.from ? `${o.segs[i].to}→${g.from}` : '').filter(Boolean).join(', '),
     stops: o.stops === 0 ? 'directo' : `${o.stops} escala${o.stops > 1 ? 's' : ''}${o.lays.length ? ' (' + o.lays.map(x => `${x.id ? nm(x.id) : '?'} ${hmin(x.min)}${x.night ? ' nocturna' : ''}`).join(', ') + ')' : ''}`, bag: bagEs(o.bag) };
 }
+/* «Qué hago ahora»: los siguientes pasos según el estado del viaje, con un botón o enlace para cada uno */
+function renderNext() {
+  const box = $('nextSteps'); if (!box) return; if (!LIST.length) { box.innerHTML = ''; return; }
+  const cur = planCur(), cov = cur ? planCov(cur) : null, bads = LIST.filter(badAlt), st = [];
+  if (bads.length) st.push(`Quita ${bads.length === 1 ? 'la alternativa manual que no cuadra' : 'las ' + bads.length + ' alternativas manuales que no cuadran'} con tus fechas: <button type="button" class="btn" onclick="removeBad()">${state.rmArm === 'bad' ? '⚠️ ¿Seguro? Pulsa otra vez' : '🧹 Quitarlas'}</button>`);
+  if (cov && cov.miss.length) st.push(`Faltan precios reales de <b>${esc(cov.miss.slice(0, 3).join(', '))}${cov.miss.length > 3 ? '…' : ''}</b>: <a href="#sec-lp" class="underline">ver cómo conseguirlos</a> (copiar la lista al monitor y lanzarlo).`);
+  if (cov && cov.picked < cov.n && cov.real > 0) st.push(`Elige un vuelo en cada tramo (${cov.picked} de ${cov.n}): <a href="#sec-plan" class="underline">ir al plan</a>.`);
+  if (cov && cov.picked === cov.n && cov.n > 0) st.push(`Plan completo: <button type="button" class="btn pri" onclick="copyPlan()">📋 Copiar lista de compra</button> y confirma precio y equipaje en la web de la aerolínea antes de pagar.`);
+  box.innerHTML = st.length ? `<div class="ns ${bads.length || (cov && cov.miss.length) ? 'warn' : ''}"><b class="t">👉 Qué hacer ahora</b><ol>${st.map(x => `<li>${x}</li>`).join('')}</ol></div>` : '';
+}
 function planCov(x) {
   const fl = x.legs.filter(l => l.leg.mode === 'flight'), has = l => { const lv = liveFor(l.from, l.to, l.date); return !!(lv && lv.options.length); };
   return { n: fl.length, real: fl.filter(has).length, picked: fl.filter(l => l.pk).length, miss: fl.filter(l => !has(l)).map(l => `${nm(l.from)}→${nm(l.to)}`) };
@@ -893,7 +941,7 @@ function renderPlan() {
     const edLive = l.leg.edited ? `<div class="text-xs text-amber-700 mt-1">Tienes un precio manual en este tramo: las opciones de abajo no cuentan. <button type="button" class="btn" onclick="planManual('${esc(cur.it.id)}','${l.dir}',${l.i},'')">↺ usar los vuelos reales</button></div>` : '';
     const old = Math.round((Date.now() - Date.parse(lv.day + 'T00:00:00Z')) / 864e5), cheap = Math.min(...lv.options.map(o => o.price)), fast = Math.min(...lv.options.map(o => o.dur || 1e9));
     const stale = state.picks[`${l.from}-${l.to}-${l.date}`] && !l.pk;
-    const flt = l.leg.filter, mine = lv.options.filter(o => optMatch(o, flt)), rest = lv.options.filter(o => !optMatch(o, flt));
+    const flt = l.leg.filter, mine = lv.options.filter(o => optMatch(o, flt, lv.origin, lv.dest)), rest = lv.options.filter(o => !optMatch(o, flt, lv.origin, lv.dest));
     const one = o => { const t = optText(o), sel = l.pk && l.pk.opt.id === o.id;
       return `<button type="button" class="plan-opt${sel ? ' sel' : ''}" aria-pressed="${sel}" onclick="pickFlight('${l.from}','${l.to}','${esc(l.date)}','${esc(o.id)}')" title="${sel ? 'Quitar esta elección' : 'Elegir este vuelo para este tramo'}">
         <span class="plan-price">${eur(o.price)}</span><span class="plan-main"><b>${esc(t.airl)}</b> ${esc(t.nums)} · ${esc(t.hours)} · ${esc(hmin(o.dur))} · ${esc(t.stops)}${t.chg ? ` · <b class="text-amber-700" title="El vuelo cambia de aeropuerto: cuenta con el traslado (y el tiempo) por tu cuenta">⚠️ cambio de aeropuerto ${esc(t.chg)}</b>` : ''}${t.bag ? ' · ' + esc(t.bag) : ''}</span>
@@ -1059,11 +1107,13 @@ let DIJ = null;
 function buildGraph() {
   const t = T(), edges = [], fp = new Map(), nodes = new Set();
   const start = 'ida:' + t.origin, mid = 'ida:' + t.dest, end = t.round ? 'vuelta:' + (t.retTo || t.origin) : mid;
-  LIST.forEach(x => x.legs.forEach(l => {
+  const valid = LIST.filter(x => x.legs.every(l => !l.invalid)), ok = valid.filter(x => !x.offDate), full = ok.filter(x => !x.missing), pool = full.length ? full : ok.length ? ok : valid.length ? valid : LIST;   // solo alternativas válidas y que cuadran con tus fechas (mejor las de precios reales)
+  const legName = l => { const o = l.opt; if (o && o.segs && o.segs.length) { const a = [...new Set(o.segs.map(g => g.a).filter(Boolean))]; return (a.join(' + ') || 'Vuelo') + (o.stops ? ` (${o.stops} esc.)` : ' directo'); } return l.leg.carrier || MODES[l.leg.mode][1]; };
+  pool.forEach(x => x.legs.forEach(l => {
     const f = l.dir + ':' + l.from, to = l.dir + ':' + l.to;
-    const key = [f, to, l.leg.mode, l.leg.carrier, l.price, l.leg.hours, l.leg.wait, l.leg.bagFee, l.leg.ground, l.risk, l.next ? l.next.fee + '/' + l.next.nights + '/' + l.next.kind : ''].join('|');
+    const key = [f, to, l.leg.mode, l.leg.carrier, l.opt ? l.opt.id : '', l.price, l.leg.hours, l.leg.wait, l.leg.bagFee, l.leg.ground, l.risk, l.next ? l.next.fee + '/' + l.next.nights + '/' + l.next.kind : ''].join('|');
     if (fp.has(key)) { fp.get(key).its.push(x.it.name); return; }
-    const e = { id: edges.length, from: f, to, cost: l.score, money: l.money, hours: l.hrs, mode: l.leg.mode, name: (l.leg.carrier || MODES[l.leg.mode][1]), its: [x.it.name] };
+    const e = { id: edges.length, from: f, to, cost: l.score, money: l.money, hours: l.hrs, mode: l.leg.mode, name: legName(l), its: [x.it.name] };
     edges.push(e); fp.set(key, e); nodes.add(f); nodes.add(to);
   }));
   if (t.round) { const f = mid, to = 'vuelta:' + (t.retFrom || t.dest); if (f !== to) edges.push({ id: edges.length, from: f, to, cost: 0, money: 0, hours: 0, mode: 'junction', name: 'Estancia', its: [] }); nodes.add(f); nodes.add(to); }
@@ -1087,6 +1137,8 @@ function allPaths(g) {
   (function dfs(n, p, c) { if (out.length >= 4000) return; if (n === g.end) { out.push({ p: p.slice(), c }); return; } (adj[n] || []).forEach(e => { if (onPath.has(e.to)) return; onPath.add(e.to); p.push(e); dfs(e.to, p, c + e.cost); p.pop(); onPath.delete(e.to); }); })(g.start, [], 0);
   return out.sort((a, b) => a.c - b.c);
 }
+const nodeTxt = (txt, x, y, fill) => { const w = String(txt).split(' '), a = []; let cur = ''; w.forEach(t => { if ((cur + ' ' + t).trim().length > 13 && cur) { a.push(cur); cur = t; } else cur = (cur + ' ' + t).trim(); }); a.push(cur);
+  const ls = a.slice(0, 2); if (a.length > 2) ls[1] = ls[1].slice(0, 11) + '…'; return ls.map((l, i) => `<text x="${x}" y="${y + (ls.length === 1 ? 4 : 0) + i * 11}" text-anchor="middle" font-size="10" font-weight="800" fill="${fill}">${esc(l)}</text>`).join(''); };
 const nodeLabel = n => { const [d, c] = [n.slice(0, n.indexOf(':')), n.slice(n.indexOf(':') + 1)]; return nm(c) + (d === 'vuelta' ? ' ↩' : ''); };
 function renderGraph() {
   const g = buildGraph(), P = pal(); DIJ = dijkstra(g);
@@ -1094,21 +1146,21 @@ function renderGraph() {
   for (let k = 0; k < g.nodes.length; k++) g.edges.forEach(e => { if (depth[e.to] < depth[e.from] + 1) depth[e.to] = depth[e.from] + 1; });
   const cols = {}; g.nodes.forEach(n => (cols[depth[n]] = cols[depth[n]] || []).push(n));
   const nc = Math.max(...Object.keys(cols).map(Number)) + 1, rows = Math.max(...Object.values(cols).map(c => c.length));
-  const W = Math.max(640, 120 + nc * 170), H = Math.max(260, 90 + rows * 80), pos = {};
-  Object.entries(cols).forEach(([d, list]) => list.forEach((n, i) => pos[n] = [70 + d * 170, H / (list.length + 1) * (i + 1)]));
+  const W = Math.max(640, 120 + nc * 240), H = Math.max(280, 110 + rows * 110), pos = {};
+  Object.entries(cols).forEach(([d, list]) => list.forEach((n, i) => pos[n] = [70 + d * 240, H / (list.length + 1) * (i + 1)]));
   const best = new Set(DIJ.path.map(e => e.id)), grp = {}; g.edges.forEach(e => (grp[e.from + '>' + e.to] = grp[e.from + '>' + e.to] || []).push(e));
   let h = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="${P.edge}"/></marker><marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#10b981"/></marker></defs>`, lab = '';
   Object.values(grp).forEach(list => list.forEach((e, k) => {
     const [x1, y1] = pos[e.from], [x2, y2] = pos[e.to], off = (k - (list.length - 1) / 2) * 44, cx = (x1 + x2) / 2, cy = (y1 + y2) / 2 + off, sx = x1 + 36, ex = x2 - 38, b = best.has(e.id);
     h += `<path d="M${sx},${y1} Q${cx},${cy} ${ex},${y2}" fill="none" stroke="${b ? '#10b981' : P.edge}" stroke-width="${b ? 4.5 : 1.6}" ${e.mode === 'bus' || e.mode === 'junction' ? 'stroke-dasharray="6 5"' : ''} opacity="${b ? 1 : .7}" marker-end="url(#${b ? 'arrB' : 'arr'})"><title>${esc(e.name)} · ${esc(e.its.join(', '))}</title></path>`;
     const lx = (sx + 2 * cx + ex) / 4, ly = (y1 + 2 * cy + y2) / 4;
-    lab += `<g font-size="10.5" text-anchor="middle" style="paint-order:stroke" stroke="${P.bg}" stroke-width="4" stroke-linejoin="round"><text x="${lx}" y="${ly - 3}" fill="${b ? '#059669' : P.text}" font-weight="700">${esc(String(e.name).slice(0, 16))}</text><text x="${lx}" y="${ly + 10}" fill="${b ? '#059669' : P.text}" font-weight="800">${Math.round(e.cost)}</text></g>`;
+    lab += `<g font-size="10.5" text-anchor="middle" style="paint-order:stroke" stroke="${P.bg}" stroke-width="4" stroke-linejoin="round"><text x="${lx}" y="${ly - 3}" fill="${b ? '#059669' : P.text}" font-weight="700">${esc(String(e.name).slice(0, 18))}</text><text x="${lx}" y="${ly + 10}" fill="${b ? '#059669' : P.text}" font-weight="800">${Math.round(e.cost)}</text></g>`;
   }));
   h += lab;
   g.nodes.forEach(n => { const [x, y] = pos[n], on = n === g.start || DIJ.path.some(e => e.to === n);
-    h += `<ellipse cx="${x}" cy="${y}" rx="40" ry="22" fill="${P.node}" stroke="${on ? '#10b981' : P.nodeStroke}" stroke-width="${on ? 3 : 1.5}"/><text x="${x}" y="${y - 1}" text-anchor="middle" font-size="10" font-weight="800" fill="${P.ink}">${esc(nodeLabel(n).slice(0, 14))}</text><text x="${x}" y="${y + 11}" text-anchor="middle" font-size="9.5" fill="${P.text}">acum. ${isFinite(DIJ.dist[n]) ? Math.round(DIJ.dist[n]) : '∞'}</text>`; });
+    h += `<ellipse cx="${x}" cy="${y}" rx="40" ry="22" fill="${P.node}" stroke="${on ? '#10b981' : P.nodeStroke}" stroke-width="${on ? 3 : 1.5}"/>${nodeTxt(nodeLabel(n), x, y - 6, P.ink)}<text x="${x}" y="${y + 17}" text-anchor="middle" font-size="9.5" fill="${P.text}">acum. ${isFinite(DIJ.dist[n]) ? Math.round(DIJ.dist[n]) : '∞'}</text>`; });
   h += `<text x="10" y="${H - 8}" font-size="10" fill="${P.text}">Valor de cada arista = «euros equivalentes» (precio + maleta + traslado + horas×valor/h + riesgo). Verde = camino óptimo.</text>`;
-  const svg = $('graphSvg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.minWidth = Math.min(W, 900) + 'px'; svg.innerHTML = h;
+  const svg = $('graphSvg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.minWidth = W + 'px'; /* tamaño real: se desplaza en horizontal en vez de encogerse */ svg.innerHTML = h;
   const paths = allPaths(g), names = DIJ.path.map(e => e.its.length ? e.its : null);
   const owner = p => { const real = p.filter(e => e.mode !== 'junction'); if (!real.length || !real.every(e => e.its.length)) return undefined; return real.map(e => e.its).reduce((a, b) => a.filter(x => b.includes(x)))[0]; };
   $('graphSummary').innerHTML = DIJ.path.length ? `🏆 <b>Camino óptimo:</b> ${DIJ.path.filter(e => e.mode !== 'junction').map(e => `<span class="chip bg-emerald-100 text-emerald-800">${esc(e.name)}</span>`).join(' ➜ ')}<br><span class="text-xs text-slate-500">Puntuación ${Math.round(DIJ.total)}${owner(DIJ.path) ? ' · coincide con la alternativa «' + esc(owner(DIJ.path)) + '»' : ' · es una <b>combinación libre</b> de tramos de varias alternativas'}</span>` : 'No hay camino completo entre origen y destino con los tramos actuales.';
@@ -1127,16 +1179,18 @@ function renderPercentiles() {
   if (!flights.length) { sel.innerHTML = ''; $('pctInfo').textContent = 'Añade tramos de vuelo con ciudades válidas para ver percentiles.'; if (chPct) { chPct.destroy(); chPct = null; } return; }
   if (!flights.some(f => f.k === PCT.leg)) PCT.leg = flights[0].k;
   sel.innerHTML = flights.map(f => `<option value="${esc(f.k)}" ${f.k === PCT.leg ? 'selected' : ''}>${esc(nm(f.l.from))} → ${esc(nm(f.l.to))} · ${fmtDate(f.l.date)}</option>`).join('');
-  const f = flights.find(f => f.k === PCT.leg).l, mon = state.monitor.find(m => m.origin === f.from && m.dest === f.to && !m.airline);
-  let series, real = false;
-  if (mon && mon.history && mon.history.length >= 5) { series = mon.history.map(h => h[1]); real = true; }
-  else { const r = mulberry32([...(f.from + f.to + f.date)].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)); series = Array.from({ length: 60 }, () => Math.round(f.price * (0.82 + 0.4 * r() + 0.12 * r()))); }
+  const f = flights.find(f => f.k === PCT.leg).l, mon = state.monitor.find(m => m.origin === f.from && m.dest === f.to && !m.airline), lv = liveFor(f.from, f.to, f.date);
+  let series = null, src = '';
+  if (lv && lv.gh && lv.gh.length >= 5) { series = lv.gh.map(h => h[1]); src = `Historial de Google Flights (${series.length} días)`; }
+  else if (mon && mon.history && mon.history.length >= 5) { series = mon.history.map(h => h[1]); src = `Historial del monitor (${series.length} mediciones)`; }
+  if (!series) { if (chPct) { chPct.destroy(); chPct = null; } $('pctInfo').innerHTML = `<div class="text-amber-700 text-sm font-bold">Aún no hay historial real de ${esc(nm(f.from))} → ${esc(nm(f.to))} (hacen falta ≥5 días). Cuando el monitor lo vigile aparecerá aquí.</div><p class="text-xs text-slate-500 mt-1">No se inventan datos.</p>`; return; }
+  const real = true;
   const p10 = pctCont(series, .1), p20 = pctCont(series, .2), p50 = pctCont(series, .5), p80 = pctCont(series, .8), cur = f.price;
   const rank = Math.round(series.filter(v => v <= cur).length / series.length * 100);
   const data = { labels: series.map((_, i) => i + 1), datasets: [{ label: 'Precio', data: series, borderColor: '#3b82f6', pointRadius: 0, tension: .25 }, { label: 'P20 (zona de compra)', data: series.map(() => p20), borderColor: '#10b981', borderDash: [6, 4], pointRadius: 0 }, { label: 'Precio actual', data: series.map(() => cur), borderColor: '#f59e0b', borderDash: [2, 3], pointRadius: 0 }] };
   if (chPct) chPct.destroy();
   chPct = new Chart($('chPct'), { type: 'line', data, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } } });
-  $('pctInfo').innerHTML = `<div class="${real ? 'text-emerald-700' : 'text-amber-700'} text-xs font-bold mb-2">${real ? '📡 Historial real del monitor (' + series.length + ' mediciones)' : '🧪 Simulación orientativa alrededor de tu precio (aún no hay ≥5 mediciones reales de este trayecto)'}</div>
+  $('pctInfo').innerHTML = `<div class="${real ? 'text-emerald-700' : 'text-amber-700'} text-xs font-bold mb-2">📡 ${esc(src)}</div>
     <table class="tbl"><tr><th>P10</th><th>P20</th><th>P50</th><th>P80</th><th>Tu precio</th></tr><tr><td>${eur(p10)}</td><td>${eur(p20)}</td><td>${eur(p50)}</td><td>${eur(p80)}</td><td><b>${eur(cur)}</b></td></tr></table>
     <p class="mt-2 text-xs text-slate-500">Tu precio está en el percentil ~${rank}. ${cur <= p20 ? '✅ Está en zona de compra (≤ P20).' : '⏳ Está por encima de P20: quizá convenga esperar si hay margen.'}</p>`;
 }

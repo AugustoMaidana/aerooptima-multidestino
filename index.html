@@ -56,6 +56,10 @@
     .ag-d.out { opacity:.45; } .ag-d.today { border-color:#10b981; box-shadow:0 0 0 1px #10b981 inset; }
     .ag-n { font-size:.65rem; font-weight:800; color:#64748b; line-height:1; }
     .ag-e { display:block; width:100%; min-height:.95rem; font-size:.6rem; line-height:.95rem; font-weight:700; color:#fff; border:0; border-radius:3px; padding:0 3px; text-align:left; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; cursor:pointer; }
+    .next-steps { margin:1rem 0 0; } .next-steps .ns { border:1.5px solid #10b981; border-radius:.9rem; padding:.7rem .9rem; background:rgba(16,185,129,.08); font-size:.85rem; }
+    .next-steps .ns b.t { display:block; margin-bottom:.25rem; } .next-steps .ns ol { margin:0; padding-left:1.2rem; } .next-steps .ns li { margin:.2rem 0; } .next-steps .ns.warn { border-color:#f59e0b; background:rgba(245,158,11,.1); }
+    .chip-x { border:0; background:transparent; font-weight:900; cursor:pointer; padding:0 .2rem; color:inherit; }
+    .rm-arm { background:#dc2626 !important; color:#fff !important; border-color:#dc2626 !important; }
     .ag-e.stay { cursor:default; opacity:.92; border-radius:0; }
     .ag-e.draft { background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 4px,transparent 4px 8px); cursor:default; }
     .ag-more { font-size:.58rem; color:#64748b; }
@@ -271,6 +275,7 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
   </div>
 </section>
 
+<section id="nextSteps" class="next-steps" aria-live="polite"></section>
 <div class="phase"><span>A</span><div><b>Planifica</b><small>Tus viajes guardados, fechas y rutas de cada tramo</small></div></div>
 <section id="sec-mis" class="card p-5">
   <div class="flex flex-wrap items-center justify-between gap-2">
@@ -469,6 +474,6 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 </main>
 <footer class="text-center text-xs text-slate-400 pb-8 px-4">AeroOptima · Los precios son orientativos (caché de Aviasales/Travelpayouts o manuales). Verifica siempre antes de comprar.<div id="verInfo" class="mt-1 opacity-80"></div></footer>
 <div id="toast" class="toast"></div>
-<script src="app.js?v=1.22.0"></script>
+<script src="app.js?v=1.23.0"></script>
 </body>
 </html>

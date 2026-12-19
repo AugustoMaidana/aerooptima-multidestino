@@ -36,7 +36,7 @@ describe('Datos reales del monitor', () => {
   test('una alternativa que vuelve otro día que el regreso del viaje se marca y va detrás', async () => {
     const f = (fixed) => L(fixed ? { fixed } : {});
     await setModel(p, { trip: { ...TRIP, auto: false, stopovers: [] }, its: [
-      { id: 'bad', name: 'Vuelve tarde', ida: { stops: [], legs: [f()] }, vuelta: { stops: [{ city: 'GRU', kind: 'stop', nights: 13 }], legs: [f(), f()] } },
+      { id: 'bad', name: 'Vuelve tarde', ida: { stops: [], legs: [f()] }, vuelta: { stops: [{ city: 'GRU', kind: 'stop', nights: 13 }], legs: [f('2027-01-30'), f()] } },
       { id: 'ok', name: 'Cuadra', ida: { stops: [], legs: [f()] }, vuelta: { stops: [], legs: [f()] } }] });
     const r = await ev(() => LIST.map(x => [x.it.id, x.offDate, x.incomplete])); assert.deepEqual(r[0].slice(0, 2), ['ok', '']); assert.equal(r[1][1], '2027-02-12'); assert.equal(r[1][2], true);
     assert.match(await ev(() => document.getElementById('compare') ? document.getElementById('compare').innerText : document.body.innerText), /vuelve el 12\/02\/2027, no el 30\/01\/2027/);
@@ -70,5 +70,45 @@ describe('Datos reales del monitor', () => {
     await ev(() => { const el = document.querySelector('#globeSvg path[data-key][stroke="transparent"]'); el.dispatchEvent(new MouseEvent('mouseenter', { clientX: 200, clientY: 200 })); });
     assert.equal(await ev(() => document.querySelectorAll('#fltTip img, #plan img, #cards img, #globeSvg img').length), 0);
     assert.equal(await ev(() => window.__xss), undefined);
+  });
+  test('conexiones coherentes: «Roma» usa EZE→Roma→BCN (sin pasar por Madrid) y los traslados AEP↔EZE se cuentan', async () => {
+    await setTrip({ ...TRIP, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] });
+    const r = await ev(() => { const roma = LIST.find(x => x.it.id === 'a-v-FCO'), so = LIST.find(x => x.it.id === 'a-s0');
+      return { roma: roma.legs.map(l => legSegs(l).map(g => g.a + '>' + g.b)), stopChg: so.legs.flatMap(l => l.cgs), stopGround: so.ground, silly: state.live.flatMap(x => x.options.filter(o => silly(o, x.origin, x.dest)).map(o => x.origin + x.dest + o.id)) };
+    });
+    assert.ok(r.roma.flat().every(s => !/MAD/.test(s)), r.roma.flat().join(' '));
+    assert.ok(r.roma[1].includes('EZE>FCO') && r.roma[1].includes('FCO>BCN'));
+    assert.ok(r.stopChg.length >= 1 && r.stopGround >= 45, JSON.stringify(r));
+    assert.ok(r.silly.length >= 1, 'el itinerario EZE→MAD→FCO→BCN debe detectarse como absurdo');
+  });
+  test('alternativa «Vía Asunción» (vuelo + traslado por tierra) con ASU→GRU real y completa', async () => {
+    await setTrip({ ...TRIP, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] });
+    const r = await ev(() => { const x = LIST.find(y => y.it.id === 'a-g-ASU'); return x && { inc: x.incomplete, total: Math.round(x.total), legs: x.legs.map(l => `${l.dir} ${l.date} ${l.from}>${l.to} ${l.leg.mode} ${Math.round(l.price)}`) }; });
+    assert.ok(r, 'falta la alternativa Vía Asunción'); assert.equal(r.inc, false);
+    assert.ok(r.legs.some(l => /ASU>GRU flight/.test(l)) && r.legs.some(l => /ASU>RES transfer/.test(l)) && r.legs.some(l => /RES>ASU transfer/.test(l)), r.legs.join(' | '));
+  });
+  test('Laboratorio: el grafo no tiene nodos sin nombre aunque haya una alternativa rota, y los percentiles no inventan datos', async () => {
+    const f = (o) => L(o);
+    await setModel(p, { trip: { ...TRIP, auto: false, stopovers: [] }, its: [
+      { id: 'ok', name: 'Buena', ida: { stops: [], legs: [f()] }, vuelta: { stops: [], legs: [f()] } },
+      { id: 'rota', name: 'Rota', ida: { stops: [], legs: [f()] }, vuelta: { stops: [{ city: '' }], legs: [f(), f()] } }] });
+    await ev(() => showTab('grafo')); await settle(p);
+    const g = await ev(() => ({ svg: document.getElementById('graphSvg').textContent, nodes: buildGraph().nodes, bad: buildGraph().nodes.filter(n => !AP[n.split(':')[1]]) }));
+    assert.ok(!/¿\?/.test(g.svg), 'nodo sin nombre en el grafo'); assert.deepEqual(g.bad, []);
+    await setModel(p, { trip: { ...TRIP, origin: 'MAD', dest: 'LIS', auto: false, stopovers: [] }, its: [{ id: 'x', name: 'X', ida: { stops: [], legs: [f()] }, vuelta: { stops: [], legs: [f()] } }] });
+    await ev(() => showTab('percentiles')); await settle(p);
+    assert.doesNotMatch(await ev(() => document.getElementById('pctInfo').innerText), /Simulación/); await noJunk();
+    await setTrip({ ...TRIP, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] }); await ev(() => { PCT.leg = 'GRU|BCN|2027-01-30'; showTab('percentiles'); }); await settle(p);
+    assert.match(await ev(() => document.getElementById('pctInfo').innerText), /Historial de Google Flights/);
+  });
+  test('«Quitarlas todas» elimina de una vez las alternativas manuales rotas o fuera de fecha (dos pulsaciones)', async () => {
+    const f = (o) => L(o);
+    await setModel(p, { trip: { ...TRIP, auto: false, stopovers: [] }, its: [
+      { id: 'ok', name: 'Buena', ida: { stops: [], legs: [f()] }, vuelta: { stops: [], legs: [f()] } },
+      { id: 'tarde', name: 'Tarde', ida: { stops: [], legs: [f()] }, vuelta: { stops: [{ city: 'GRU', kind: 'stop', nights: 13 }], legs: [f({ fixed: '2027-01-30' }), f()] } },
+      { id: 'rota', name: 'Rota', ida: { stops: [], legs: [f()] }, vuelta: { stops: [{ city: '' }], legs: [f(), f()] } }] });
+    await ev(() => { document.getElementById('autoList').scrollIntoView(); });
+    await p.locator('#autoList button', { hasText: 'Quitarlas todas' }).click(); assert.equal((await ev(() => model.its.length)), 3);
+    await p.locator('#autoList button.rm-arm').click(); assert.deepEqual(await ev(() => model.its.map(x => x.name)), ['Buena']);
   });
 });

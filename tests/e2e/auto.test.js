@@ -95,7 +95,7 @@ describe('Totales incompletos y alternativas rotas', () => {
   test('«Quitar» elimina una alternativa manual (con confirmación) y no existe para las sugeridas', async () => {
     const a = await open(LIVE()); await setup(a);
     assert.equal(await a.page.locator('#cards button', { hasText: 'Quitar' }).count(), 1);   // solo la manual «Mía»
-    await a.page.locator('#cards button', { hasText: 'Quitar' }).click(); await a.page.waitForTimeout(150); assert.ok((await names(a)).includes('Mía'), 'el primer clic solo avisa'); await a.page.locator('#cards button', { hasText: 'Quitar' }).click(); await a.page.waitForTimeout(250);
+    await a.page.locator('#cards button', { hasText: 'Quitar' }).click(); await a.page.waitForTimeout(150); assert.ok((await names(a)).includes('Mía'), 'el primer clic solo avisa'); assert.equal(await a.page.locator('#cards button.rm-arm').count(), 1); await a.page.locator('#cards button.rm-arm').click(); await a.page.waitForTimeout(250);
     assert.ok(!(await names(a)).includes('Mía')); await a.ctx.close();
   });
 });

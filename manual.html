@@ -153,6 +153,13 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <p>«Copiar monitor_routes.json» incluye los vuelos del viaje abierto y de <b>todos los guardados</b> (máximo 30 rutas; si hay más se avisa). En <b>Avanzado → Datos y monitor</b> puedes elegir cuántos <b>meses de calendario</b> vigilar por ruta (1 a 6): el monitor guarda los precios por día de esos meses. El calendario muestra por defecto solo las rutas del viaje abierto; marca «Mostrar también las rutas de mis otros viajes guardados» para verlas todas.</p>
 <div class="tip">Más meses y rutas = más consultas (límite del monitor: 24 calendarios por ejecución).</div></section>
 
+<section id="novedades123"><h2>🧭 Cómo se arman las alternativas (v1.23)</h2>
+<ul><li><b>Conexión</b>: cada alternativa «Con escala en Roma/París…» usa vuelos cuya escala principal es esa ciudad, en la ida <i>y</i> en la vuelta; se descartan itinerarios absurdos (p. ej. Buenos Aires → Madrid → Roma → Barcelona).</li>
+<li><b>Buenos Aires (EZE/AEP)</b> no es un stopover: es una escala del vuelo. Si el itinerario cambia de aeropuerto (EZE↔AEP) lo verás como «🚕 traslado» (taxi/transfer por tu cuenta): se suma una estimación de 45 € por coche de hasta 3 personas y 2 horas.</li>
+<li><b>Vía Asunción</b>: si el destino tiene un aeropuerto grande cerca por tierra (Resistencia → Asunción) se propone volar a Asunción + traslado por tierra (ida y vuelta), con tu stopover si lo hay.</li>
+<li><b>Qué hacer ahora</b>: la franja verde/naranja de arriba te dice el siguiente paso (quitar alternativas que no cuadran, conseguir precios, elegir vuelos, copiar la lista de compra).</li>
+<li><b>Quitar alternativas</b>: en «3 · Alternativas» cada alternativa manual tiene una ✕ y, si hay rotas, un botón «🧹 Quitarlas todas». El botón pide una segunda pulsación (se pone rojo) y se puede deshacer con ↶.</li></ul></section>
+
 <section id="agenda"><h2>🗓 Agenda de viajes</h2>
 <p>Bajo «Mis viajes» hay un calendario mensual con las fechas de tus viajes planeados: <b>cada viaje es una barra de color</b> que va de la salida al regreso (o un solo día si es solo ida). Usa ‹ › para cambiar de mes y <b>Hoy</b> para volver al mes actual; el día de hoy lleva un marco verde.</p>
 <ul><li>Incluye los viajes guardados y, con trama rayada, <b>el viaje que tienes en pantalla</b> si aún no lo has guardado (cambia al editar sus fechas).</li>
@@ -212,7 +219,7 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <section id="avanzado"><h2>🔬 Laboratorio avanzado</h2>
 <ul><li><b>🎚️ Ajustes</b>: valor del tiempo, penalización de riesgo y margen mínimo.</li>
 <li><b>🕸️ Grafo y Dijkstra</b>: todos los tramos forman un grafo y el algoritmo de Dijkstra halla el camino de menor puntuación, <b>incluso mezclando tramos de alternativas distintas</b>. Verde = óptimo. Incluye la traza paso a paso y las mejores combinaciones.</li>
-<li><b>📈 Percentiles</b>: P10/P20/P50/P80 de un tramo y dónde está tu precio. Usa el historial real del monitor si hay ≥5 mediciones; si no, una simulación orientativa.</li>
+<li><b>📈 Percentiles</b>: P10/P20/P50/P80 de un tramo y dónde está tu precio. Usa el historial real (Google Flights o monitor, ≥5 días); si aún no lo hay, lo dice: no se inventan datos.</li>
 <li><b>🧾 Desglose</b>: tabla comparativa con todas las partidas del coste.</li>
 <li><b>🧩 Datos y monitor</b>: JSON para el monitor, exportar viaje y borrar todo.</li></ul></section>
 
