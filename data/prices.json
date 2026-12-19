@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-19T17:28:55.117760+00:00",
-  "tracker_version": "1.25.2",
+  "updated_at": "2026-12-19T17:35:05.356034+00:00",
+  "tracker_version": "1.26.0",
   "routes": [
     {
       "id": "BCN-GRU",
@@ -11,8 +11,12 @@
       "price_eur": 829.0,
       "source": "vivo",
       "p20_eur": null,
-      "samples": 1,
+      "samples": 2,
       "history": [
+        [
+          "2026-12-19",
+          829.0
+        ],
         [
           "2026-12-19",
           829.0
@@ -28,8 +32,12 @@
       "price_eur": 214.0,
       "source": "vivo",
       "p20_eur": null,
-      "samples": 1,
+      "samples": 2,
       "history": [
+        [
+          "2026-12-19",
+          214.0
+        ],
         [
           "2026-12-19",
           214.0
@@ -45,8 +53,12 @@
       "price_eur": 984.0,
       "source": "vivo",
       "p20_eur": null,
-      "samples": 2,
+      "samples": 3,
       "history": [
+        [
+          "2026-12-19",
+          984.0
+        ],
         [
           "2026-12-19",
           984.0
@@ -66,7 +78,7 @@
       "price_eur": 774.0,
       "source": "vivo",
       "p20_eur": 774.0,
-      "samples": 13,
+      "samples": 14,
       "history": [
         [
           "2026-12-18",
@@ -90,6 +102,10 @@
         ],
         [
           "2026-12-18",
+          774.0
+        ],
+        [
+          "2026-12-19",
           774.0
         ],
         [
@@ -131,10 +147,14 @@
       "price_eur": 1156.0,
       "source": "vivo",
       "p20_eur": 1156.0,
-      "samples": 8,
+      "samples": 9,
       "history": [
         [
           "2026-12-18",
+          1156.0
+        ],
+        [
+          "2026-12-19",
           1156.0
         ],
         [
@@ -176,10 +196,14 @@
       "price_eur": 1275.0,
       "source": "vivo",
       "p20_eur": 1275.0,
-      "samples": 6,
+      "samples": 7,
       "history": [
         [
           "2026-12-18",
+          1275.0
+        ],
+        [
+          "2026-12-19",
           1275.0
         ],
         [
@@ -212,8 +236,8 @@
       "date": "2027-01-17",
       "price_eur": 554.0,
       "source": "vivo",
-      "p20_eur": 485.2,
-      "samples": 9,
+      "p20_eur": 519.6,
+      "samples": 10,
       "history": [
         [
           "2026-12-18",
@@ -222,6 +246,10 @@
         [
           "2026-12-18",
           382.0
+        ],
+        [
+          "2026-12-19",
+          554.0
         ],
         [
           "2026-12-19",
@@ -262,7 +290,7 @@
       "price_eur": 513.0,
       "source": "vivo",
       "p20_eur": 513.0,
-      "samples": 11,
+      "samples": 12,
       "history": [
         [
           "2026-12-18",
@@ -307,6 +335,108 @@
         [
           "2026-12-19",
           513.0
+        ],
+        [
+          "2026-12-19",
+          513.0
+        ]
+      ]
+    },
+    {
+      "id": "ASU-GRU",
+      "label": "Asunción → São Paulo Guarulhos",
+      "origin": "ASU",
+      "dest": "GRU",
+      "date": "2027-01-17",
+      "price_eur": 232.0,
+      "source": "vivo",
+      "p20_eur": 187.0,
+      "samples": 17,
+      "history": [
+        [
+          "2026-12-16",
+          187.0
+        ],
+        [
+          "2026-12-17",
+          187.0
+        ],
+        [
+          "2026-12-17",
+          187.0
+        ],
+        [
+          "2026-12-17",
+          187.0
+        ],
+        [
+          "2026-12-17",
+          187.0
+        ],
+        [
+          "2026-12-17",
+          187.0
+        ],
+        [
+          "2026-12-17",
+          187.0
+        ],
+        [
+          "2026-12-17",
+          187.0
+        ],
+        [
+          "2026-12-18",
+          182.0
+        ],
+        [
+          "2026-12-18",
+          182.0
+        ],
+        [
+          "2026-12-19",
+          232.0
+        ],
+        [
+          "2026-12-19",
+          232.0
+        ],
+        [
+          "2026-12-19",
+          232.0
+        ],
+        [
+          "2026-12-19",
+          232.0
+        ],
+        [
+          "2026-12-19",
+          232.0
+        ],
+        [
+          "2026-12-19",
+          232.0
+        ],
+        [
+          "2026-12-19",
+          232.0
+        ]
+      ]
+    },
+    {
+      "id": "GRU-RES",
+      "label": "São Paulo Guarulhos → Resistencia",
+      "origin": "GRU",
+      "dest": "RES",
+      "date": "2027-01-17",
+      "price_eur": 228.0,
+      "source": "vivo",
+      "p20_eur": null,
+      "samples": 1,
+      "history": [
+        [
+          "2026-12-19",
+          228.0
         ]
       ]
     }
@@ -4155,6 +4285,686 @@
           513.0
         ]
       ]
+    },
+    {
+      "options": [
+        {
+          "id": "LA1301",
+          "price_eur": 232.0,
+          "stops": 0,
+          "duration_min": 135,
+          "segs": [
+            {
+              "n": "LA 1301",
+              "a": "LATAM",
+              "from": "ASU",
+              "to": "GRU",
+              "dep": "2027-01-17 19:00",
+              "arr": "2027-01-17 21:15"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "LA1303",
+          "price_eur": 263.0,
+          "stops": 0,
+          "duration_min": 120,
+          "segs": [
+            {
+              "n": "LA 1303",
+              "a": "LATAM",
+              "from": "ASU",
+              "to": "GRU",
+              "dep": "2027-01-17 02:45",
+              "arr": "2027-01-17 04:45"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "LA1305",
+          "price_eur": 344.0,
+          "stops": 0,
+          "duration_min": 130,
+          "segs": [
+            {
+              "n": "LA 1305",
+              "a": "LATAM",
+              "from": "ASU",
+              "to": "GRU",
+              "dep": "2027-01-17 13:15",
+              "arr": "2027-01-17 15:25"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "G37481",
+          "price_eur": 365.0,
+          "stops": 0,
+          "duration_min": 115,
+          "segs": [
+            {
+              "n": "G3 7481",
+              "a": "Gol",
+              "from": "ASU",
+              "to": "GRU",
+              "dep": "2027-01-17 13:15",
+              "arr": "2027-01-17 15:10"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "AR1341|AR1250",
+          "price_eur": 421.0,
+          "stops": 1,
+          "duration_min": 2020,
+          "segs": [
+            {
+              "n": "AR 1341",
+              "a": "Aerolíneas Argentinas",
+              "from": "ASU",
+              "to": "AEP",
+              "dep": "2027-01-17 09:45",
+              "arr": "2027-01-17 11:40"
+            },
+            {
+              "n": "AR 1250",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "GRU",
+              "dep": "2027-01-18 16:40",
+              "arr": "2027-01-18 19:25"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 1740,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1341|AR1240",
+          "price_eur": 590.0,
+          "stops": 1,
+          "duration_min": 780,
+          "segs": [
+            {
+              "n": "AR 1341",
+              "a": "Aerolíneas Argentinas",
+              "from": "ASU",
+              "to": "AEP",
+              "dep": "2027-01-17 09:45",
+              "arr": "2027-01-17 11:40"
+            },
+            {
+              "n": "AR 1240",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "GRU",
+              "dep": "2027-01-17 20:00",
+              "arr": "2027-01-17 22:45"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 500,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ],
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTE3agcIARIDQVNVcgcIARIDR1JVQAFIAXABmAEC&tfu=EgIIAQ",
+      "id": "L-ASU-GRU",
+      "label": "Asunción → São Paulo Guarulhos",
+      "origin": "ASU",
+      "dest": "GRU",
+      "date": "2027-01-17",
+      "day": "2026-12-19",
+      "price_eur": 232.0,
+      "min_eur": 232.0,
+      "samples": 1,
+      "cheapest": {
+        "price_eur": 232.0,
+        "stops": 0,
+        "duration_min": 135,
+        "airlines": [
+          "LATAM"
+        ],
+        "dep": "2027-01-17 19:00",
+        "arr": "2027-01-17 21:15"
+      },
+      "comfortable": null,
+      "level": "typical",
+      "typical": [
+        215.0,
+        365.0
+      ],
+      "google_history": [
+        [
+          "2026-10-19",
+          228.0
+        ],
+        [
+          "2026-10-20",
+          227.0
+        ],
+        [
+          "2026-10-21",
+          227.0
+        ],
+        [
+          "2026-10-22",
+          226.0
+        ],
+        [
+          "2026-10-23",
+          227.0
+        ],
+        [
+          "2026-10-24",
+          228.0
+        ],
+        [
+          "2026-10-25",
+          228.0
+        ],
+        [
+          "2026-10-26",
+          202.0
+        ],
+        [
+          "2026-10-27",
+          202.0
+        ],
+        [
+          "2026-10-28",
+          212.0
+        ],
+        [
+          "2026-10-29",
+          202.0
+        ],
+        [
+          "2026-10-30",
+          202.0
+        ],
+        [
+          "2026-10-31",
+          201.0
+        ],
+        [
+          "2026-11-01",
+          201.0
+        ],
+        [
+          "2026-11-02",
+          203.0
+        ],
+        [
+          "2026-11-03",
+          210.0
+        ],
+        [
+          "2026-11-04",
+          209.0
+        ],
+        [
+          "2026-11-05",
+          221.0
+        ],
+        [
+          "2026-11-06",
+          221.0
+        ],
+        [
+          "2026-11-07",
+          223.0
+        ],
+        [
+          "2026-11-08",
+          223.0
+        ],
+        [
+          "2026-11-09",
+          214.0
+        ],
+        [
+          "2026-11-10",
+          209.0
+        ],
+        [
+          "2026-11-11",
+          204.0
+        ],
+        [
+          "2026-11-12",
+          203.0
+        ],
+        [
+          "2026-11-13",
+          216.0
+        ],
+        [
+          "2026-11-14",
+          218.0
+        ],
+        [
+          "2026-11-15",
+          217.0
+        ],
+        [
+          "2026-11-16",
+          216.0
+        ],
+        [
+          "2026-11-17",
+          222.0
+        ],
+        [
+          "2026-11-18",
+          221.0
+        ],
+        [
+          "2026-11-19",
+          218.0
+        ],
+        [
+          "2026-11-20",
+          218.0
+        ],
+        [
+          "2026-11-21",
+          218.0
+        ],
+        [
+          "2026-11-22",
+          218.0
+        ],
+        [
+          "2026-11-23",
+          218.0
+        ],
+        [
+          "2026-11-24",
+          220.0
+        ],
+        [
+          "2026-11-25",
+          218.0
+        ],
+        [
+          "2026-11-26",
+          218.0
+        ],
+        [
+          "2026-11-27",
+          219.0
+        ],
+        [
+          "2026-11-28",
+          218.0
+        ],
+        [
+          "2026-11-29",
+          218.0
+        ],
+        [
+          "2026-11-30",
+          217.0
+        ],
+        [
+          "2026-12-01",
+          218.0
+        ],
+        [
+          "2026-12-02",
+          218.0
+        ],
+        [
+          "2026-12-03",
+          277.0
+        ],
+        [
+          "2026-12-04",
+          308.0
+        ],
+        [
+          "2026-12-05",
+          318.0
+        ],
+        [
+          "2026-12-06",
+          318.0
+        ],
+        [
+          "2026-12-07",
+          308.0
+        ],
+        [
+          "2026-12-08",
+          307.0
+        ],
+        [
+          "2026-12-09",
+          219.0
+        ],
+        [
+          "2026-12-10",
+          217.0
+        ],
+        [
+          "2026-12-11",
+          222.0
+        ],
+        [
+          "2026-12-12",
+          228.0
+        ],
+        [
+          "2026-12-13",
+          228.0
+        ],
+        [
+          "2026-12-14",
+          229.0
+        ],
+        [
+          "2026-12-15",
+          229.0
+        ],
+        [
+          "2026-12-16",
+          229.0
+        ],
+        [
+          "2026-12-17",
+          230.0
+        ],
+        [
+          "2026-12-18",
+          232.0
+        ],
+        [
+          "2026-12-19",
+          232.0
+        ]
+      ],
+      "history": [
+        [
+          "2026-12-19",
+          232.0
+        ]
+      ]
+    },
+    {
+      "options": [
+        {
+          "id": "AR1253|AR1744",
+          "price_eur": 228.0,
+          "stops": 1,
+          "duration_min": 1215,
+          "segs": [
+            {
+              "n": "AR 1253",
+              "a": "Aerolíneas Argentinas",
+              "from": "GRU",
+              "to": "AEP",
+              "dep": "2027-01-17 00:20",
+              "arr": "2027-01-17 03:20"
+            },
+            {
+              "n": "AR 1744",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "RES",
+              "dep": "2027-01-17 19:00",
+              "arr": "2027-01-17 20:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 940,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1243|AR1744",
+          "price_eur": 286.0,
+          "stops": 1,
+          "duration_min": 595,
+          "segs": [
+            {
+              "n": "AR 1243",
+              "a": "Aerolíneas Argentinas",
+              "from": "GRU",
+              "to": "AEP",
+              "dep": "2027-01-17 10:40",
+              "arr": "2027-01-17 13:40"
+            },
+            {
+              "n": "AR 1744",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "RES",
+              "dep": "2027-01-17 19:00",
+              "arr": "2027-01-17 20:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 320,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "AR1247|AR1736",
+          "price_eur": 286.0,
+          "stops": 1,
+          "duration_min": 925,
+          "segs": [
+            {
+              "n": "AR 1247",
+              "a": "Aerolíneas Argentinas",
+              "from": "GRU",
+              "to": "AEP",
+              "dep": "2027-01-17 15:40",
+              "arr": "2027-01-17 18:40"
+            },
+            {
+              "n": "AR 1736",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "RES",
+              "dep": "2027-01-18 05:30",
+              "arr": "2027-01-18 07:05"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 650,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1253|AR1740",
+          "price_eur": 370.0,
+          "stops": 1,
+          "duration_min": 865,
+          "segs": [
+            {
+              "n": "AR 1253",
+              "a": "Aerolíneas Argentinas",
+              "from": "GRU",
+              "to": "AEP",
+              "dep": "2027-01-17 00:20",
+              "arr": "2027-01-17 03:20"
+            },
+            {
+              "n": "AR 1740",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "RES",
+              "dep": "2027-01-17 13:10",
+              "arr": "2027-01-17 14:45"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 590,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1247|AR1744",
+          "price_eur": 370.0,
+          "stops": 1,
+          "duration_min": 1695,
+          "segs": [
+            {
+              "n": "AR 1247",
+              "a": "Aerolíneas Argentinas",
+              "from": "GRU",
+              "to": "AEP",
+              "dep": "2027-01-17 15:40",
+              "arr": "2027-01-17 18:40"
+            },
+            {
+              "n": "AR 1744",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "RES",
+              "dep": "2027-01-18 18:20",
+              "arr": "2027-01-18 19:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 1420,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ],
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTE3agcIARIDR1JVcgcIARIDUkVTQAFIAXABmAEC&tfu=EgIIAQ",
+      "id": "L-GRU-RES",
+      "label": "São Paulo Guarulhos → Resistencia",
+      "origin": "GRU",
+      "dest": "RES",
+      "date": "2027-01-17",
+      "day": "2026-12-19",
+      "price_eur": 228.0,
+      "min_eur": 228.0,
+      "samples": 1,
+      "cheapest": {
+        "price_eur": 228.0,
+        "stops": 1,
+        "duration_min": 1215,
+        "airlines": [
+          "Aerolíneas Argentinas"
+        ],
+        "dep": "2027-01-17 00:20",
+        "arr": "2027-01-17 20:35"
+      },
+      "comfortable": {
+        "price_eur": 286.0,
+        "stops": 1,
+        "duration_min": 595,
+        "airlines": [
+          "Aerolíneas Argentinas"
+        ],
+        "dep": "2027-01-17 10:40",
+        "arr": "2027-01-17 20:35"
+      },
+      "level": "high",
+      "typical": [
+        155.0,
+        225.0
+      ],
+      "google_history": [
+        [
+          "2026-12-10",
+          193.0
+        ],
+        [
+          "2026-12-11",
+          191.0
+        ],
+        [
+          "2026-12-12",
+          228.0
+        ],
+        [
+          "2026-12-13",
+          194.0
+        ],
+        [
+          "2026-12-14",
+          194.0
+        ],
+        [
+          "2026-12-15",
+          194.0
+        ],
+        [
+          "2026-12-16",
+          194.0
+        ],
+        [
+          "2026-12-17",
+          192.0
+        ],
+        [
+          "2026-12-18",
+          193.0
+        ],
+        [
+          "2026-12-19",
+          228.0
+        ]
+      ],
+      "history": [
+        [
+          "2026-12-19",
+          228.0
+        ]
+      ]
     }
   ],
   "flex": [
@@ -6515,14 +7325,950 @@
           "comfy": true
         }
       ]
+    },
+    {
+      "id": "F20270115-GRU-ASU",
+      "label": "São Paulo Guarulhos → Asunción",
+      "origin": "GRU",
+      "dest": "ASU",
+      "date": "2027-01-15",
+      "day": "2026-12-19",
+      "price_eur": 214.0,
+      "cheapest": {
+        "price_eur": 214.0,
+        "stops": 0,
+        "duration_min": 125,
+        "airlines": [
+          "LATAM"
+        ],
+        "dep": "2027-01-15 10:15",
+        "arr": "2027-01-15 12:20"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTE1agcIARIDR1JVcgcIARIDQVNVQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "GRU-ASU",
+      "off": -2,
+      "options": [
+        {
+          "id": "LA1304",
+          "price_eur": 214.0,
+          "stops": 0,
+          "duration_min": 125,
+          "segs": [
+            {
+              "n": "LA 1304",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-15 10:15",
+              "arr": "2027-01-15 12:20"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "LA1300",
+          "price_eur": 214.0,
+          "stops": 0,
+          "duration_min": 130,
+          "segs": [
+            {
+              "n": "LA 1300",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-15 08:25",
+              "arr": "2027-01-15 10:35"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "LA1302",
+          "price_eur": 214.0,
+          "stops": 0,
+          "duration_min": 130,
+          "segs": [
+            {
+              "n": "LA 1302",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-15 22:50",
+              "arr": "2027-01-16 01:00"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "G31520|G32009|G37760",
+          "price_eur": 224.0,
+          "stops": 2,
+          "duration_min": 715,
+          "segs": [
+            {
+              "n": "G3 1520",
+              "a": "Gol",
+              "from": "GRU",
+              "to": "BEL",
+              "dep": "2027-01-15 23:00",
+              "arr": "2027-01-16 02:35"
+            },
+            {
+              "n": "G3 2009",
+              "a": "Gol",
+              "from": "BEL",
+              "to": "GIG",
+              "dep": "2027-01-16 03:05",
+              "arr": "2027-01-16 06:40"
+            },
+            {
+              "n": "G3 7760",
+              "a": "Gol",
+              "from": "GIG",
+              "to": "ASU",
+              "dep": "2027-01-16 08:20",
+              "arr": "2027-01-16 10:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "BEL",
+              "min": 30,
+              "night": false
+            },
+            {
+              "id": "GIG",
+              "min": 100,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
+    },
+    {
+      "id": "F20270119-GRU-ASU",
+      "label": "São Paulo Guarulhos → Asunción",
+      "origin": "GRU",
+      "dest": "ASU",
+      "date": "2027-01-19",
+      "day": "2026-12-19",
+      "price_eur": 214.0,
+      "cheapest": {
+        "price_eur": 214.0,
+        "stops": 0,
+        "duration_min": 125,
+        "airlines": [
+          "LATAM"
+        ],
+        "dep": "2027-01-19 16:05",
+        "arr": "2027-01-19 18:10"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTE5agcIARIDR1JVcgcIARIDQVNVQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "GRU-ASU",
+      "off": 2,
+      "options": [
+        {
+          "id": "LA1306",
+          "price_eur": 214.0,
+          "stops": 0,
+          "duration_min": 125,
+          "segs": [
+            {
+              "n": "LA 1306",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-19 16:05",
+              "arr": "2027-01-19 18:10"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "LA1300",
+          "price_eur": 214.0,
+          "stops": 0,
+          "duration_min": 130,
+          "segs": [
+            {
+              "n": "LA 1300",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-19 08:25",
+              "arr": "2027-01-19 10:35"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "G37480",
+          "price_eur": 214.0,
+          "stops": 0,
+          "duration_min": 135,
+          "segs": [
+            {
+              "n": "G3 7480",
+              "a": "Gol",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-19 10:15",
+              "arr": "2027-01-19 12:30"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "LA1302",
+          "price_eur": 215.0,
+          "stops": 0,
+          "duration_min": 130,
+          "segs": [
+            {
+              "n": "LA 1302",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-19 22:50",
+              "arr": "2027-01-20 01:00"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        }
+      ]
+    },
+    {
+      "id": "F20270128-ASU-BCN",
+      "label": "Asunción → Barcelona",
+      "origin": "ASU",
+      "dest": "BCN",
+      "date": "2027-01-28",
+      "day": "2026-12-19",
+      "price_eur": 985.0,
+      "cheapest": {
+        "price_eur": 985.0,
+        "stops": 2,
+        "duration_min": 1885,
+        "airlines": [
+          "Gol",
+          "KLM"
+        ],
+        "dep": "2027-01-28 11:40",
+        "arr": "2027-01-29 23:05"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTI4agcIARIDQVNVcgcIARIDQkNOQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "ASU-BCN",
+      "off": -2,
+      "options": [
+        {
+          "id": "G37761|KL706|KL1521",
+          "price_eur": 985.0,
+          "stops": 2,
+          "duration_min": 1885,
+          "segs": [
+            {
+              "n": "G3 7761",
+              "a": "Gol",
+              "from": "ASU",
+              "to": "GIG",
+              "dep": "2027-01-28 11:40",
+              "arr": "2027-01-28 13:50"
+            },
+            {
+              "n": "KL 706",
+              "a": "KLM",
+              "from": "GIG",
+              "to": "AMS",
+              "dep": "2027-01-28 20:45",
+              "arr": "2027-01-29 12:10"
+            },
+            {
+              "n": "KL 1521",
+              "a": "KLM",
+              "from": "AMS",
+              "to": "BCN",
+              "dep": "2027-01-29 20:50",
+              "arr": "2027-01-29 23:05"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GIG",
+              "min": 415,
+              "night": false
+            },
+            {
+              "id": "AMS",
+              "min": 520,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "UX24|UX7703",
+          "price_eur": 1013.0,
+          "stops": 1,
+          "duration_min": 1370,
+          "segs": [
+            {
+              "n": "UX 24",
+              "a": "Air Europa",
+              "from": "ASU",
+              "to": "MAD",
+              "dep": "2027-01-28 13:50",
+              "arr": "2027-01-29 04:50"
+            },
+            {
+              "n": "UX 7703",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "BCN",
+              "dep": "2027-01-29 15:15",
+              "arr": "2027-01-29 16:40"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "MAD",
+              "min": 625,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "G37761|KL706|KL1517",
+          "price_eur": 1093.0,
+          "stops": 2,
+          "duration_min": 1490,
+          "segs": [
+            {
+              "n": "G3 7761",
+              "a": "Gol",
+              "from": "ASU",
+              "to": "GIG",
+              "dep": "2027-01-28 11:40",
+              "arr": "2027-01-28 14:00"
+            },
+            {
+              "n": "KL 706",
+              "a": "KLM",
+              "from": "GIG",
+              "to": "AMS",
+              "dep": "2027-01-28 20:45",
+              "arr": "2027-01-29 12:10"
+            },
+            {
+              "n": "KL 1517",
+              "a": "KLM",
+              "from": "AMS",
+              "to": "BCN",
+              "dep": "2027-01-29 14:20",
+              "arr": "2027-01-29 16:30"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GIG",
+              "min": 405,
+              "night": false
+            },
+            {
+              "id": "AMS",
+              "min": 130,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "OB795|OB776|IB417",
+          "price_eur": 1143.0,
+          "stops": 2,
+          "duration_min": 1180,
+          "segs": [
+            {
+              "n": "OB 795",
+              "a": "BoA",
+              "from": "ASU",
+              "to": "VVI",
+              "dep": "2027-01-28 17:30",
+              "arr": "2027-01-28 18:10"
+            },
+            {
+              "n": "OB 776",
+              "a": "BoA",
+              "from": "VVI",
+              "to": "MAD",
+              "dep": "2027-01-28 20:30",
+              "arr": "2027-01-29 12:15"
+            },
+            {
+              "n": "IB 417",
+              "a": "Iberia",
+              "from": "MAD",
+              "to": "BCN",
+              "dep": "2027-01-29 15:50",
+              "arr": "2027-01-29 17:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "VVI",
+              "min": 140,
+              "night": false
+            },
+            {
+              "id": "MAD",
+              "min": 215,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
+    },
+    {
+      "id": "F20270201-ASU-BCN",
+      "label": "Asunción → Barcelona",
+      "origin": "ASU",
+      "dest": "BCN",
+      "date": "2027-02-01",
+      "day": "2026-12-19",
+      "price_eur": 856.0,
+      "cheapest": {
+        "price_eur": 856.0,
+        "stops": 1,
+        "duration_min": 905,
+        "airlines": [
+          "Air Europa"
+        ],
+        "dep": "2027-02-01 13:50",
+        "arr": "2027-02-02 08:55"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAyLTAxagcIARIDQVNVcgcIARIDQkNOQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "ASU-BCN",
+      "off": 2,
+      "options": [
+        {
+          "id": "UX24|UX7701",
+          "price_eur": 856.0,
+          "stops": 1,
+          "duration_min": 905,
+          "segs": [
+            {
+              "n": "UX 24",
+              "a": "Air Europa",
+              "from": "ASU",
+              "to": "MAD",
+              "dep": "2027-02-01 13:50",
+              "arr": "2027-02-02 04:50"
+            },
+            {
+              "n": "UX 7701",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "BCN",
+              "dep": "2027-02-02 07:30",
+              "arr": "2027-02-02 08:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "MAD",
+              "min": 160,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "CM296|UA727|UA120",
+          "price_eur": 1014.0,
+          "stops": 2,
+          "duration_min": 1457,
+          "segs": [
+            {
+              "n": "CM 296",
+              "a": "COPA",
+              "from": "ASU",
+              "to": "PTY",
+              "dep": "2027-02-01 04:03",
+              "arr": "2027-02-01 08:10"
+            },
+            {
+              "n": "UA 727",
+              "a": "United",
+              "from": "PTY",
+              "to": "EWR",
+              "dep": "2027-02-01 10:00",
+              "arr": "2027-02-01 15:16"
+            },
+            {
+              "n": "UA 120",
+              "a": "United",
+              "from": "EWR",
+              "to": "BCN",
+              "dep": "2027-02-01 18:30",
+              "arr": "2027-02-02 08:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "PTY",
+              "min": 110,
+              "night": false
+            },
+            {
+              "id": "EWR",
+              "min": 194,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "LA8015|LA8114",
+          "price_eur": 1015.0,
+          "stops": 1,
+          "duration_min": 965,
+          "segs": [
+            {
+              "n": "LA 8015",
+              "a": "LATAM",
+              "from": "ASU",
+              "to": "GRU",
+              "dep": "2027-02-01 13:15",
+              "arr": "2027-02-01 15:25"
+            },
+            {
+              "n": "LA 8114",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "BCN",
+              "dep": "2027-02-01 18:40",
+              "arr": "2027-02-02 09:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 195,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "AV212|AV18",
+          "price_eur": 1065.0,
+          "stops": 1,
+          "duration_min": 1220,
+          "segs": [
+            {
+              "n": "AV 212",
+              "a": "Avianca",
+              "from": "ASU",
+              "to": "BOG",
+              "dep": "2027-02-01 07:55",
+              "arr": "2027-02-01 11:15"
+            },
+            {
+              "n": "AV 18",
+              "a": "Avianca",
+              "from": "BOG",
+              "to": "BCN",
+              "dep": "2027-02-01 16:05",
+              "arr": "2027-02-02 08:15"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "BOG",
+              "min": 290,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        }
+      ]
+    },
+    {
+      "id": "F20270101-BCN-ASU",
+      "label": "Barcelona → Asunción",
+      "origin": "BCN",
+      "dest": "ASU",
+      "date": "2027-01-01",
+      "day": "2026-12-19",
+      "price_eur": 774.0,
+      "cheapest": {
+        "price_eur": 774.0,
+        "stops": 1,
+        "duration_min": 900,
+        "airlines": [
+          "Air Europa"
+        ],
+        "dep": "2027-01-01 20:30",
+        "arr": "2027-01-02 07:30"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTAxagcIARIDQkNOcgcIARIDQVNVQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "BCN-ASU",
+      "off": -2,
+      "options": [
+        {
+          "id": "UX7708|UX23",
+          "price_eur": 774.0,
+          "stops": 1,
+          "duration_min": 900,
+          "segs": [
+            {
+              "n": "UX 7708",
+              "a": "Air Europa",
+              "from": "BCN",
+              "to": "MAD",
+              "dep": "2027-01-01 20:30",
+              "arr": "2027-01-01 22:00"
+            },
+            {
+              "n": "UX 23",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "ASU",
+              "dep": "2027-01-01 23:45",
+              "arr": "2027-01-02 07:30"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "MAD",
+              "min": 105,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "TP1041|TP89|LA1302",
+          "price_eur": 891.0,
+          "stops": 2,
+          "duration_min": 1345,
+          "segs": [
+            {
+              "n": "TP 1041",
+              "a": "Tap Air Portugal",
+              "from": "BCN",
+              "to": "LIS",
+              "dep": "2027-01-01 06:45",
+              "arr": "2027-01-01 07:45"
+            },
+            {
+              "n": "TP 89",
+              "a": "Tap Air Portugal",
+              "from": "LIS",
+              "to": "GRU",
+              "dep": "2027-01-01 12:30",
+              "arr": "2027-01-01 19:55"
+            },
+            {
+              "n": "LA 1302",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-01 23:00",
+              "arr": "2027-01-02 01:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "LIS",
+              "min": 285,
+              "night": false
+            },
+            {
+              "id": "GRU",
+              "min": 185,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "LA8115|LA1302",
+          "price_eur": 998.0,
+          "stops": 1,
+          "duration_min": 1040,
+          "segs": [
+            {
+              "n": "LA 8115",
+              "a": "LATAM",
+              "from": "BCN",
+              "to": "GRU",
+              "dep": "2027-01-01 11:50",
+              "arr": "2027-01-01 19:05"
+            },
+            {
+              "n": "LA 1302",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-01 23:00",
+              "arr": "2027-01-02 01:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 235,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "AV181|AV213",
+          "price_eur": 1003.0,
+          "stops": 1,
+          "duration_min": 1105,
+          "segs": [
+            {
+              "n": "AV 181",
+              "a": "Avianca",
+              "from": "BCN",
+              "to": "BOG",
+              "dep": "2027-01-01 15:30",
+              "arr": "2027-01-01 20:25"
+            },
+            {
+              "n": "AV 213",
+              "a": "Avianca",
+              "from": "BOG",
+              "to": "ASU",
+              "dep": "2027-01-01 22:35",
+              "arr": "2027-01-02 05:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "BOG",
+              "min": 130,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        }
+      ]
+    },
+    {
+      "id": "F20270105-BCN-ASU",
+      "label": "Barcelona → Asunción",
+      "origin": "BCN",
+      "dest": "ASU",
+      "date": "2027-01-05",
+      "day": "2026-12-19",
+      "price_eur": 774.0,
+      "cheapest": {
+        "price_eur": 774.0,
+        "stops": 1,
+        "duration_min": 900,
+        "airlines": [
+          "Air Europa"
+        ],
+        "dep": "2027-01-05 20:30",
+        "arr": "2027-01-06 07:30"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTA1agcIARIDQkNOcgcIARIDQVNVQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "BCN-ASU",
+      "off": 2,
+      "options": [
+        {
+          "id": "UX7708|UX23",
+          "price_eur": 774.0,
+          "stops": 1,
+          "duration_min": 900,
+          "segs": [
+            {
+              "n": "UX 7708",
+              "a": "Air Europa",
+              "from": "BCN",
+              "to": "MAD",
+              "dep": "2027-01-05 20:30",
+              "arr": "2027-01-05 22:00"
+            },
+            {
+              "n": "UX 23",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "ASU",
+              "dep": "2027-01-05 23:45",
+              "arr": "2027-01-06 07:30"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "MAD",
+              "min": 105,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "LA8115|LA1302",
+          "price_eur": 998.0,
+          "stops": 1,
+          "duration_min": 1030,
+          "segs": [
+            {
+              "n": "LA 8115",
+              "a": "LATAM",
+              "from": "BCN",
+              "to": "GRU",
+              "dep": "2027-01-05 11:50",
+              "arr": "2027-01-05 19:05"
+            },
+            {
+              "n": "LA 1302",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-05 22:50",
+              "arr": "2027-01-06 01:00"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 225,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "AV181|AV213",
+          "price_eur": 1003.0,
+          "stops": 1,
+          "duration_min": 1105,
+          "segs": [
+            {
+              "n": "AV 181",
+              "a": "Avianca",
+              "from": "BCN",
+              "to": "BOG",
+              "dep": "2027-01-05 15:30",
+              "arr": "2027-01-05 20:25"
+            },
+            {
+              "n": "AV 213",
+              "a": "Avianca",
+              "from": "BOG",
+              "to": "ASU",
+              "dep": "2027-01-05 22:35",
+              "arr": "2027-01-06 05:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "BOG",
+              "min": 130,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "LX1957|LX92|LA1300",
+          "price_eur": 1298.0,
+          "stops": 2,
+          "duration_min": 1120,
+          "segs": [
+            {
+              "n": "LX 1957",
+              "a": "SWISS",
+              "from": "BCN",
+              "to": "ZRH",
+              "dep": "2027-01-05 19:55",
+              "arr": "2027-01-05 21:40"
+            },
+            {
+              "n": "LX 92",
+              "a": "SWISS",
+              "from": "ZRH",
+              "to": "GRU",
+              "dep": "2027-01-05 22:35",
+              "arr": "2027-01-06 06:40"
+            },
+            {
+              "n": "LA 1300",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-06 08:25",
+              "arr": "2027-01-06 10:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "ZRH",
+              "min": 55,
+              "night": false
+            },
+            {
+              "id": "GRU",
+              "min": 105,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
     }
   ],
   "live_meta": {
     "month": "2026-12",
-    "used": 45,
+    "used": 52,
     "cap": 200,
     "enabled": true,
-    "flex_used": 18,
+    "flex_used": 24,
     "flex_cap": 105
   }
 }
