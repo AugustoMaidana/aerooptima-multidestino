@@ -26,6 +26,16 @@ class DataFiles(unittest.TestCase):
             self.assertRegex(x["id"], r"^[A-Za-z0-9_-]{1,40}$")
             self.assertNotEqual(x["origin"], x["dest"])
 
+    def test_monitor_core_cubre_el_recorrido_en_los_dos_sentidos(self):
+        """Ida BCN-ASU-RES, regreso RES-ASU-GRU-BCN y sentido contrario ida BCN-GRU-ASU-RES, regreso RES-ASU-BCN: los 6 vuelos siempre vigilados."""
+        data = json.loads((ROOT / "monitor_core.json").read_text(encoding="utf-8"))
+        got = {(x["origin"], x["dest"], x["date"]) for x in data}
+        want = {("BCN", "ASU", "2027-01-03"), ("ASU", "GRU", "2027-01-17"), ("GRU", "BCN", "2027-01-30"),
+                ("BCN", "GRU", "2027-01-03"), ("GRU", "ASU", "2027-01-17"), ("ASU", "BCN", "2027-01-30")}
+        self.assertTrue(want <= got, want - got)
+        for x in data:
+            self.assertRegex(x["id"], r"^[A-Za-z0-9_-]{1,40}$"); self.assertRegex(x["date"], ISO)
+
     def test_prices_json_esquema(self):
         j = json.loads((ROOT / "data/prices.json").read_text(encoding="utf-8"))
         self.assertIn("updated_at", j)

@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.26.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.26.1"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -83,16 +83,17 @@ def valid_month(m):
     return bool(MONTH_RE.match(m)) and 1 <= int(m[5:]) <= 12 and 2000 <= int(m[:4]) <= 2100
 
 
-def load_routes(path="monitor_routes.json"):
+def load_routes(path="monitor_routes.json", fallback=None):
     """Usa monitor_routes.json (exportado desde la web) si existe y es válido; si no, las rutas por defecto.
     Cada entrada se valida de forma estricta: lo que llega aquí acaba en una URL y en un mensaje de Telegram."""
+    fallback = ROUTES if fallback is None else fallback
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, ValueError):
-        return ROUTES
+        return fallback
     if not isinstance(data, list):
-        return ROUTES
+        return fallback
     out, seen = [], set()
     for x in data:
         if len(out) >= MAX_ROUTES:
@@ -123,7 +124,7 @@ def load_routes(path="monitor_routes.json"):
         if isinstance(fx, int) and not isinstance(fx, bool) and 1 <= fx <= FLEX_MAX_DAYS:
             route["flex"] = fx          # mirar también fecha ± fx días con precio real
         out.append(route)
-    return out or ROUTES
+    return out or fallback
 
 
 def percentile_cont(values, q):
@@ -687,15 +688,49 @@ def safe_gf_url(resp):
     return u if isinstance(u, str) and u.startswith("https://www.google.com/travel/flights") and len(u) <= 700 and not re.search(r"\s", u) else ""
 
 
+CORE_PATH = "monitor_core.json"
+NONCORE_EVERY_DAYS = 6        # los tramos que no son imprescindibles se renuevan más despacio para que quepa la cuota
+
+
+def merge_core(routes, core):
+    """Los tramos de monitor_core.json (los del recorrido del viaje, en los dos sentidos) se vigilan SIEMPRE, vayan donde vayan en monitor_routes.json:
+    van primero, con fechas cercanas (flex) y sin entrar en el tope de tramos; el resto pasa detrás y sin fechas cercanas."""
+    if not core:
+        return routes
+    out, keys, ids = [], set(), set()
+    ckeys = {(c["origin"], c["dest"], c["date"]) for c in core}
+    for r in core + routes:
+        k = (r["origin"], r["dest"], r["date"])
+        if k in keys:
+            continue
+        keys.add(k)
+        r = dict(r)
+        if k in ckeys:
+            r["core"] = True
+            r["flex"] = r.get("flex") or FLEX_MAX_DAYS
+        else:
+            r.pop("flex", None)
+        if r["id"] in ids:
+            r["id"] = (r["id"] + "-" + r["date"])[:40]
+        ids.add(r["id"])
+        out.append(r)
+    return out[:MAX_ROUTES]
+
+
 def auto_live_watch(routes, today):
     """Por defecto se vigilan en vivo los primeros AUTO_LIVE tramos de monitor_routes.json (sin filtro de aerolínea y con fecha futura)."""
-    out = []
+    out, n = [], 0
     for r in routes:
-        if len(out) >= AUTO_LIVE:
-            break
         if r.get("airline") or r["date"] < today:
             continue
-        out.append({"id": ("L-" + r["id"])[:40], "origin": r["origin"], "dest": r["dest"], "date": r["date"], "label": r["label"]})
+        if not r.get("core"):
+            if n >= AUTO_LIVE:
+                continue
+            n += 1
+        w = {"id": ("L-" + r["id"])[:40], "origin": r["origin"], "dest": r["dest"], "date": r["date"], "label": r["label"]}
+        if r.get("core"):
+            w["core"] = True
+        out.append(w)
     return out
 
 
@@ -949,7 +984,7 @@ def main():
     if not TRAVELPAYOUTS_TOKEN:
         print("Sin TRAVELPAYOUTS_TOKEN: no se registran precios.")
 
-    routes_all = load_routes()
+    routes_all = merge_core(load_routes(), load_routes(CORE_PATH, []) if os.path.isfile(CORE_PATH) else [])
     exact_prices = {}                       # id -> (precio, origen del dato)
     for r in routes_all:
         p = fetch_price(r)
@@ -977,7 +1012,10 @@ def main():
 
     # Precio REAL de Google Flights (SerpApi) para los tramos de live_watch.json: manda sobre el de la caché
     watch = (load_live_watch(today=now[:10]) if os.path.exists(LIVE_WATCH_PATH) else []) or auto_live_watch(routes_all, now[:10])
-    searches = run_live(conn, watch, now[:10])
+    has_core = any(w.get("core") for w in watch)
+    searches = run_live(conn, [w for w in watch if w.get("core") or not has_core], now[:10])
+    if has_core:
+        searches += run_live(conn, [w for w in watch if not w.get("core")], now[:10], every=NONCORE_EVERY_DAYS)
     fwatch = flex_watch(routes_all, now[:10]) if SERPAPI_KEY else []
     fsearches = run_live(conn, fwatch, now[:10], every=FLEX_EVERY_DAYS, run_cap=FLEX_RUN_CAP, flex_cap=FLEX_MONTHLY_CAP) if fwatch and searches >= 0 else 0
     for w in watch:

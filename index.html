@@ -467,7 +467,8 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
     <p>Se incluyen los vuelos del viaje actual <b>y de todos tus viajes guardados</b> (máximo 30 rutas).</p>
     <label class="text-xs font-bold flex items-center gap-2" for="calMonths">Meses del calendario por ruta
       <select id="calMonths" class="fld" style="width:auto" onchange="setCalMonths(this.value)" aria-label="Meses del calendario de precios por ruta"><option value="1">solo el mes del vuelo</option><option value="2">2 meses</option><option value="3">3 meses</option><option value="4">4 meses</option><option value="6">6 meses</option></select></label>
-    <button class="btn pri" onclick="copyMonitor()">📋 Copiar monitor_routes.json</button>
+    <button class="btn pri" onclick="copyMonitor()">📋 Copiar monitor_routes.json</button> <button class="btn" onclick="copyCore()" title="Los vuelos de tu recorrido en los dos sentidos: se vigilan siempre, aunque cambies monitor_routes.json">📌 Copiar monitor_core.json (tramos imprescindibles)</button>
+    <p class="text-xs text-slate-500">monitor_core.json (ya incluido en el repositorio con tu recorrido BCN↔ASU↔GRU↔RES) se vigila siempre y con fechas cercanas ±3; lo demás de monitor_routes.json pasa detrás con menos frecuencia.</p>
     <pre id="monitorJson" class="code"></pre>
     <div class="flex flex-wrap gap-2"><button class="btn" onclick="exportTrip()">⬇️ Exportar viaje (JSON)</button><button class="btn del" onclick="resetAll()">🗑️ Borrar todo y empezar de cero</button></div>
   </div>
@@ -476,6 +477,6 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 </main>
 <footer class="text-center text-xs text-slate-400 pb-8 px-4">AeroOptima · Los precios son orientativos (caché de Aviasales/Travelpayouts o manuales). Verifica siempre antes de comprar.<div id="verInfo" class="mt-1 opacity-80"></div></footer>
 <div id="toast" class="toast"></div>
-<script src="app.js?v=1.26.0"></script>
+<script src="app.js?v=1.26.1"></script>
 </body>
 </html>

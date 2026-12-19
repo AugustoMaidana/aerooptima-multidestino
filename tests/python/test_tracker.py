@@ -946,6 +946,21 @@ class LiveTests(InDir):
         self.assertEqual(len(calls), 1)                                                   # y se vuelve a buscar aunque se midió hoy
         self.assertEqual(len(tracker.live_summary(conn, [{**w, "date": "2027-02-02"}], today)), 1)   # con la fecha original sí vale
 
+    def test_tramos_imprescindibles_siempre_vigilados(self):
+        """monitor_core.json: se vigilan aunque monitor_routes.json los pierda, con flex, y sin gastar el tope de tramos."""
+        core = [{"id": f"C{i}", "origin": "BCN", "dest": "ASU", "date": f"2027-01-0{i}", "label": "c", "baseline": 0.0} for i in range(1, 7)]
+        rest = [{"id": f"R{i}", "origin": "BCN", "dest": "RES", "date": f"2027-02-{10 + i}", "label": "r", "flex": 3, "baseline": 0.0} for i in range(15)] + [dict(core[0], id="DUP")]
+        m = tracker.merge_core(rest, core)
+        self.assertEqual([r["id"] for r in m[:6]], [f"C{i}" for i in range(1, 7)])             # primero, en su orden
+        self.assertTrue(all(r.get("core") and r["flex"] == 3 for r in m[:6]))
+        self.assertTrue(all("flex" not in r and not r.get("core") for r in m[6:]))              # el resto, sin fechas cercanas
+        self.assertEqual(sum(1 for r in m if (r["origin"], r["dest"], r["date"]) == ("BCN", "ASU", "2027-01-01")), 1)   # sin duplicados
+        self.assertEqual(tracker.merge_core(rest, []), rest)                                    # sin core: todo igual que antes
+        w = tracker.auto_live_watch(m, "2026-12-19")
+        self.assertEqual(sum(1 for x in w if x.get("core")), 6)
+        self.assertEqual(len(w), 6 + tracker.AUTO_LIVE)                                         # el tope solo cuenta los demás
+        self.assertEqual(len({x["id"] for x in w}), len(w))
+
     def test_fechas_cercanas_orden_tope_y_validacion(self):
         """flex ±3: primero ±1 de todos los tramos; tope mensual propio; solo fechas futuras; flex hostil se ignora."""
         today = "2026-12-19"

@@ -181,6 +181,10 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <ul><li>Botón «🔄 Añadir orden inverso» (panel «Cómo bajar el precio», bajo «Qué hacer ahora»): si tu stopover es «al volver» (Resistencia primero, São Paulo después), añade el de «al ir» con las mismas fechas (São Paulo primero y luego Resistencia). Salen las alternativas «São Paulo primero (14 noches) → Resistencia» y «Vía Asunción (por tierra) · São Paulo primero» (vuelo São Paulo → Asunción + traslado, y regreso por tierra y vuelo desde Asunción).</li>
 <li>Para que tengan precio real, el monitor vigila ahora también Barcelona → São Paulo, São Paulo → Resistencia, São Paulo → Asunción y Asunción → Barcelona (cada tramo se renueva cada 3 días).</li>
 <li>El panel «💡 Cómo bajar el precio» resume lo que más ahorra: cambiar la fecha de un tramo (precio real ±3 días), una alternativa más barata que tu plan, el orden inverso, el coste de cada maleta, fijar un precio objetivo y tramos sin precio real.</li></ul>
+<h3>Tramos imprescindibles (v1.26.1)</h3>
+<ul><li><code>monitor_core.json</code> (en la raíz del repositorio) lista los 6 vuelos de tu recorrido en los dos sentidos: <b>BCN→ASU, ASU→GRU, GRU→BCN</b> (Resistencia primero) y <b>BCN→GRU, GRU→ASU, ASU→BCN</b> (São Paulo primero). El monitor los vigila <b>siempre</b>, aunque cambies o pierdas <code>monitor_routes.json</code>, cada 3 días y con fechas cercanas ±3.</li>
+<li>Lo demás de <code>monitor_routes.json</code> se renueva cada 6 días y sin fechas cercanas. Así el gasto queda en ≈185 de las 200 búsquedas al mes.</li>
+<li>Si cambias las fechas del viaje, en «Laboratorio → Datos y monitor» pulsa «📌 Copiar monitor_core.json» y pégalo en ese archivo.</li></ul>
 </section>
 
 <section id="agenda"><h2>🗓 Agenda de viajes</h2>

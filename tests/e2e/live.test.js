@@ -70,7 +70,7 @@ describe('Precios reales en vivo (Google Flights)', () => {
       const a = await open(lv, { used: img, cap: -1, month: img });
       assert.equal(await a.page.evaluate(() => window.__x), undefined);
       assert.equal(await a.page.evaluate(() => document.querySelectorAll('#liveSection img, #liveSection script').length), 0);
-      assert.ok(await a.page.evaluate(() => state.live.length <= 8)); assert.equal(await a.page.evaluate(() => state.liveMeta), null); assert.deepEqual(a.errors, []); await a.ctx.close();
+      assert.ok(await a.page.evaluate(() => state.live.length <= 24)); assert.equal(await a.page.evaluate(() => state.liveMeta), null); assert.deepEqual(a.errors, []); await a.ctx.close();
     }
   });
   test('cleanLive limita el tamaño y el formato de cada campo', async () => {

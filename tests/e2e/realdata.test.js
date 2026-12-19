@@ -201,6 +201,19 @@ describe('Datos reales del monitor', () => {
     assert.ok(!/Añadir orden inverso/.test(r.sv), 'ya está el inverso'); assert.equal(r.junk, false);
     await ev(() => reverseOrder()); assert.equal((await ev(() => model.trip.stopovers.length)), 2, 'no duplica el inverso');
   });
+  test('monitor_core: los 6 vuelos del recorrido (ida y vuelta, en los dos sentidos) salen de las alternativas', async () => {
+    await setTrip({ ...TRIP, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] }); await ev(() => reverseOrder()); await settle(p);
+    const c = await ev(() => coreRoutes().map(x => `${x.origin}-${x.dest}@${x.date}`).sort());
+    const want = ['ASU-BCN@2027-01-30', 'ASU-GRU@2027-01-17', 'BCN-ASU@2027-01-03', 'BCN-GRU@2027-01-03', 'GRU-ASU@2027-01-17', 'GRU-BCN@2027-01-30'];
+    for (const w of want) assert.ok(c.includes(w), `falta ${w}: ${c.join(' ')}`);
+    assert.ok(c.length <= 10); const ids = await ev(() => coreRoutes().map(x => x.id)); assert.equal(new Set(ids).size, ids.length);
+  });
+  test('todas las mediciones publicadas por el monitor llegan a la web (no se recorta a 8)', async () => {
+    const n = await ev(() => state.live.length), exp = REAL.live.filter(x => x.cheapest && x.options && x.options.length).length;
+    assert.equal(n, exp, `la web usa ${n} de ${exp} mediciones`);
+    const miss = await ev(() => ['BCN>ASU>2027-01-03', 'ASU>GRU>2027-01-17', 'GRU>BCN>2027-01-30', 'BCN>GRU>2027-01-03', 'GRU>ASU>2027-01-17', 'ASU>BCN>2027-01-30'].filter(k => { const [o, d, f] = k.split('>'); return !liveFor(o, d, f); }));
+    assert.deepEqual(miss, [], 'faltan tramos del recorrido en la web');
+  });
   test('«Quitarlas todas» elimina de una vez las alternativas manuales rotas o fuera de fecha (dos pulsaciones)', async () => {
     const f = (o) => L(o);
     await setModel(p, { trip: { ...TRIP, auto: false, stopovers: [] }, its: [
