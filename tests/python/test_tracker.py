@@ -932,6 +932,20 @@ class LiveTests(InDir):
             tracker.run_live(conn, [self.WATCH], today)
         self.assertEqual(len(calls), 1)
 
+    def test_medicion_de_otra_fecha_no_vale(self):
+        """Si el tramo cambia de día (02/02 → 12/02) la medición vieja se repite y no se publica con la fecha nueva."""
+        conn = tracker.init_db(); today = tracker.datetime.now(tracker.timezone.utc).strftime("%Y-%m-%d"); calls = []
+        w = {**self.WATCH, "date": "2027-02-12"}
+        opt = json.dumps([{"id": "X", "price_eur": 587.0, "stops": 0, "segs": [{"n": "TP 82", "a": "TAP", "from": "GRU", "to": "BCN", "dep": "2027-02-02 16:20", "arr": "2027-02-03 10:05"}], "layovers": []}])
+        det = json.dumps({"cheapest": {"price_eur": 587.0, "dep": "2027-02-02 16:20"}})
+        conn.execute("INSERT OR REPLACE INTO live_prices (day, id, price_eur, detail) VALUES (?, ?, ?, ?)", (today, w["id"], 587, det))
+        conn.execute("INSERT OR REPLACE INTO live_options (id, day, options, url) VALUES (?, ?, ?, ?)", (w["id"], today, opt, "")); conn.commit()
+        self.assertEqual(tracker.live_summary(conn, [w], today), [])                      # no se publica un precio de otra fecha
+        with mock.patch.object(tracker, "SERPAPI_KEY", "K"), mock.patch.object(tracker, "fetch_live", side_effect=lambda x: (calls.append(1) or None, False)), contextlib.redirect_stdout(io.StringIO()):
+            tracker.run_live(conn, [w], today)
+        self.assertEqual(len(calls), 1)                                                   # y se vuelve a buscar aunque se midió hoy
+        self.assertEqual(len(tracker.live_summary(conn, [{**w, "date": "2027-02-02"}], today)), 1)   # con la fecha original sí vale
+
     def test_fetch_live_errores(self):
         def run(resp):
             out = io.StringIO()

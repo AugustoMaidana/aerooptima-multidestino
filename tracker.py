@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.21.4"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.22.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -150,6 +150,8 @@ def init_db():
     conn.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS serp_usage (day TEXT PRIMARY KEY, n INTEGER)")
     conn.execute("CREATE TABLE IF NOT EXISTS live_options (id TEXT PRIMARY KEY, day TEXT, options TEXT, url TEXT)")
+    if "rdate" not in [r[1] for r in conn.execute("PRAGMA table_info(live_options)")]:
+        conn.execute("ALTER TABLE live_options ADD COLUMN rdate TEXT")            # fecha de salida a la que corresponden las opciones guardadas
     conn.execute("CREATE TABLE IF NOT EXISTS live_fail (day TEXT, id TEXT, PRIMARY KEY (day, id))")
     conn.execute("CREATE TABLE IF NOT EXISTS live_prices (day TEXT, id TEXT, price_eur REAL, detail TEXT, PRIMARY KEY (day, id))")
     conn.commit()
@@ -798,6 +800,23 @@ def serp_used(conn, today):
     return conn.execute("SELECT COALESCE(SUM(n), 0) FROM serp_usage WHERE day LIKE ?", (today[:7] + "%",)).fetchone()[0]
 
 
+def row_date(detail, options=None):
+    """Fecha de salida a la que corresponde una medición guardada (si no la trae, se deduce del primer vuelo)."""
+    try:
+        d = json.loads(detail) if isinstance(detail, str) else (detail or {})
+    except ValueError:
+        return None
+    if isinstance(d, dict) and isinstance(d.get("date"), str):
+        return d["date"]
+    dep = ((d.get("cheapest") or {}).get("dep") if isinstance(d, dict) and isinstance(d.get("cheapest"), dict) else None)
+    if not dep and options:
+        try:
+            dep = (json.loads(options) if isinstance(options, str) else options)[0]["segs"][0]["dep"]
+        except (ValueError, KeyError, IndexError, TypeError):
+            dep = None
+    return dep[:10] if isinstance(dep, str) and re.match(r"\d{4}-\d{2}-\d{2}", dep) else None
+
+
 def live_backoff(conn, wid, today):
     """Un tramo que lleva días sin resultados (≥3 fallos en la última semana y ningún precio) se reintenta solo cada 3 días."""
     week = (_date.fromisoformat(today) - timedelta(days=7)).isoformat()
@@ -815,8 +834,9 @@ def run_live(conn, watch, today):
     used, sent, t0 = serp_used(conn, today), 0, time.monotonic()
     for w in watch:
         recent = (_date.fromisoformat(today) - timedelta(days=LIVE_EVERY_DAYS - 1)).isoformat()
-        if conn.execute("SELECT 1 FROM live_options WHERE day >= ? AND id = ?", (recent, w["id"])).fetchone() or \
-                conn.execute("SELECT 1 FROM live_fail WHERE day = ? AND id = ?", (today, w["id"])).fetchone():
+        orow = conn.execute("SELECT day, options, rdate FROM live_options WHERE day >= ? AND id = ?", (recent, w["id"])).fetchone()
+        fresh = bool(orow) and (orow[2] or row_date(None, orow[1])) in (None, w["date"])     # una medición de OTRA fecha (el tramo cambió de día) no vale: se vuelve a buscar
+        if fresh or conn.execute("SELECT 1 FROM live_fail WHERE day = ? AND id = ?", (today, w["id"])).fetchone():
             continue                                    # como mucho una búsqueda cada LIVE_EVERY_DAYS días por tramo (si la medición vieja no guardó vuelos, se repite) (y una al día si no hubo resultados)
         if live_backoff(conn, w["id"], today):
             continue
@@ -833,9 +853,9 @@ def run_live(conn, watch, today):
         res, fatal = fetch_live(w)
         if res:
             conn.execute("INSERT OR REPLACE INTO live_prices (day, id, price_eur, detail) VALUES (?, ?, ?, ?)",
-                         (today, w["id"], res["cheapest"]["price_eur"], json.dumps({k: res.get(k) for k in ("cheapest", "comfortable", "level", "typical", "history")}, ensure_ascii=False)))
-            conn.execute("INSERT OR REPLACE INTO live_options (id, day, options, url) VALUES (?, ?, ?, ?)",
-                         (w["id"], today, json.dumps(res.get("options") or [], ensure_ascii=False), res.get("url") or ""))
+                         (today, w["id"], res["cheapest"]["price_eur"], json.dumps({**{k: res.get(k) for k in ("cheapest", "comfortable", "level", "typical", "history")}, "date": w["date"]}, ensure_ascii=False)))
+            conn.execute("INSERT OR REPLACE INTO live_options (id, day, options, url, rdate) VALUES (?, ?, ?, ?, ?)",
+                         (w["id"], today, json.dumps(res.get("options") or [], ensure_ascii=False), res.get("url") or "", w["date"]))
             conn.commit()
         elif not fatal:
             conn.execute("INSERT OR REPLACE INTO live_fail (day, id) VALUES (?, ?)", (today, w["id"]))
@@ -849,7 +869,8 @@ def live_summary(conn, watch, today):
     """Resumen para prices.json: última medición de cada tramo vigilado y su historial de precios."""
     out = []
     for w in watch:
-        rows = conn.execute("SELECT day, price_eur, detail FROM live_prices WHERE id = ? ORDER BY day DESC LIMIT 90", (w["id"],)).fetchall()[::-1]
+        rows = [r for r in conn.execute("SELECT day, price_eur, detail FROM live_prices WHERE id = ? ORDER BY day DESC LIMIT 90", (w["id"],)).fetchall()[::-1]
+                if row_date(r[2]) in (None, w["date"])]     # solo mediciones de la fecha que se vigila ahora
         if not rows:
             continue
         try:
@@ -857,9 +878,9 @@ def live_summary(conn, watch, today):
         except ValueError:
             continue
         vals = [r[1] for r in rows]
-        orow = conn.execute("SELECT day, options, url FROM live_options WHERE id = ?", (w["id"],)).fetchone()
+        orow = conn.execute("SELECT day, options, url, rdate FROM live_options WHERE id = ?", (w["id"],)).fetchone()
         try:
-            options = json.loads(orow[1]) if orow and orow[0] == rows[-1][0] else []
+            options = json.loads(orow[1]) if orow and orow[0] == rows[-1][0] and (orow[3] or row_date(None, orow[1])) in (None, w["date"]) else []
         except ValueError:
             options = []
         out.append({"options": options, "url": (orow[2] if orow and orow[0] == rows[-1][0] else ""), "id": w["id"], "label": w["label"], "origin": w["origin"], "dest": w["dest"], "date": w["date"],
@@ -911,8 +932,8 @@ def main():
     watch = (load_live_watch(today=now[:10]) if os.path.exists(LIVE_WATCH_PATH) else []) or auto_live_watch(routes_all, now[:10])
     searches = run_live(conn, watch, now[:10])
     for w in watch:
-        row = conn.execute("SELECT price_eur FROM live_prices WHERE day >= ? AND id = ? ORDER BY day DESC LIMIT 1",
-                           ((_date.fromisoformat(now[:10]) - timedelta(days=LIVE_EVERY_DAYS)).isoformat(), w["id"])).fetchone()
+        row = next(((r[0],) for r in conn.execute("SELECT price_eur, detail FROM live_prices WHERE day >= ? AND id = ? ORDER BY day DESC",
+                                                   ((_date.fromisoformat(now[:10]) - timedelta(days=LIVE_EVERY_DAYS)).isoformat(), w["id"])) if row_date(r[1]) in (None, w["date"])), None)
         if not row:
             continue
         for r in routes_all:

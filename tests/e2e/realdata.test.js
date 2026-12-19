@@ -1,0 +1,74 @@
+// Pruebas con los DATOS REALES del repositorio (data/prices.json) y con viajes generados al azar:
+// la web no debe fallar, mostrar NaN/undefined, ni dar por buenos datos incoherentes.
+const { test, describe, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs'), path = require('path');
+const { launch, settle, setModel, L } = require('../helpers');
+
+const REAL = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/prices.json'), 'utf8'));
+let h, a, p;
+before(async () => { h = await launch(); a = await h.open({ prices: REAL }); p = a.page; });
+after(async () => { await h.close(); });
+const ev = (f, x) => p.evaluate(f, x);
+const setTrip = (t, its = []) => ev(([t, its]) => { model.trip = { ...model.trip, ...t }; model.its = its; recalc(); }, [t, its]);
+const TRIP = { origin: 'BCN', dest: 'RES', dateOut: '2027-01-03', dateBack: '2027-01-30', round: true, pax: 2, bags: 0, auto: true, retFrom: '', retTo: '' };
+const noJunk = async () => { const t = await ev(() => document.body.innerText); assert.ok(!/NaN|undefined|\[object|Infinity/.test(t), 'texto basura: ' + (t.match(/.{30}(NaN|undefined|\[object|Infinity).{30}/) || [''])[0]); };
+
+describe('Datos reales del monitor', () => {
+  test('cada medición publicada sale el día que se pidió (nada de fechas antiguas del tramo)', async () => {
+    const bad = REAL.live.filter(x => x.cheapest && x.cheapest.dep && x.cheapest.dep.slice(0, 10) !== x.date);
+    const shown = await ev(() => state.live.map(x => x.date + x.origin + x.dest));
+    for (const b of bad) assert.ok(!shown.includes(b.date + b.origin + b.dest), `la web usa una medición de fecha antigua: ${b.origin}-${b.dest} ${b.date}`);
+    for (const x of await ev(() => state.live)) for (const o of x.options) assert.equal(o.segs[0].dep.slice(0, 10), x.date, `${x.origin}-${x.dest}: opción ${o.id} sale otro día`);
+  });
+  test('todas las opciones reales se pueden dibujar y los cambios de aeropuerto se avisan', async () => {
+    const r = await ev(() => { const out = []; state.live.forEach(x => x.options.forEach(o => { const l = { opt: o, from: x.origin, to: x.dest, leg: { mode: 'flight', via: '' } }; const sg = legSegs(l);
+      out.push({ n: o.segs.length, got: sg.filter(g => !g.ground).length, bad: sg.some(g => !AP[g.a] || !AP[g.b]), chg: optText(o).chg, gaps: o.segs.some((g, i) => i && o.segs[i - 1].to !== g.from) }); })); return out; });
+    assert.ok(r.length > 0);
+    for (const o of r) { assert.equal(o.bad, false); assert.equal(o.got, o.n); assert.equal(!!o.chg, o.gaps); }
+  });
+  test('viaje con stopover: las estancias son Resistencia 03/01→17/01 y São Paulo 17/01→30/01', async () => {
+    await setTrip({ ...TRIP, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] });
+    await settle(p); await noJunk();
+    const st = await ev(() => agendaStays()); assert.deepEqual(st.map(s => [s.city, s.start, s.end]), [['Resistencia', '2027-01-03', '2027-01-17'], ['São Paulo Guarulhos', '2027-01-17', '2027-01-30']]);
+    assert.ok(await ev(() => { agMonth = '2027-01'; renderAgenda(); return document.querySelectorAll('#agGrid .ag-e.stay').length; }) >= 26);
+  });
+  test('una alternativa que vuelve otro día que el regreso del viaje se marca y va detrás', async () => {
+    const f = (fixed) => L(fixed ? { fixed } : {});
+    await setModel(p, { trip: { ...TRIP, auto: false, stopovers: [] }, its: [
+      { id: 'bad', name: 'Vuelve tarde', ida: { stops: [], legs: [f()] }, vuelta: { stops: [{ city: 'GRU', kind: 'stop', nights: 13 }], legs: [f(), f()] } },
+      { id: 'ok', name: 'Cuadra', ida: { stops: [], legs: [f()] }, vuelta: { stops: [], legs: [f()] } }] });
+    const r = await ev(() => LIST.map(x => [x.it.id, x.offDate, x.incomplete])); assert.deepEqual(r[0].slice(0, 2), ['ok', '']); assert.equal(r[1][1], '2027-02-12'); assert.equal(r[1][2], true);
+    assert.match(await ev(() => document.getElementById('compare') ? document.getElementById('compare').innerText : document.body.innerText), /vuelve el 12\/02\/2027, no el 30\/01\/2027/);
+  });
+  test('la web no falla ni muestra basura en 60 viajes al azar sobre los datos reales', async () => {
+    const res = await ev(() => {
+      const codes = ['BCN', 'MAD', 'EZE', 'AEP', 'RES', 'ASU', 'GRU', 'LIS', 'FCO', 'CDG', 'JFK', 'GUA', 'BOG', 'XXX'], pick = a => a[Math.floor(Math.random() * a.length)], errs = [];
+      const day = (n) => new Date(Date.UTC(2027, 0, 1 + n)).toISOString().slice(0, 10);
+      for (let i = 0; i < 60; i++) {
+        const o = pick(codes), d = pick(codes), out = Math.floor(Math.random() * 40), back = out + Math.floor(Math.random() * 40) - 3, so = [];
+        for (let k = 0; k < Math.floor(Math.random() * 3); k++) so.push({ city: pick(codes), nights: Math.floor(Math.random() * 20), date: Math.random() < .5 ? day(out + Math.floor(Math.random() * 30)) : '', hotel: Math.floor(Math.random() * 100), dir: pick(['ida', 'vuelta']) });
+        try {
+          model.trip = { ...model.trip, origin: o, dest: d, dateOut: day(out), dateBack: day(back), round: Math.random() < .8, pax: 1 + Math.floor(Math.random() * 4), bags: Math.floor(Math.random() * 3), auto: Math.random() < .8, stopovers: so, retFrom: Math.random() < .2 ? pick(codes) : '', retTo: Math.random() < .2 ? pick(codes) : '' };
+          model.its = []; recalc();
+          const bad = LIST.filter(x => !Number.isFinite(x.total) || !Number.isFinite(x.hours) || !Number.isFinite(x.score) || x.legs.some(l => !Number.isFinite(l.price)));
+          if (bad.length) errs.push(`#${i} ${o}>${d}: totales no finitos en ${bad.map(x => x.it.name)}`);
+          for (let k = 1; k < LIST.length; k++) if (LIST[k - 1].incomplete && !LIST[k].incomplete) errs.push(`#${i}: una alternativa incompleta va antes que una completa`);
+          agendaStays().forEach(s => { if (!(s.start < s.end)) errs.push(`#${i}: estancia con fechas al revés`); });
+          renderGlobe(); renderAgenda();
+          const t = document.body.innerText; if (/NaN|undefined|\[object/.test(t)) errs.push(`#${i} ${o}>${d}: texto basura ${(t.match(/.{20}(NaN|undefined|\[object).{20}/) || [''])[0]}`);
+        } catch (e) { errs.push(`#${i} ${o}>${d}: excepción ${e.message} @ ${(e.stack || "").split("\n").slice(1, 3).join(" ").replace(/http:[^ ]*\//g, "")}`); }
+      }
+      return errs;
+    });
+    assert.deepEqual(res, []); assert.deepEqual(a.errors, []);
+  });
+  test('seguridad: nombres hostiles (aerolínea, alternativa) no inyectan HTML en el tooltip del mapa ni en el plan', async () => {
+    await setTrip({ ...TRIP, dest: 'ASU', auto: true, stopovers: [] });
+    await ev(() => { const x = state.live.find(v => v.dest === 'ASU'); x.options.forEach(o => o.segs.forEach(s => { s.a = '<img src=x onerror="window.__xss=1">'; s.n = 'UX 1'; })); recalc(); GLOBE.mode = 'flat'; renderGlobe(); });
+    await ev(() => document.getElementById('globeSvg').scrollIntoView({ block: 'center', behavior: 'instant' })); await p.waitForTimeout(200);
+    await ev(() => { const el = document.querySelector('#globeSvg path[data-key][stroke="transparent"]'); el.dispatchEvent(new MouseEvent('mouseenter', { clientX: 200, clientY: 200 })); });
+    assert.equal(await ev(() => document.querySelectorAll('#fltTip img, #plan img, #cards img, #globeSvg img').length), 0);
+    assert.equal(await ev(() => window.__xss), undefined);
+  });
+});
