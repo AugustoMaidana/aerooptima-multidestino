@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T18:49:02.788601+00:00",
+  "updated_at": "2026-12-19T19:57:43.289101+00:00",
   "tracker_version": "1.27.0",
   "routes": [
     {
@@ -11,7 +11,7 @@
       "price_eur": 774.0,
       "source": "vivo",
       "p20_eur": 774.0,
-      "samples": 17,
+      "samples": 18,
       "history": [
         [
           "2026-12-18",
@@ -80,6 +80,10 @@
         [
           "2026-12-19",
           774.0
+        ],
+        [
+          "2026-12-19",
+          774.0
         ]
       ]
     },
@@ -92,7 +96,7 @@
       "price_eur": 232.0,
       "source": "vivo",
       "p20_eur": 187.0,
-      "samples": 20,
+      "samples": 21,
       "history": [
         [
           "2026-12-16",
@@ -173,6 +177,10 @@
         [
           "2026-12-19",
           232.0
+        ],
+        [
+          "2026-12-19",
+          232.0
         ]
       ]
     },
@@ -185,7 +193,7 @@
       "price_eur": 513.0,
       "source": "vivo",
       "p20_eur": 513.0,
-      "samples": 15,
+      "samples": 16,
       "history": [
         [
           "2026-12-18",
@@ -222,6 +230,10 @@
         [
           "2026-12-19",
           482.0
+        ],
+        [
+          "2026-12-19",
+          513.0
         ],
         [
           "2026-12-19",
@@ -258,8 +270,12 @@
       "price_eur": 829.0,
       "source": "vivo",
       "p20_eur": 829.0,
-      "samples": 5,
+      "samples": 6,
       "history": [
+        [
+          "2026-12-19",
+          829.0
+        ],
         [
           "2026-12-19",
           829.0
@@ -291,8 +307,12 @@
       "price_eur": 214.0,
       "source": "vivo",
       "p20_eur": 214.0,
-      "samples": 5,
+      "samples": 6,
       "history": [
+        [
+          "2026-12-19",
+          214.0
+        ],
         [
           "2026-12-19",
           214.0
@@ -324,8 +344,12 @@
       "price_eur": 984.0,
       "source": "vivo",
       "p20_eur": 984.0,
-      "samples": 6,
+      "samples": 7,
       "history": [
+        [
+          "2026-12-19",
+          984.0
+        ],
         [
           "2026-12-19",
           984.0
@@ -361,10 +385,14 @@
       "price_eur": 1156.0,
       "source": "vivo",
       "p20_eur": 1156.0,
-      "samples": 12,
+      "samples": 13,
       "history": [
         [
           "2026-12-18",
+          1156.0
+        ],
+        [
+          "2026-12-19",
           1156.0
         ],
         [
@@ -422,7 +450,7 @@
       "price_eur": 554.0,
       "source": "vivo",
       "p20_eur": 554.0,
-      "samples": 13,
+      "samples": 14,
       "history": [
         [
           "2026-12-18",
@@ -431,6 +459,10 @@
         [
           "2026-12-18",
           382.0
+        ],
+        [
+          "2026-12-19",
+          554.0
         ],
         [
           "2026-12-19",
@@ -486,9 +518,13 @@
       "date": "2027-01-17",
       "price_eur": 228.0,
       "source": "vivo",
-      "p20_eur": null,
-      "samples": 4,
+      "p20_eur": 228.0,
+      "samples": 5,
       "history": [
+        [
+          "2026-12-19",
+          228.0
+        ],
         [
           "2026-12-19",
           228.0
@@ -516,10 +552,14 @@
       "price_eur": 1275.0,
       "source": "vivo",
       "p20_eur": 1275.0,
-      "samples": 10,
+      "samples": 11,
       "history": [
         [
           "2026-12-18",
+          1275.0
+        ],
+        [
+          "2026-12-19",
           1275.0
         ],
         [
@@ -670,19 +710,17 @@
       "month": "2027-01",
       "days": {
         "2027-01-22": 594.0,
-        "2027-01-24": 600.0,
+        "2027-01-24": 601.0,
         "2027-01-26": 401.0,
-        "2027-01-27": 404.0,
         "2027-01-29": 392.0
       },
       "trend": [
         [
           "2026-12-19",
-          404.0
+          497.5
         ]
       ],
       "exact": {
-        "2027-01-27": 404.0,
         "2027-01-29": 392.0
       }
     },
@@ -693,6 +731,7 @@
       "month": "2027-02",
       "days": {
         "2027-02-02": 426.0,
+        "2027-02-14": 469.0,
         "2027-02-18": 402.0,
         "2027-02-19": 476.0,
         "2027-02-24": 396.0
@@ -700,7 +739,7 @@
       "trend": [
         [
           "2026-12-19",
-          414.0
+          426.0
         ]
       ]
     },
@@ -740,13 +779,13 @@
       "dest": "BCN",
       "month": "2027-05",
       "days": {
-        "2027-05-01": 428.0,
+        "2027-05-01": 429.0,
         "2027-05-31": 376.0
       },
       "trend": [
         [
           "2026-12-19",
-          402.0
+          402.5
         ]
       ]
     },
@@ -757,7 +796,7 @@
       "month": "2027-01",
       "days": {
         "2027-01-01": 560.0,
-        "2027-01-17": 540.0,
+        "2027-01-17": 541.0,
         "2027-01-30": 615.0,
         "2027-01-31": 574.0
       },
@@ -1222,14 +1261,14 @@
       "origin": "BCN",
       "dest": "GRU",
       "month": "2027-01",
-      "price_eur": 540.0,
+      "price_eur": 541.0,
       "best_day": "2027-01-17",
       "p20_eur": null,
       "samples": 1,
       "history": [
         [
           "2026-12-19",
-          540.0
+          541.0
         ]
       ]
     },
@@ -12363,11 +12402,218 @@
           "comfy": true
         }
       ]
+    },
+    {
+      "id": "X-GRU-MAD",
+      "label": "São Paulo Guarulhos → Madrid",
+      "origin": "GRU",
+      "dest": "MAD",
+      "date": "2027-01-30",
+      "day": "2026-12-19",
+      "price_eur": 589.0,
+      "cheapest": {
+        "price_eur": 589.0,
+        "stops": 1,
+        "duration_min": 900,
+        "airlines": [
+          "Tap Air Portugal"
+        ],
+        "dep": "2027-01-30 16:20",
+        "arr": "2027-01-31 11:20"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTMwagcIARIDR1JVcgcIARIDTUFEQAFIAXABmAEC&tfu=EgIIAQ",
+      "options": [
+        {
+          "id": "TP82|TP1012",
+          "price_eur": 589.0,
+          "stops": 1,
+          "duration_min": 900,
+          "segs": [
+            {
+              "n": "TP 82",
+              "a": "Tap Air Portugal",
+              "from": "GRU",
+              "to": "LIS",
+              "dep": "2027-01-30 16:20",
+              "arr": "2027-01-31 05:15"
+            },
+            {
+              "n": "TP 1012",
+              "a": "Tap Air Portugal",
+              "from": "LIS",
+              "to": "MAD",
+              "dep": "2027-01-31 09:00",
+              "arr": "2027-01-31 11:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "LIS",
+              "min": 225,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "TP88|TP1022",
+          "price_eur": 589.0,
+          "stops": 1,
+          "duration_min": 1215,
+          "segs": [
+            {
+              "n": "TP 88",
+              "a": "Tap Air Portugal",
+              "from": "GRU",
+              "to": "LIS",
+              "dep": "2027-01-30 23:15",
+              "arr": "2027-01-31 12:10"
+            },
+            {
+              "n": "TP 1022",
+              "a": "Tap Air Portugal",
+              "from": "LIS",
+              "to": "MAD",
+              "dep": "2027-01-31 21:00",
+              "arr": "2027-01-31 23:30"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "LIS",
+              "min": 530,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AV86|AV182",
+          "price_eur": 605.0,
+          "stops": 1,
+          "duration_min": 1215,
+          "segs": [
+            {
+              "n": "AV 86",
+              "a": "Avianca",
+              "from": "GRU",
+              "to": "BOG",
+              "dep": "2027-01-30 07:55",
+              "arr": "2027-01-30 11:55"
+            },
+            {
+              "n": "AV 182",
+              "a": "Avianca",
+              "from": "BOG",
+              "to": "MAD",
+              "dep": "2027-01-30 16:35",
+              "arr": "2027-01-31 08:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "BOG",
+              "min": 280,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AZ679|AZ60",
+          "price_eur": 619.0,
+          "stops": 1,
+          "duration_min": 990,
+          "segs": [
+            {
+              "n": "AZ 679",
+              "a": "ITA",
+              "from": "GRU",
+              "to": "FCO",
+              "dep": "2027-01-30 20:40",
+              "arr": "2027-01-31 11:35"
+            },
+            {
+              "n": "AZ 60",
+              "a": "ITA",
+              "from": "FCO",
+              "to": "MAD",
+              "dep": "2027-01-31 14:40",
+              "arr": "2027-01-31 17:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "FCO",
+              "min": 185,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "TP88|TP1016",
+          "price_eur": 652.0,
+          "stops": 1,
+          "duration_min": 835,
+          "segs": [
+            {
+              "n": "TP 88",
+              "a": "Tap Air Portugal",
+              "from": "GRU",
+              "to": "LIS",
+              "dep": "2027-01-30 23:15",
+              "arr": "2027-01-31 12:10"
+            },
+            {
+              "n": "TP 1016",
+              "a": "Tap Air Portugal",
+              "from": "LIS",
+              "to": "MAD",
+              "dep": "2027-01-31 14:50",
+              "arr": "2027-01-31 17:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "LIS",
+              "min": 160,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "UX58",
+          "price_eur": 689.0,
+          "stops": 0,
+          "duration_min": 605,
+          "segs": [
+            {
+              "n": "UX 58",
+              "a": "Air Europa",
+              "from": "GRU",
+              "to": "MAD",
+              "dep": "2027-01-30 15:05",
+              "arr": "2027-01-31 05:10"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        }
+      ]
     }
   ],
   "live_meta": {
     "month": "2026-12",
-    "used": 74,
+    "used": 75,
     "cap": 200,
     "enabled": true,
     "flex_used": 40,
