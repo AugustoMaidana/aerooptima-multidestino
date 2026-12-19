@@ -1,50 +1,5 @@
 [
   {
-    "id": "BCN-GRU",
-    "origin": "BCN",
-    "dest": "GRU",
-    "date": "2027-01-03",
-    "label": "Barcelona → São Paulo Guarulhos",
-    "months": [
-      "2027-02",
-      "2027-03",
-      "2027-04",
-      "2027-05",
-      "2027-06"
-    ],
-    "flex": 3
-  },
-  {
-    "id": "GRU-ASU",
-    "origin": "GRU",
-    "dest": "ASU",
-    "date": "2027-01-17",
-    "label": "São Paulo Guarulhos → Asunción",
-    "months": [
-      "2027-02",
-      "2027-03",
-      "2027-04",
-      "2027-05",
-      "2027-06"
-    ],
-    "flex": 3
-  },
-  {
-    "id": "ASU-BCN",
-    "origin": "ASU",
-    "dest": "BCN",
-    "date": "2027-01-30",
-    "label": "Asunción → Barcelona",
-    "months": [
-      "2027-02",
-      "2027-03",
-      "2027-04",
-      "2027-05",
-      "2027-06"
-    ],
-    "flex": 3
-  },
-  {
     "id": "BCN-ASU",
     "origin": "BCN",
     "dest": "ASU",
@@ -56,45 +11,14 @@
       "2027-04",
       "2027-05",
       "2027-06"
-    ],
-    "flex": 3
+    ]
   },
   {
-    "id": "BCN-RES",
-    "origin": "BCN",
-    "dest": "RES",
-    "date": "2027-01-03",
-    "label": "Barcelona → Resistencia",
-    "months": [
-      "2027-02",
-      "2027-03",
-      "2027-04",
-      "2027-05",
-      "2027-06"
-    ],
-    "flex": 3
-  },
-  {
-    "id": "RES-BCN",
-    "origin": "RES",
-    "dest": "BCN",
-    "date": "2027-01-30",
-    "label": "Resistencia → Barcelona",
-    "months": [
-      "2027-02",
-      "2027-03",
-      "2027-04",
-      "2027-05",
-      "2027-06"
-    ],
-    "flex": 3
-  },
-  {
-    "id": "RES-GRU",
-    "origin": "RES",
+    "id": "ASU-GRU",
+    "origin": "ASU",
     "dest": "GRU",
     "date": "2027-01-17",
-    "label": "Resistencia → São Paulo Guarulhos",
+    "label": "Asunción → São Paulo Guarulhos",
     "months": [
       "2027-02",
       "2027-03",
@@ -115,15 +39,70 @@
       "2027-04",
       "2027-05",
       "2027-06"
-    ],
-    "target": 300
+    ]
   },
   {
-    "id": "ASU-GRU",
+    "id": "BCN-GRU",
+    "origin": "BCN",
+    "dest": "GRU",
+    "date": "2027-01-03",
+    "label": "Barcelona → São Paulo Guarulhos",
+    "months": [
+      "2027-02",
+      "2027-03",
+      "2027-04",
+      "2027-05",
+      "2027-06"
+    ]
+  },
+  {
+    "id": "GRU-ASU",
+    "origin": "GRU",
+    "dest": "ASU",
+    "date": "2027-01-17",
+    "label": "São Paulo Guarulhos → Asunción",
+    "months": [
+      "2027-02",
+      "2027-03",
+      "2027-04",
+      "2027-05",
+      "2027-06"
+    ]
+  },
+  {
+    "id": "ASU-BCN",
     "origin": "ASU",
+    "dest": "BCN",
+    "date": "2027-01-30",
+    "label": "Asunción → Barcelona",
+    "months": [
+      "2027-02",
+      "2027-03",
+      "2027-04",
+      "2027-05",
+      "2027-06"
+    ]
+  },
+  {
+    "id": "BCN-RES",
+    "origin": "BCN",
+    "dest": "RES",
+    "date": "2027-01-03",
+    "label": "Barcelona → Resistencia",
+    "months": [
+      "2027-02",
+      "2027-03",
+      "2027-04",
+      "2027-05",
+      "2027-06"
+    ]
+  },
+  {
+    "id": "RES-GRU",
+    "origin": "RES",
     "dest": "GRU",
     "date": "2027-01-17",
-    "label": "Asunción → São Paulo Guarulhos",
+    "label": "Resistencia → São Paulo Guarulhos",
     "months": [
       "2027-02",
       "2027-03",
@@ -138,6 +117,20 @@
     "dest": "RES",
     "date": "2027-01-17",
     "label": "São Paulo Guarulhos → Resistencia",
+    "months": [
+      "2027-02",
+      "2027-03",
+      "2027-04",
+      "2027-05",
+      "2027-06"
+    ]
+  },
+  {
+    "id": "RES-BCN",
+    "origin": "RES",
+    "dest": "BCN",
+    "date": "2027-01-30",
+    "label": "Resistencia → Barcelona",
     "months": [
       "2027-02",
       "2027-03",
