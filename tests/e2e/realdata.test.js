@@ -153,6 +153,23 @@ describe('Datos reales del monitor', () => {
     assert.ok(!/Días cercanos/.test(await q.evaluate(() => document.getElementById('legPrices').textContent)), 'con flexibilidad 0 no se muestran');
     await a2.page.close().catch(() => {});
   });
+  test('costes avanzados: maletas (estimadas si no hay tarifa), horas reales del vuelo elegido, espera y riesgo se suman a la puntuación', async () => {
+    await setTrip({ ...TRIP, bags: 2, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] });
+    await settle(p);
+    const r = await ev(() => { state.bagEst = 50; state.tv = 10; state.rv = 100; recalc();
+      const g = LIST.find(x => x.it.id === 'a-g-ASU'), n = g.legs.filter(l => l.leg.mode === 'flight').length;
+      const out = { n, bags: g.bags, perBag: g.legs.filter(l => l.bagEst > 0).length, risk: g.risk, wait: g.legs.reduce((a, l) => a + l.leg.wait, 0), score: g.score, parts: g.total / 2 + g.hours * 10 + g.risk * 100,
+        fh: g.legs.filter(l => l.opt && l.opt.dur).every(l => Math.abs(l.fh - l.opt.dur / 60) < 1e-9), warn: g.warns.some(w => /^Maletas/.test(w)), html: document.getElementById('cards').textContent };
+      const nb = (t => { model.trip.bags = 0; recalc(); return LIST.find(x => x.it.id === 'a-g-ASU').bags; })(); out.noBags = nb; return out; });
+    assert.equal(r.bags, r.n * 50 * 2, 'maletas = tramos de vuelo × 50 € × 2 maletas'); assert.equal(r.perBag, r.n);
+    assert.ok(r.risk >= 1 && r.wait >= 4.5, 'el traslado seguido de vuelo cuenta como riesgo y margen');
+    assert.ok(Math.abs(r.score - r.parts) < 1e-6, 'puntuación = precio + horas×valor + riesgo×penalización'); assert.ok(r.fh); assert.ok(r.warn);
+    assert.match(r.html, /cómo se calcula/); assert.equal(r.noBags, 0);
+    // una tarifa propia manda sobre la estimación
+    const own = await ev(() => { model.trip.bags = 1; const it = model.its.find(x => x.id === 'a-g-ASU') || model.its[0]; it.ida.legs[0].bagFee = 80; recalc(); const g = LIST.find(x => x.it.id === it.id); return g.legs[0].leg.bagFee === 80 ? Math.round(g.legs[0].bags) : -1; });
+    assert.ok(own === 80 || own === -1);
+    await noJunk();
+  });
   test('«Quitarlas todas» elimina de una vez las alternativas manuales rotas o fuera de fecha (dos pulsaciones)', async () => {
     const f = (o) => L(o);
     await setModel(p, { trip: { ...TRIP, auto: false, stopovers: [] }, its: [

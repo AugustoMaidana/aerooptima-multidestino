@@ -167,6 +167,11 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <ul><li>El monitor consulta Google Flights también la fecha de cada tramo <b>± 3 días</b> (campo <code>flex</code> de <code>monitor_routes.json</code>, que genera el botón «Copiar monitor_routes.json»).</li>
 <li>Gasta unas <b>105 búsquedas al mes</b> (tope propio <code>SERPAPI_FLEX_CAP</code>, dentro del tope total de 200). Mide primero ±1 de todos los tramos, luego ±2 y ±3, unas 6 por ejecución, y repite cada 10 días.</li>
 <li>En «4 · Precios» cada tramo muestra los días cercanos con su precio; si alguno es más barato, dice cuánto ahorras y el botón «📅 Usar este día» cambia la fecha del viaje. El deslizador «Flexibilidad ±días» decide cuántos se muestran (máx. 3 medidos).</li></ul>
+<h3>Cómo se calcula la puntuación (v1.25.1)</h3>
+<ul><li><b>Por persona</b> = billetes + maletas + traslados + hotel/stopover, más <b>horas × valor del tiempo</b>, más <b>riesgo × penalización</b>. La tarjeta de cada alternativa trae «cómo se calcula» con el desglose.</li>
+<li><b>Maletas</b>: cada tramo cobra su tarifa por maleta. Si no hay tarifa real (Google no la da), se estima por maleta y billete con el deslizador «Maleta estimada» (Laboratorio → Ajustes, 50 € por defecto) y la tarjeta lo marca con 🧳 ≈. Una tarifa escrita en el tramo manda siempre.</li>
+<li><b>Horas</b>: de un vuelo elegido o detectado se usa su duración real (incluye las esperas de sus escalas), más la espera entre billetes separados y 2 h por cada cambio de aeropuerto.</li>
+<li><b>Riesgo</b>: +1 por cada conexión con billetes separados sin noche de margen; también cuando un traslado por tierra va seguido de un vuelo de otra reserva (p. ej. Resistencia → Asunción → São Paulo), con 4,5 h de margen.</li></ul>
 </section>
 
 <section id="agenda"><h2>🗓 Agenda de viajes</h2>

@@ -445,6 +445,7 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
   <div id="tab-ajustes" class="mt-4 grid sm:grid-cols-3 gap-4 text-sm">
     <div><label class="lbl">Valor del tiempo: <b id="tvV">12</b> €/h <span class="help r" tabindex="0" data-tip="Cuánto vale para ti una hora de viaje.">?</span></label><input id="tvR" type="range" min="0" max="60" step="1" class="w-full" oninput="setAdv('tv',this.value)"></div>
     <div><label class="lbl">Penalización riesgo: <b id="rvV">65</b> € <span class="help r" tabindex="0" data-tip="Se suma por cada conexión con billetes separados y sin noche de margen.">?</span></label><input id="rvR" type="range" min="0" max="300" step="5" class="w-full" oninput="setAdv('rv',this.value)"></div>
+    <div><label class="lbl">Maleta estimada: <b id="bagV">50</b> € <span class="help r" tabindex="0" data-tip="Precio por maleta facturada y billete cuando Google no da la tarifa de equipaje. Si pones una tarifa en el tramo, manda esa.">?</span></label><input id="bagR" type="range" min="0" max="300" step="5" class="w-full" oninput="setBagEst(this.value)"></div>
     <div><label class="lbl">Margen mínimo: <b id="mctV">4,5</b> h <span class="help l" tabindex="0" data-tip="Avisa si la espera entre tramos con billetes separados es menor.">?</span></label><input id="mctR" type="range" min="1" max="12" step="0.5" class="w-full" oninput="setAdv('mct',this.value)"></div>
   </div>
   <div id="tab-grafo" class="mt-4 hidden">
@@ -474,6 +475,6 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 </main>
 <footer class="text-center text-xs text-slate-400 pb-8 px-4">AeroOptima · Los precios son orientativos (caché de Aviasales/Travelpayouts o manuales). Verifica siempre antes de comprar.<div id="verInfo" class="mt-1 opacity-80"></div></footer>
 <div id="toast" class="toast"></div>
-<script src="app.js?v=1.25.0"></script>
+<script src="app.js?v=1.25.1"></script>
 </body>
 </html>
