@@ -96,7 +96,7 @@ describe('Datos reales del monitor', () => {
       { id: 'ok', name: 'Buena', ida: { stops: [], legs: [f()] }, vuelta: { stops: [], legs: [f()] } },
       { id: 'rota', name: 'Rota', ida: { stops: [], legs: [f()] }, vuelta: { stops: [{ city: '' }], legs: [f(), f()] } }] });
     await ev(() => showTab('grafo')); await settle(p);
-    const g = await ev(() => ({ svg: document.getElementById('graphSvg').textContent, nodes: buildGraph().nodes, bad: buildGraph().nodes.filter(n => !AP[n.split(':')[1]]) }));
+    const g = await ev(() => ({ svg: document.getElementById('graphSvg').textContent, nodes: buildGraph().nodes, bad: buildGraph().nodes.filter(n => !AP[n.split(':')[1].split('~')[0]]) }));
     assert.ok(!/¿\?/.test(g.svg), 'nodo sin nombre en el grafo'); assert.deepEqual(g.bad, []);
     await setModel(p, { trip: { ...TRIP, origin: 'MAD', dest: 'LIS', auto: false, stopovers: [] }, its: [{ id: 'x', name: 'X', ida: { stops: [], legs: [f()] }, vuelta: { stops: [], legs: [f()] } }] });
     await ev(() => showTab('percentiles')); await settle(p);
@@ -128,6 +128,13 @@ describe('Datos reales del monitor', () => {
     assert.ok(r.ok); assert.match(r.btn, /Tu plan/); assert.ok(r.dimmed, 'las demás alternativas deben atenuarse en el mapa');
     assert.equal(r.lab, 1); assert.ok(r.alpha); assert.equal(r.rad.filter(x => x === 13).length, 1);
     assert.match(r.sum, /Camino de tu plan/); assert.ok(r.thick >= 3, 'el camino del plan va en verde grueso: ' + r.thick);
+    await noJunk();
+  });
+  test('grafo de Dijkstra: las ciudades de conexión (Buenos Aires, Roma, París…) son nodos propios en ida y en vuelta', async () => {
+    await setTrip({ ...TRIP, stopovers: [] }); await settle(p);
+    const r = await ev(() => { const g = buildGraph(); const hubs = g.nodes.filter(n => n.includes('~')); const costFree = g.edges.filter(e => e.mode === 'tie').every(e => e.cost === 0); return { labels: hubs.map(nodeLabel), dirs: [...new Set(hubs.map(n => n.split(':')[0]))], costFree, ties: g.edges.filter(e => e.mode === 'tie').length, dij: dijkstra(g).path.length }; });
+    assert.ok(r.labels.some(l => /Buenos Aires/.test(l)), r.labels.join('|'));
+    assert.ok(r.costFree); assert.ok(r.ties >= 1); assert.ok(r.dij > 0);
     await noJunk();
   });
   test('«Quitarlas todas» elimina de una vez las alternativas manuales rotas o fuera de fecha (dos pulsaciones)', async () => {
