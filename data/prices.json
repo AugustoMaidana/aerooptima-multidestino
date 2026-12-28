@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-28T15:47:52.211517+00:00",
-  "tracker_version": "1.29.0",
+  "updated_at": "2026-12-28T16:05:44.486365+00:00",
+  "tracker_version": "1.30.0",
   "routes": [
     {
       "id": "BCN-ASU",
@@ -11,7 +11,7 @@
       "price_eur": 774.0,
       "source": "vivo",
       "p20_eur": 774.0,
-      "samples": 42,
+      "samples": 43,
       "history": [
         [
           "2026-12-18",
@@ -180,6 +180,10 @@
         [
           "2026-12-28",
           774.0
+        ],
+        [
+          "2026-12-28",
+          774.0
         ]
       ]
     },
@@ -192,7 +196,7 @@
       "price_eur": 269.0,
       "source": "vivo",
       "p20_eur": 187.0,
-      "samples": 45,
+      "samples": 46,
       "history": [
         [
           "2026-12-16",
@@ -373,6 +377,10 @@
         [
           "2026-12-28",
           269.0
+        ],
+        [
+          "2026-12-28",
+          269.0
         ]
       ]
     },
@@ -384,8 +392,8 @@
       "date": "2027-01-30",
       "price_eur": 623.0,
       "source": "vivo",
-      "p20_eur": 506.8,
-      "samples": 40,
+      "p20_eur": 513.0,
+      "samples": 41,
       "history": [
         [
           "2026-12-18",
@@ -514,6 +522,10 @@
         [
           "2026-12-27",
           624.0
+        ],
+        [
+          "2026-12-28",
+          623.0
         ],
         [
           "2026-12-28",
@@ -558,7 +570,7 @@
       "price_eur": 757.0,
       "source": "vivo",
       "p20_eur": 757.0,
-      "samples": 30,
+      "samples": 31,
       "history": [
         [
           "2026-12-19",
@@ -647,6 +659,10 @@
         [
           "2026-12-27",
           825.0
+        ],
+        [
+          "2026-12-28",
+          757.0
         ],
         [
           "2026-12-28",
@@ -691,7 +707,7 @@
       "price_eur": 202.0,
       "source": "vivo",
       "p20_eur": 202.0,
-      "samples": 30,
+      "samples": 31,
       "history": [
         [
           "2026-12-19",
@@ -779,6 +795,10 @@
         ],
         [
           "2026-12-27",
+          202.0
+        ],
+        [
+          "2026-12-28",
           202.0
         ],
         [
@@ -824,7 +844,7 @@
       "price_eur": 849.0,
       "source": "vivo",
       "p20_eur": 847.0,
-      "samples": 31,
+      "samples": 32,
       "history": [
         [
           "2026-12-19",
@@ -917,6 +937,10 @@
         [
           "2026-12-27",
           847.0
+        ],
+        [
+          "2026-12-28",
+          849.0
         ],
         [
           "2026-12-28",
@@ -961,7 +985,7 @@
       "price_eur": 616.0,
       "source": "vivo",
       "p20_eur": 554.0,
-      "samples": 34,
+      "samples": 35,
       "history": [
         [
           "2026-12-18",
@@ -1065,6 +1089,10 @@
         ],
         [
           "2026-12-27",
+          616.0
+        ],
+        [
+          "2026-12-28",
           616.0
         ],
         [
@@ -1110,7 +1138,7 @@
       "price_eur": 192.0,
       "source": "vivo",
       "p20_eur": 192.0,
-      "samples": 25,
+      "samples": 26,
       "history": [
         [
           "2026-12-19",
@@ -1178,6 +1206,10 @@
         ],
         [
           "2026-12-27",
+          192.0
+        ],
+        [
+          "2026-12-28",
           192.0
         ],
         [
@@ -1831,7 +1863,7 @@
         "2027-01-01": 524.0,
         "2027-01-07": 611.0,
         "2027-01-15": 575.0,
-        "2027-01-17": 558.0,
+        "2027-01-17": 559.0,
         "2027-01-18": 544.0,
         "2027-01-19": 432.0,
         "2027-01-22": 434.0,
@@ -2041,7 +2073,7 @@
         "2027-01-01": 209.0,
         "2027-01-02": 250.0,
         "2027-01-03": 239.0,
-        "2027-01-04": 232.0,
+        "2027-01-04": 233.0,
         "2027-01-06": 165.0,
         "2027-01-08": 227.0,
         "2027-01-11": 218.0,
@@ -2164,7 +2196,7 @@
       "days": {
         "2027-03-01": 180.0,
         "2027-03-02": 159.0,
-        "2027-03-03": 145.0,
+        "2027-03-03": 146.0,
         "2027-03-07": 158.0,
         "2027-03-15": 140.0,
         "2027-03-16": 160.0,
@@ -16232,14 +16264,131 @@
           "comfy": true
         }
       ]
+    },
+    {
+      "id": "X-MAD-COR",
+      "label": "Madrid → Córdoba Argentina · Air Europa",
+      "origin": "MAD",
+      "dest": "COR",
+      "date": "2027-01-03",
+      "day": "2026-12-28",
+      "price_eur": 763.0,
+      "cheapest": {
+        "price_eur": 763.0,
+        "stops": 0,
+        "duration_min": 775,
+        "airlines": [
+          "Air Europa"
+        ],
+        "dep": "2027-01-03 23:45",
+        "arr": "2027-01-04 08:40"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoiEgoyMDI3LTAxLTAzMgJVWGoHCAESA01BRHIHCAESA0NPUkABSAFwAZgBAg&tfu=EgIIAQ",
+      "options": [
+        {
+          "id": "UX121",
+          "price_eur": 763.0,
+          "stops": 0,
+          "duration_min": 775,
+          "segs": [
+            {
+              "n": "UX 121",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "COR",
+              "dep": "2027-01-03 23:45",
+              "arr": "2027-01-04 08:40"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "UX41|AR1520",
+          "price_eur": 1371.0,
+          "stops": 1,
+          "duration_min": 1045,
+          "segs": [
+            {
+              "n": "UX 41",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-03 23:55",
+              "arr": "2027-01-04 08:50"
+            },
+            {
+              "n": "AR 1520",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "COR",
+              "dep": "2027-01-04 11:50",
+              "arr": "2027-01-04 13:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 180,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        }
+      ]
+    },
+    {
+      "id": "X-COR-MAD",
+      "label": "Córdoba Argentina → Madrid · Air Europa",
+      "origin": "COR",
+      "dest": "MAD",
+      "date": "2027-01-30",
+      "day": "2026-12-28",
+      "price_eur": 1492.0,
+      "cheapest": {
+        "price_eur": 1492.0,
+        "stops": 0,
+        "duration_min": 715,
+        "airlines": [
+          "Air Europa"
+        ],
+        "dep": "2027-01-30 12:50",
+        "arr": "2027-01-31 04:45"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoiEgoyMDI3LTAxLTMwMgJVWGoHCAESA0NPUnIHCAESA01BREABSAFwAZgBAg&tfu=EgIIAQ",
+      "options": [
+        {
+          "id": "UX122",
+          "price_eur": 1492.0,
+          "stops": 0,
+          "duration_min": 715,
+          "segs": [
+            {
+              "n": "UX 122",
+              "a": "Air Europa",
+              "from": "COR",
+              "to": "MAD",
+              "dep": "2027-01-30 12:50",
+              "arr": "2027-01-31 04:45"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        }
+      ]
     }
   ],
   "live_meta": {
     "month": "2026-12",
-    "used": 135,
+    "used": 137,
     "cap": 200,
     "enabled": true,
     "flex_used": 76,
-    "flex_cap": 85
+    "flex_cap": 75
   }
 }
