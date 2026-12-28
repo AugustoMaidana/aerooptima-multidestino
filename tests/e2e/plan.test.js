@@ -100,7 +100,7 @@ describe('Plan de vuelos: elegir un vuelo real por tramo', () => {
     const n = await a.page.locator('#cards article').count(); assert.ok(n >= 3, n);
     assert.equal(await a.page.locator('#cards article #sec-plan').count(), 1);
     const all = await a.page.locator('#cards').innerText(); assert.match(all, /vuelos con precio real/); assert.match(all, /Sin precio real|sin precio real/);
-    await a.page.locator('#cards article', { hasText: 'Asunci' }).first().locator('button', { hasText: 'Elegir vuelos de esta alternativa' }).click(); await a.page.waitForTimeout(300);
+    await a.page.locator('#cards article', { hasText: 'Asunci' }).first().locator('button', { hasText: 'Elegir esta alternativa y sus vuelos' }).click(); await a.page.waitForTimeout(300);
     assert.match(await txt(a.page), /Barcelona → Asunción/); assert.equal(await a.page.locator('#cards article #sec-plan').count(), 1); assert.deepEqual(a.errors, []); await a.ctx.close();
   });
   test('tramo sin precios reales: caché atenuada y precio manual que cambia el total', async () => {

@@ -82,7 +82,7 @@ describe('Mapa 3D', () => {
     assert.ok(r.mad, 'Madrid debe verse como parada');
   });
   test('clic real del ratón sobre un tramo fija y quita la etiqueta; el hover muestra el tooltip', async () => {
-    await ev(() => { GLOBE.pins.clear(); GLOBE.mode = 'flat'; renderGlobe(); });
+    await ev(() => { GLOBE.pins.clear(); GLOBE.mode = 'flat'; GLOBE.fk = 1; GLOBE.fx = 0; GLOBE.fy = 0; renderGlobe(); });
     await ev(() => document.getElementById('globeSvg').scrollIntoView({ block: 'center', behavior: 'instant' }));
     await page.waitForTimeout(300);
     const pt = await ev(() => { const p = document.querySelector('#globeSvg path[data-key][stroke="transparent"]'), m = p.getPointAtLength(p.getTotalLength() * .3), c = p.getScreenCTM(); return { x: m.x * c.a + c.e, y: m.y * c.d + c.f }; });

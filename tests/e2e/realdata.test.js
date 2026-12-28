@@ -256,4 +256,26 @@ describe('Datos reales del monitor', () => {
     assert.deepEqual(noRet, [true, false]);          // la medición de ida y vuelta nunca se usa como precio de un tramo suelto
     await b.page.close();
   });
+  test('rediseño: precios por tramo ocultos tras un botón, mapa plano con zoom, tramos en acordeón y alternativas resumidas', async () => {
+    const b = await h.open({ prices: REAL, keepFold: true }); const q = b.page;
+    await q.evaluate(([t]) => { model.trip = { ...model.trip, ...t, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] }; model.its = []; recalc(); }, [TRIP]); await settle(q);
+    assert.equal(await q.locator('#lpBody').isVisible(), false); assert.match(await q.locator('#lpSummary').innerText(), /con precio real/);
+    await q.locator('#lpToggle').click(); assert.equal(await q.locator('#legPrices').isVisible(), true); assert.equal(await q.locator('#lpToggle').getAttribute('aria-expanded'), 'true');
+    await q.locator('#lpToggle').click(); assert.equal(await q.locator('#lpBody').isVisible(), false);
+    await q.evaluate(() => { document.querySelector('a[href="#sec-lp"]') || document.body.insertAdjacentHTML('beforeend', '<a id="tl" href="#sec-lp">x</a>'); document.querySelector('a[href="#sec-lp"]').click(); });
+    assert.equal(await q.evaluate(() => state.lpOpen), true);
+    const acc = await q.evaluate(() => { const d = [...document.querySelectorAll('#planBody details.leg-acc')]; return { n: d.length, open: d.filter(x => x.open).length }; });
+    assert.ok(acc.n >= 2 && acc.open === 1, JSON.stringify(acc));          // solo se abre el primer tramo sin elegir
+    await q.evaluate(() => { const c = planCur(), l = c.legs.find(x => x.leg.mode === 'flight' && !x.pk), lv = liveFor(l.from, l.to, l.date); pickFlight(l.from, l.to, l.date, lv.options[0].id); });
+    const acc2 = await q.evaluate(() => [...document.querySelectorAll('#planBody details.leg-acc')].map(x => x.open));
+    assert.equal(acc2.filter(Boolean).length, 1); assert.equal(acc2[0], false);            // el elegido se pliega y se abre el siguiente
+    assert.match(await q.locator('#planSummary').innerText(), /Tu plan: 1 de/); assert.ok(await q.locator('#cards article.alt-sel').count() === 1);
+    await q.evaluate(() => { setMapMode('flat'); }); await settle(q);
+    const z = await q.evaluate(() => { const d0 = document.querySelector('#globeSvg path').getAttribute('d').length; flatZoom(2); flatZoom(2, 300, 200); return { fk: GLOBE.fk, ok: document.getElementById('globeSvg').querySelectorAll('path').length > 10 }; });
+    assert.equal(z.fk, 4); assert.ok(z.ok);
+    const w = await q.evaluate(() => { const sv = document.getElementById('globeSvg'); sv.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, clientX: 400, clientY: 300, bubbles: true, cancelable: true })); return GLOBE.fk; });
+    assert.ok(w < 4 && w >= 1, 'la rueda aleja el mapa plano: ' + w);
+    await q.evaluate(() => { setView('auto'); }); assert.equal(await q.evaluate(() => GLOBE.fk), 1);
+    assert.equal(await q.evaluate(() => /NaN|undefined|\[object/.test(document.body.innerText)), false); assert.deepEqual(b.errors, []); await q.close();
+  });
 });

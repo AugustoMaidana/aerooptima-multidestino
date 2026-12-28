@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.27.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.28.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -43,6 +43,9 @@ def _int_env(name, default, lo, hi):
 SERP_MONTHLY_CAP = _int_env("SERPAPI_MONTHLY_CAP", 200, 0, 250)   # tope mensual de búsquedas (el plan gratuito da 250)
 FLEX_MAX_DAYS = 3             # ± días alrededor de la fecha de un tramo que se miran con precio REAL (Google Flights)
 FLEX_EVERY_DAYS = 10          # cada fecha cercana se vuelve a medir como pronto a los 10 días
+FLEX_NEAR_DAYS = 14           # si la fecha está a ≤ 14 días, los precios cambian deprisa: se renuevan cada 3 días y con más búsquedas por ejecución
+FLEX_NEAR_EVERY = 3
+FLEX_NEAR_RUN_CAP = 12
 FLEX_RUN_CAP = 6              # búsquedas de fechas cercanas por ejecución (el escaneo se reparte en varias)
 FLEX_MONTHLY_CAP = _int_env("SERPAPI_FLEX_CAP", 85, 0, 250)   # tope mensual SOLO para fechas cercanas (dentro del tope total)
 MIN_SAMPLES = 5  # mediciones minimas para calcular el percentil 20
@@ -1052,7 +1055,11 @@ def main():
     if has_core:
         searches += run_live(conn, [w for w in watch if not w.get("core")], now[:10], every=NONCORE_EVERY_DAYS)
     fwatch = flex_watch(routes_all, now[:10]) if SERPAPI_KEY else []
-    fsearches = run_live(conn, fwatch, now[:10], every=FLEX_EVERY_DAYS, run_cap=FLEX_RUN_CAP, flex_cap=FLEX_MONTHLY_CAP) if fwatch and searches >= 0 else 0
+    horizon = (_date.fromisoformat(now[:10]) + timedelta(days=FLEX_NEAR_DAYS)).isoformat()
+    near = [w for w in fwatch if w["date"] <= horizon]
+    fsearches = run_live(conn, near, now[:10], every=FLEX_NEAR_EVERY, run_cap=FLEX_NEAR_RUN_CAP, flex_cap=FLEX_MONTHLY_CAP) if near else 0
+    far = [w for w in fwatch if w["date"] > horizon]
+    fsearches += run_live(conn, far, now[:10], every=FLEX_EVERY_DAYS, run_cap=FLEX_RUN_CAP, flex_cap=FLEX_MONTHLY_CAP) if far else 0
     xwatch = extra_watch(load_routes(EXTRA_PATH, []) if os.path.isfile(EXTRA_PATH) else [], now[:10]) if SERPAPI_KEY else []
     xsearches = run_live(conn, xwatch, now[:10], every=EXTRA_EVERY_DAYS, run_cap=EXTRA_RUN_CAP) if xwatch else 0
     for w in watch:
