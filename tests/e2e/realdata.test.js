@@ -244,12 +244,14 @@ describe('Datos reales del monitor', () => {
     const find = (o, d) => REAL.live.find(x => x.origin === o && x.dest === d);
     const clone = (x, o, d, extra = {}, mul = 1) => ({ ...JSON.parse(JSON.stringify(x)), id: 'X-' + o + d, origin: o, dest: d, ...extra, price_eur: Math.round(x.price_eur * mul), options: x.options.map(op => ({ ...op, price_eur: Math.round(op.price_eur * mul) })) });
     const ext = [clone(find('BCN', 'ASU'), 'MAD', 'ASU', {}, .8), clone(find('ASU', 'BCN'), 'ASU', 'MAD', {}, .8),
-      clone(find('BCN', 'RES'), 'BCN', 'RES', { ret: '2027-01-30' }, 1.6)];
+      clone(find('BCN', 'RES'), 'BCN', 'RES', { ret: '2027-01-30' }, 1.6), clone(find('BCN', 'ASU'), 'BCN', 'MAD', {}, .1), clone(find('ASU', 'BCN'), 'MAD', 'BCN', {}, .1)];
     const b = await h.open({ prices: { ...REAL, extra: ext } }); const q = b.page;
     await q.evaluate(([t]) => { model.trip = { ...model.trip, ...t, stopovers: [] }; model.its = []; recalc(); }, [TRIP]); await settle(q);
     const r = await q.evaluate(() => ({ xl: state.extraLive.map(x => x.origin + x.dest + (x.ret ? '>' + x.ret : '')), mad: LIST.find(x => x.it.id === 'a-m-MAD-ASU'), rt: rtCompare().map(x => [Math.round(x.rt), Math.round(x.one)]),
       sav: document.getElementById('savings').textContent, n: model.its.length, junk: /NaN|undefined|\[object/.test(document.body.innerText) }));
-    assert.deepEqual(r.xl, ['MADASU', 'ASUMAD', 'BCNRES>2027-01-30']);
+    assert.deepEqual(r.xl, ['MADASU', 'ASUMAD', 'BCNRES>2027-01-30', 'BCNMAD', 'MADBCN']);
+    const pl = await q.evaluate(() => { const x = LIST.find(y => y.it.id === 'a-m-MAD-ASU-p'), t = LIST.find(y => y.it.id === 'a-m-MAD-ASU'); return x && { inc: x.incomplete, fl: x.legs.filter(l => l.leg.mode === 'flight').length, trn: t.legs.filter(l => l.leg.mode === 'train').length, name: x.it.name, tk: x.tickets > t.tickets }; });
+    assert.ok(pl && !pl.inc && pl.fl === 4 && pl.trn === 2 && pl.tk && /avión/.test(pl.name), JSON.stringify(pl));
     assert.ok(r.mad, 'alternativa desde Madrid'); assert.ok(!r.mad.incomplete); assert.ok(r.mad.ground > 0 && r.mad.tickets > 0);
     assert.equal(r.rt.length, 1); assert.ok(r.rt[0][0] > 0 && r.rt[0][1] > 0);
     assert.match(r.sav, /Ida y vuelta en un solo billete/); assert.equal(r.junk, false);

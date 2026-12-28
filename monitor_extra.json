@@ -50,5 +50,19 @@
     "dest": "MAD",
     "date": "2027-01-30",
     "label": "São Paulo Guarulhos → Madrid"
+  },
+  {
+    "id": "BCN-MAD",
+    "origin": "BCN",
+    "dest": "MAD",
+    "date": "2027-01-03",
+    "label": "Barcelona → Madrid"
+  },
+  {
+    "id": "MAD-BCN",
+    "origin": "MAD",
+    "dest": "BCN",
+    "date": "2027-01-30",
+    "label": "Madrid → Barcelona"
   }
 ]
