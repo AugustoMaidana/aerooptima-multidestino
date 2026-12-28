@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-28T19:18:11.207289+00:00",
-  "tracker_version": "1.32.1",
+  "updated_at": "2026-12-28T19:33:08.123887+00:00",
+  "tracker_version": "1.32.2",
   "routes": [
     {
       "id": "BCN-ASU",
@@ -11,7 +11,7 @@
       "price_eur": 774.0,
       "source": "vivo",
       "p20_eur": 774.0,
-      "samples": 48,
+      "samples": 49,
       "history": [
         [
           "2026-12-18",
@@ -204,6 +204,10 @@
         [
           "2026-12-28",
           774.0
+        ],
+        [
+          "2026-12-28",
+          774.0
         ]
       ]
     },
@@ -216,7 +220,7 @@
       "price_eur": 269.0,
       "source": "vivo",
       "p20_eur": 232.0,
-      "samples": 51,
+      "samples": 52,
       "history": [
         [
           "2026-12-16",
@@ -421,6 +425,10 @@
         [
           "2026-12-28",
           269.0
+        ],
+        [
+          "2026-12-28",
+          269.0
         ]
       ]
     },
@@ -433,7 +441,7 @@
       "price_eur": 623.0,
       "source": "vivo",
       "p20_eur": 513.0,
-      "samples": 46,
+      "samples": 47,
       "history": [
         [
           "2026-12-18",
@@ -562,6 +570,10 @@
         [
           "2026-12-27",
           624.0
+        ],
+        [
+          "2026-12-28",
+          623.0
         ],
         [
           "2026-12-28",
@@ -630,7 +642,7 @@
       "price_eur": 757.0,
       "source": "vivo",
       "p20_eur": 757.0,
-      "samples": 36,
+      "samples": 37,
       "history": [
         [
           "2026-12-19",
@@ -719,6 +731,10 @@
         [
           "2026-12-27",
           825.0
+        ],
+        [
+          "2026-12-28",
+          757.0
         ],
         [
           "2026-12-28",
@@ -787,7 +803,7 @@
       "price_eur": 202.0,
       "source": "vivo",
       "p20_eur": 202.0,
-      "samples": 36,
+      "samples": 37,
       "history": [
         [
           "2026-12-19",
@@ -875,6 +891,10 @@
         ],
         [
           "2026-12-27",
+          202.0
+        ],
+        [
+          "2026-12-28",
           202.0
         ],
         [
@@ -944,7 +964,7 @@
       "price_eur": 849.0,
       "source": "vivo",
       "p20_eur": 847.0,
-      "samples": 37,
+      "samples": 38,
       "history": [
         [
           "2026-12-19",
@@ -1037,6 +1057,10 @@
         [
           "2026-12-27",
           847.0
+        ],
+        [
+          "2026-12-28",
+          849.0
         ],
         [
           "2026-12-28",
@@ -1105,7 +1129,7 @@
       "price_eur": 616.0,
       "source": "vivo",
       "p20_eur": 554.0,
-      "samples": 40,
+      "samples": 41,
       "history": [
         [
           "2026-12-18",
@@ -1209,6 +1233,10 @@
         ],
         [
           "2026-12-27",
+          616.0
+        ],
+        [
+          "2026-12-28",
           616.0
         ],
         [
@@ -1278,7 +1306,7 @@
       "price_eur": 192.0,
       "source": "vivo",
       "p20_eur": 192.0,
-      "samples": 31,
+      "samples": 32,
       "history": [
         [
           "2026-12-19",
@@ -1346,6 +1374,10 @@
         ],
         [
           "2026-12-27",
+          192.0
+        ],
+        [
+          "2026-12-28",
           192.0
         ],
         [
@@ -14564,6 +14596,4137 @@
           "comfy": false
         }
       ]
+    },
+    {
+      "id": "F20270102-CF-MAD-RES",
+      "label": "Madrid → Resistencia (combinación)",
+      "origin": "MAD",
+      "dest": "RES",
+      "date": "2027-01-02",
+      "day": "2026-12-28",
+      "price_eur": 831.0,
+      "cheapest": {
+        "price_eur": 831.0,
+        "stops": 1,
+        "duration_min": 1735,
+        "airlines": [
+          "Aerolíneas Argentinas"
+        ],
+        "dep": "2027-01-02 19:05",
+        "arr": "2027-01-03 20:00"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTAyagcIARIDTUFEcgcIARIDUkVTQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-MAD-RES",
+      "off": -1,
+      "options": [
+        {
+          "id": "AR1133|AR1744",
+          "price_eur": 831.0,
+          "stops": 1,
+          "duration_min": 1735,
+          "segs": [
+            {
+              "n": "AR 1133",
+              "a": "Aerolíneas Argentinas",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-02 19:05",
+              "arr": "2027-01-03 04:10"
+            },
+            {
+              "n": "AR 1744",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "RES",
+              "dep": "2027-01-03 18:25",
+              "arr": "2027-01-03 20:00"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 855,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1133|AR1740",
+          "price_eur": 901.0,
+          "stops": 1,
+          "duration_min": 1420,
+          "segs": [
+            {
+              "n": "AR 1133",
+              "a": "Aerolíneas Argentinas",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-02 19:05",
+              "arr": "2027-01-03 04:10"
+            },
+            {
+              "n": "AR 1740",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "RES",
+              "dep": "2027-01-03 13:10",
+              "arr": "2027-01-03 14:45"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 540,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AZ63|AZ682|AR1736",
+          "price_eur": 1197.0,
+          "stops": 2,
+          "duration_min": 2455,
+          "segs": [
+            {
+              "n": "AZ 63",
+              "a": "ITA",
+              "from": "MAD",
+              "to": "FCO",
+              "dep": "2027-01-02 18:00",
+              "arr": "2027-01-02 20:30"
+            },
+            {
+              "n": "AZ 682",
+              "a": "ITA",
+              "from": "FCO",
+              "to": "EZE",
+              "dep": "2027-01-03 09:45",
+              "arr": "2027-01-03 19:55"
+            },
+            {
+              "n": "AR 1736",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "RES",
+              "dep": "2027-01-04 05:20",
+              "arr": "2027-01-04 06:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "FCO",
+              "min": 795,
+              "night": false
+            },
+            {
+              "id": "EZE",
+              "min": 565,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AZ63|AZ680|AR1736",
+          "price_eur": 1197.0,
+          "stops": 2,
+          "duration_min": 2455,
+          "segs": [
+            {
+              "n": "AZ 63",
+              "a": "ITA",
+              "from": "MAD",
+              "to": "FCO",
+              "dep": "2027-01-02 18:00",
+              "arr": "2027-01-02 20:30"
+            },
+            {
+              "n": "AZ 680",
+              "a": "ITA",
+              "from": "FCO",
+              "to": "EZE",
+              "dep": "2027-01-02 22:40",
+              "arr": "2027-01-03 08:50"
+            },
+            {
+              "n": "AR 1736",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "RES",
+              "dep": "2027-01-04 05:20",
+              "arr": "2027-01-04 06:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "FCO",
+              "min": 130,
+              "night": false
+            },
+            {
+              "id": "EZE",
+              "min": 1230,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
+    },
+    {
+      "id": "F20270104-CF-MAD-RES",
+      "label": "Madrid → Resistencia (combinación)",
+      "origin": "MAD",
+      "dest": "RES",
+      "date": "2027-01-04",
+      "day": "2026-12-28",
+      "price_eur": 831.0,
+      "cheapest": {
+        "price_eur": 831.0,
+        "stops": 1,
+        "duration_min": 1645,
+        "airlines": [
+          "Aerolíneas Argentinas"
+        ],
+        "dep": "2027-01-04 09:55",
+        "arr": "2027-01-05 09:20"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTA0agcIARIDTUFEcgcIARIDUkVTQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-MAD-RES",
+      "off": 1,
+      "options": [
+        {
+          "id": "AR1135|AR1736",
+          "price_eur": 831.0,
+          "stops": 1,
+          "duration_min": 1645,
+          "segs": [
+            {
+              "n": "AR 1135",
+              "a": "Aerolíneas Argentinas",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-04 09:55",
+              "arr": "2027-01-04 19:00"
+            },
+            {
+              "n": "AR 1736",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "RES",
+              "dep": "2027-01-05 07:45",
+              "arr": "2027-01-05 09:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 765,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1133|AR1736",
+          "price_eur": 845.0,
+          "stops": 1,
+          "duration_min": 2430,
+          "segs": [
+            {
+              "n": "AR 1133",
+              "a": "Aerolíneas Argentinas",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-04 19:05",
+              "arr": "2027-01-05 04:10"
+            },
+            {
+              "n": "AR 1736",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "RES",
+              "dep": "2027-01-06 06:00",
+              "arr": "2027-01-06 07:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 1550,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "ET741|ET506|ET506|AR1736",
+          "price_eur": 926.0,
+          "stops": 3,
+          "duration_min": 2290,
+          "segs": [
+            {
+              "n": "ET 741",
+              "a": "Ethiopian",
+              "from": "MAD",
+              "to": "ADD",
+              "dep": "2027-01-04 21:25",
+              "arr": "2027-01-05 06:15"
+            },
+            {
+              "n": "ET 506",
+              "a": "Ethiopian",
+              "from": "ADD",
+              "to": "GRU",
+              "dep": "2027-01-05 09:40",
+              "arr": "2027-01-05 16:00"
+            },
+            {
+              "n": "ET 506",
+              "a": "Ethiopian",
+              "from": "GRU",
+              "to": "EZE",
+              "dep": "2027-01-05 17:00",
+              "arr": "2027-01-05 19:55"
+            },
+            {
+              "n": "AR 1736",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "RES",
+              "dep": "2027-01-06 06:00",
+              "arr": "2027-01-06 07:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "ADD",
+              "min": 205,
+              "night": false
+            },
+            {
+              "id": "GRU",
+              "min": 60,
+              "night": false
+            },
+            {
+              "id": "EZE",
+              "min": 605,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1133|AR1744",
+          "price_eur": 948.0,
+          "stops": 1,
+          "duration_min": 1725,
+          "segs": [
+            {
+              "n": "AR 1133",
+              "a": "Aerolíneas Argentinas",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-04 19:05",
+              "arr": "2027-01-05 04:10"
+            },
+            {
+              "n": "AR 1744",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "RES",
+              "dep": "2027-01-05 18:15",
+              "arr": "2027-01-05 19:50"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 845,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
+    },
+    {
+      "id": "F20270129-CF-RES-MAD",
+      "label": "Resistencia → Madrid (combinación)",
+      "origin": "RES",
+      "dest": "MAD",
+      "date": "2027-01-29",
+      "day": "2026-12-28",
+      "price_eur": 1460.0,
+      "cheapest": {
+        "price_eur": 1460.0,
+        "stops": 1,
+        "duration_min": 1860,
+        "airlines": [
+          "Aerolíneas Argentinas"
+        ],
+        "dep": "2027-01-29 20:20",
+        "arr": "2027-01-31 07:20"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTI5agcIARIDUkVTcgcIARIDTUFEQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-RES-MAD",
+      "off": -1,
+      "options": [
+        {
+          "id": "AR1745|AR1134",
+          "price_eur": 1460.0,
+          "stops": 1,
+          "duration_min": 1860,
+          "segs": [
+            {
+              "n": "AR 1745",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-29 20:20",
+              "arr": "2027-01-29 21:50"
+            },
+            {
+              "n": "AR 1134",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-01-30 15:05",
+              "arr": "2027-01-31 07:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 1035,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1737|AR1132",
+          "price_eur": 1593.0,
+          "stops": 1,
+          "duration_min": 1630,
+          "segs": [
+            {
+              "n": "AR 1737",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-29 09:00",
+              "arr": "2027-01-29 10:30"
+            },
+            {
+              "n": "AR 1132",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-01-29 23:55",
+              "arr": "2027-01-30 16:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 805,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1745|UX42",
+          "price_eur": 1680.0,
+          "stops": 1,
+          "duration_min": 1730,
+          "segs": [
+            {
+              "n": "AR 1745",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-29 20:20",
+              "arr": "2027-01-29 21:50"
+            },
+            {
+              "n": "UX 42",
+              "a": "Air Europa",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-01-30 13:15",
+              "arr": "2027-01-31 05:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 925,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1745|IB106",
+          "price_eur": 1715.0,
+          "stops": 1,
+          "duration_min": 2075,
+          "segs": [
+            {
+              "n": "AR 1745",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-29 20:20",
+              "arr": "2027-01-29 21:50"
+            },
+            {
+              "n": "IB 106",
+              "a": "Iberia",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-01-30 19:10",
+              "arr": "2027-01-31 10:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 1280,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
+    },
+    {
+      "id": "F20270131-CF-RES-MAD",
+      "label": "Resistencia → Madrid (combinación)",
+      "origin": "RES",
+      "dest": "MAD",
+      "date": "2027-01-31",
+      "day": "2026-12-28",
+      "price_eur": 1196.0,
+      "cheapest": {
+        "price_eur": 1196.0,
+        "stops": 2,
+        "duration_min": 2060,
+        "airlines": [
+          "Aerolíneas Argentinas",
+          "ITA"
+        ],
+        "dep": "2027-01-31 20:30",
+        "arr": "2027-02-02 10:50"
+      },
+      "level": null,
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTMxagcIARIDUkVTcgcIARIDTUFEQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-RES-MAD",
+      "off": 1,
+      "options": [
+        {
+          "id": "AR1745|AZ681|AZ58",
+          "price_eur": 1196.0,
+          "stops": 2,
+          "duration_min": 2060,
+          "segs": [
+            {
+              "n": "AR 1745",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "EZE",
+              "dep": "2027-01-31 20:30",
+              "arr": "2027-01-31 22:00"
+            },
+            {
+              "n": "AZ 681",
+              "a": "ITA",
+              "from": "EZE",
+              "to": "FCO",
+              "dep": "2027-02-01 13:55",
+              "arr": "2027-02-02 06:35"
+            },
+            {
+              "n": "AZ 58",
+              "a": "ITA",
+              "from": "FCO",
+              "to": "MAD",
+              "dep": "2027-02-02 08:20",
+              "arr": "2027-02-02 10:50"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 955,
+              "night": false
+            },
+            {
+              "id": "FCO",
+              "min": 105,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1741|AR1140|AZ64",
+          "price_eur": 1240.0,
+          "stops": 2,
+          "duration_min": 1720,
+          "segs": [
+            {
+              "n": "AR 1741",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-31 15:25",
+              "arr": "2027-01-31 16:55"
+            },
+            {
+              "n": "AR 1140",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "FCO",
+              "dep": "2027-01-31 22:35",
+              "arr": "2027-02-01 16:00"
+            },
+            {
+              "n": "AZ 64",
+              "a": "ITA",
+              "from": "FCO",
+              "to": "MAD",
+              "dep": "2027-02-01 21:35",
+              "arr": "2027-02-02 00:05"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 340,
+              "night": false
+            },
+            {
+              "id": "FCO",
+              "min": 335,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1745|LH511|LH1114",
+          "price_eur": 1246.0,
+          "stops": 2,
+          "duration_min": 2390,
+          "segs": [
+            {
+              "n": "AR 1745",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "EZE",
+              "dep": "2027-01-31 20:30",
+              "arr": "2027-01-31 22:00"
+            },
+            {
+              "n": "LH 511",
+              "a": "Lufthansa",
+              "from": "EZE",
+              "to": "FRA",
+              "dep": "2027-02-01 17:45",
+              "arr": "2027-02-02 11:00"
+            },
+            {
+              "n": "LH 1114",
+              "a": "Lufthansa",
+              "from": "FRA",
+              "to": "MAD",
+              "dep": "2027-02-02 13:40",
+              "arr": "2027-02-02 16:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 1185,
+              "night": false
+            },
+            {
+              "id": "FRA",
+              "min": 160,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1745|AR1132",
+          "price_eur": 1251.0,
+          "stops": 1,
+          "duration_min": 940,
+          "segs": [
+            {
+              "n": "AR 1745",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "EZE",
+              "dep": "2027-01-31 20:30",
+              "arr": "2027-01-31 22:00"
+            },
+            {
+              "n": "AR 1132",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-01-31 23:55",
+              "arr": "2027-02-01 16:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 115,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        }
+      ]
+    },
+    {
+      "id": "F20270102-CF-MAD-ASU",
+      "label": "Madrid → Asunción (combinación)",
+      "origin": "MAD",
+      "dest": "ASU",
+      "date": "2027-01-02",
+      "day": "2026-12-28",
+      "price_eur": 778.0,
+      "cheapest": {
+        "price_eur": 778.0,
+        "stops": 0,
+        "duration_min": 705,
+        "airlines": [
+          "Air Europa"
+        ],
+        "dep": "2027-01-02 23:45",
+        "arr": "2027-01-03 07:30"
+      },
+      "level": "high",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTAyagcIARIDTUFEcgcIARIDQVNVQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-MAD-ASU",
+      "off": -1,
+      "options": [
+        {
+          "id": "UX23",
+          "price_eur": 778.0,
+          "stops": 0,
+          "duration_min": 705,
+          "segs": [
+            {
+              "n": "UX 23",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "ASU",
+              "dep": "2027-01-02 23:45",
+              "arr": "2027-01-03 07:30"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "IB271|LA1302",
+          "price_eur": 836.0,
+          "stops": 1,
+          "duration_min": 1030,
+          "segs": [
+            {
+              "n": "IB 271",
+              "a": "Iberia",
+              "from": "MAD",
+              "to": "GRU",
+              "dep": "2027-01-02 11:50",
+              "arr": "2027-01-02 19:00"
+            },
+            {
+              "n": "LA 1302",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-02 22:50",
+              "arr": "2027-01-03 01:00"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 230,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "TP1023|TP89|LA1302",
+          "price_eur": 891.0,
+          "stops": 2,
+          "duration_min": 1280,
+          "segs": [
+            {
+              "n": "TP 1023",
+              "a": "Tap Air Portugal",
+              "from": "MAD",
+              "to": "LIS",
+              "dep": "2027-01-02 07:40",
+              "arr": "2027-01-02 07:55"
+            },
+            {
+              "n": "TP 89",
+              "a": "Tap Air Portugal",
+              "from": "LIS",
+              "to": "GRU",
+              "dep": "2027-01-02 12:25",
+              "arr": "2027-01-02 19:55"
+            },
+            {
+              "n": "LA 1302",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-02 22:50",
+              "arr": "2027-01-03 01:00"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "LIS",
+              "min": 270,
+              "night": false
+            },
+            {
+              "id": "GRU",
+              "min": 175,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "UX57|LA1300",
+          "price_eur": 915.0,
+          "stops": 1,
+          "duration_min": 875,
+          "segs": [
+            {
+              "n": "UX 57",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "GRU",
+              "dep": "2027-01-02 23:55",
+              "arr": "2027-01-03 06:30"
+            },
+            {
+              "n": "LA 1300",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-03 08:20",
+              "arr": "2027-01-03 10:30"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 110,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        }
+      ]
+    },
+    {
+      "id": "F20270104-CF-MAD-ASU",
+      "label": "Madrid → Asunción (combinación)",
+      "origin": "MAD",
+      "dest": "ASU",
+      "date": "2027-01-04",
+      "day": "2026-12-28",
+      "price_eur": 700.0,
+      "cheapest": {
+        "price_eur": 700.0,
+        "stops": 1,
+        "duration_min": 1610,
+        "airlines": [
+          "Aerolíneas Argentinas"
+        ],
+        "dep": "2027-01-04 09:55",
+        "arr": "2027-01-05 08:45"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTA0agcIARIDTUFEcgcIARIDQVNVQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-MAD-ASU",
+      "off": 1,
+      "options": [
+        {
+          "id": "AR1135|AR1340",
+          "price_eur": 700.0,
+          "stops": 1,
+          "duration_min": 1610,
+          "segs": [
+            {
+              "n": "AR 1135",
+              "a": "Aerolíneas Argentinas",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-04 09:55",
+              "arr": "2027-01-04 19:00"
+            },
+            {
+              "n": "AR 1340",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "ASU",
+              "dep": "2027-01-05 06:50",
+              "arr": "2027-01-05 08:45"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 710,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "UX23",
+          "price_eur": 713.0,
+          "stops": 0,
+          "duration_min": 705,
+          "segs": [
+            {
+              "n": "UX 23",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "ASU",
+              "dep": "2027-01-04 23:45",
+              "arr": "2027-01-05 07:30"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "LA8075|LA1300",
+          "price_eur": 806.0,
+          "stops": 1,
+          "duration_min": 1485,
+          "segs": [
+            {
+              "n": "LA 8075",
+              "a": "LATAM",
+              "from": "MAD",
+              "to": "GRU",
+              "dep": "2027-01-04 13:50",
+              "arr": "2027-01-04 20:35"
+            },
+            {
+              "n": "LA 1300",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-05 08:25",
+              "arr": "2027-01-05 10:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 710,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "UX57|LA1300",
+          "price_eur": 948.0,
+          "stops": 1,
+          "duration_min": 880,
+          "segs": [
+            {
+              "n": "UX 57",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "GRU",
+              "dep": "2027-01-04 23:55",
+              "arr": "2027-01-05 06:30"
+            },
+            {
+              "n": "LA 1300",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-05 08:25",
+              "arr": "2027-01-05 10:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 115,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        }
+      ]
+    },
+    {
+      "id": "F20270129-CF-ASU-MAD",
+      "label": "Asunción → Madrid (combinación)",
+      "origin": "ASU",
+      "dest": "MAD",
+      "date": "2027-01-29",
+      "day": "2026-12-28",
+      "price_eur": 693.0,
+      "cheapest": {
+        "price_eur": 693.0,
+        "stops": 2,
+        "duration_min": 1365,
+        "airlines": [
+          "Gol",
+          "KLM"
+        ],
+        "dep": "2027-01-29 13:20",
+        "arr": "2027-01-30 16:05"
+      },
+      "level": null,
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTI5agcIARIDQVNVcgcIARIDTUFEQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-ASU-MAD",
+      "off": -1,
+      "options": [
+        {
+          "id": "G37481|KL792|KL1505",
+          "price_eur": 693.0,
+          "stops": 2,
+          "duration_min": 1365,
+          "segs": [
+            {
+              "n": "G3 7481",
+              "a": "Gol",
+              "from": "ASU",
+              "to": "GRU",
+              "dep": "2027-01-29 13:20",
+              "arr": "2027-01-29 15:20"
+            },
+            {
+              "n": "KL 792",
+              "a": "KLM",
+              "from": "GRU",
+              "to": "AMS",
+              "dep": "2027-01-29 20:59",
+              "arr": "2027-01-30 12:20"
+            },
+            {
+              "n": "KL 1505",
+              "a": "KLM",
+              "from": "AMS",
+              "to": "MAD",
+              "dep": "2027-01-30 13:35",
+              "arr": "2027-01-30 16:05"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 339,
+              "night": false
+            },
+            {
+              "id": "AMS",
+              "min": 75,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "G37481|AF459|AF1600",
+          "price_eur": 700.0,
+          "stops": 2,
+          "duration_min": 1320,
+          "segs": [
+            {
+              "n": "G3 7481",
+              "a": "Gol",
+              "from": "ASU",
+              "to": "GRU",
+              "dep": "2027-01-29 13:20",
+              "arr": "2027-01-29 15:20"
+            },
+            {
+              "n": "AF 459",
+              "a": "Air France",
+              "from": "GRU",
+              "to": "CDG",
+              "dep": "2027-01-29 20:40",
+              "arr": "2027-01-30 11:50"
+            },
+            {
+              "n": "AF 1600",
+              "a": "Air France",
+              "from": "CDG",
+              "to": "MAD",
+              "dep": "2027-01-30 13:10",
+              "arr": "2027-01-30 15:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 320,
+              "night": false
+            },
+            {
+              "id": "CDG",
+              "min": 80,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AV212|AV10",
+          "price_eur": 720.0,
+          "stops": 1,
+          "duration_min": 1530,
+          "segs": [
+            {
+              "n": "AV 212",
+              "a": "Avianca",
+              "from": "ASU",
+              "to": "BOG",
+              "dep": "2027-01-29 07:55",
+              "arr": "2027-01-29 11:15"
+            },
+            {
+              "n": "AV 10",
+              "a": "Avianca",
+              "from": "BOG",
+              "to": "MAD",
+              "dep": "2027-01-29 21:50",
+              "arr": "2027-01-30 13:25"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "BOG",
+              "min": 635,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "CM206|UA727|UA51",
+          "price_eur": 755.0,
+          "stops": 2,
+          "duration_min": 1651,
+          "segs": [
+            {
+              "n": "CM 206",
+              "a": "COPA",
+              "from": "ASU",
+              "to": "PTY",
+              "dep": "2027-01-29 01:59",
+              "arr": "2027-01-29 05:58"
+            },
+            {
+              "n": "UA 727",
+              "a": "United",
+              "from": "PTY",
+              "to": "EWR",
+              "dep": "2027-01-29 10:00",
+              "arr": "2027-01-29 15:16"
+            },
+            {
+              "n": "UA 51",
+              "a": "United",
+              "from": "EWR",
+              "to": "MAD",
+              "dep": "2027-01-29 20:00",
+              "arr": "2027-01-30 09:30"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "PTY",
+              "min": 242,
+              "night": false
+            },
+            {
+              "id": "EWR",
+              "min": 284,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
+    },
+    {
+      "id": "F20270131-CF-ASU-MAD",
+      "label": "Asunción → Madrid (combinación)",
+      "origin": "ASU",
+      "dest": "MAD",
+      "date": "2027-01-31",
+      "day": "2026-12-28",
+      "price_eur": 693.0,
+      "cheapest": {
+        "price_eur": 693.0,
+        "stops": 2,
+        "duration_min": 2440,
+        "airlines": [
+          "Gol",
+          "KLM"
+        ],
+        "dep": "2027-01-31 13:15",
+        "arr": "2027-02-02 09:55"
+      },
+      "level": null,
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTMxagcIARIDQVNVcgcIARIDTUFEQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-ASU-MAD",
+      "off": 1,
+      "options": [
+        {
+          "id": "G37481|KL794|KL1501",
+          "price_eur": 693.0,
+          "stops": 2,
+          "duration_min": 2440,
+          "segs": [
+            {
+              "n": "G3 7481",
+              "a": "Gol",
+              "from": "ASU",
+              "to": "GRU",
+              "dep": "2027-01-31 13:15",
+              "arr": "2027-01-31 15:10"
+            },
+            {
+              "n": "KL 794",
+              "a": "KLM",
+              "from": "GRU",
+              "to": "AMS",
+              "dep": "2027-02-01 13:55",
+              "arr": "2027-02-02 05:25"
+            },
+            {
+              "n": "KL 1501",
+              "a": "KLM",
+              "from": "AMS",
+              "to": "MAD",
+              "dep": "2027-02-02 07:20",
+              "arr": "2027-02-02 09:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 1365,
+              "night": false
+            },
+            {
+              "id": "AMS",
+              "min": 115,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "G37481|KL792|KL1501",
+          "price_eur": 693.0,
+          "stops": 2,
+          "duration_min": 2440,
+          "segs": [
+            {
+              "n": "G3 7481",
+              "a": "Gol",
+              "from": "ASU",
+              "to": "GRU",
+              "dep": "2027-01-31 13:15",
+              "arr": "2027-01-31 15:10"
+            },
+            {
+              "n": "KL 792",
+              "a": "KLM",
+              "from": "GRU",
+              "to": "AMS",
+              "dep": "2027-01-31 20:59",
+              "arr": "2027-02-01 12:20"
+            },
+            {
+              "n": "KL 1501",
+              "a": "KLM",
+              "from": "AMS",
+              "to": "MAD",
+              "dep": "2027-02-02 07:20",
+              "arr": "2027-02-02 09:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 349,
+              "night": false
+            },
+            {
+              "id": "AMS",
+              "min": 1140,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "G37481|KL792|KL1507",
+          "price_eur": 710.0,
+          "stops": 2,
+          "duration_min": 1580,
+          "segs": [
+            {
+              "n": "G3 7481",
+              "a": "Gol",
+              "from": "ASU",
+              "to": "GRU",
+              "dep": "2027-01-31 13:15",
+              "arr": "2027-01-31 15:10"
+            },
+            {
+              "n": "KL 792",
+              "a": "KLM",
+              "from": "GRU",
+              "to": "AMS",
+              "dep": "2027-01-31 20:59",
+              "arr": "2027-02-01 12:20"
+            },
+            {
+              "n": "KL 1507",
+              "a": "KLM",
+              "from": "AMS",
+              "to": "MAD",
+              "dep": "2027-02-01 17:00",
+              "arr": "2027-02-01 19:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 349,
+              "night": false
+            },
+            {
+              "id": "AMS",
+              "min": 280,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AV212|AV26",
+          "price_eur": 712.0,
+          "stops": 1,
+          "duration_min": 1095,
+          "segs": [
+            {
+              "n": "AV 212",
+              "a": "Avianca",
+              "from": "ASU",
+              "to": "BOG",
+              "dep": "2027-01-31 07:55",
+              "arr": "2027-01-31 11:15"
+            },
+            {
+              "n": "AV 26",
+              "a": "Avianca",
+              "from": "BOG",
+              "to": "MAD",
+              "dep": "2027-01-31 14:35",
+              "arr": "2027-02-01 06:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "BOG",
+              "min": 200,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
+    },
+    {
+      "id": "F20270101-CF-MAD-RES",
+      "label": "Madrid → Resistencia (combinación)",
+      "origin": "MAD",
+      "dest": "RES",
+      "date": "2027-01-01",
+      "day": "2026-12-28",
+      "price_eur": 597.0,
+      "cheapest": {
+        "price_eur": 597.0,
+        "stops": 1,
+        "duration_min": 1510,
+        "airlines": [
+          "Aerolíneas Argentinas"
+        ],
+        "dep": "2027-01-01 09:55",
+        "arr": "2027-01-02 07:05"
+      },
+      "level": "low",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTAxagcIARIDTUFEcgcIARIDUkVTQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-MAD-RES",
+      "off": -2,
+      "options": [
+        {
+          "id": "AR1135|AR1736",
+          "price_eur": 597.0,
+          "stops": 1,
+          "duration_min": 1510,
+          "segs": [
+            {
+              "n": "AR 1135",
+              "a": "Aerolíneas Argentinas",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-01 09:55",
+              "arr": "2027-01-01 19:00"
+            },
+            {
+              "n": "AR 1736",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "RES",
+              "dep": "2027-01-02 05:30",
+              "arr": "2027-01-02 07:05"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 630,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1135|AR1740",
+          "price_eur": 597.0,
+          "stops": 1,
+          "duration_min": 1990,
+          "segs": [
+            {
+              "n": "AR 1135",
+              "a": "Aerolíneas Argentinas",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-01 09:55",
+              "arr": "2027-01-01 19:00"
+            },
+            {
+              "n": "AR 1740",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "RES",
+              "dep": "2027-01-02 13:30",
+              "arr": "2027-01-02 15:05"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 1110,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1133|AR1740",
+          "price_eur": 831.0,
+          "stops": 1,
+          "duration_min": 1440,
+          "segs": [
+            {
+              "n": "AR 1133",
+              "a": "Aerolíneas Argentinas",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-01 19:05",
+              "arr": "2027-01-02 04:10"
+            },
+            {
+              "n": "AR 1740",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "RES",
+              "dep": "2027-01-02 13:30",
+              "arr": "2027-01-02 15:05"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 560,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AV47|AV115|AR1287|AR1736",
+          "price_eur": 1040.0,
+          "stops": 3,
+          "duration_min": 2020,
+          "segs": [
+            {
+              "n": "AV 47",
+              "a": "Avianca",
+              "from": "MAD",
+              "to": "BOG",
+              "dep": "2027-01-01 01:25",
+              "arr": "2027-01-01 05:50"
+            },
+            {
+              "n": "AV 115",
+              "a": "Avianca",
+              "from": "BOG",
+              "to": "SCL",
+              "dep": "2027-01-01 07:10",
+              "arr": "2027-01-01 15:10"
+            },
+            {
+              "n": "AR 1287",
+              "a": "Aerolíneas Argentinas",
+              "from": "SCL",
+              "to": "AEP",
+              "dep": "2027-01-01 21:50",
+              "arr": "2027-01-01 23:55"
+            },
+            {
+              "n": "AR 1736",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "RES",
+              "dep": "2027-01-02 05:30",
+              "arr": "2027-01-02 07:05"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "BOG",
+              "min": 80,
+              "night": false
+            },
+            {
+              "id": "SCL",
+              "min": 400,
+              "night": false
+            },
+            {
+              "id": "AEP",
+              "min": 335,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
+    },
+    {
+      "id": "F20270105-CF-MAD-RES",
+      "label": "Madrid → Resistencia (combinación)",
+      "origin": "MAD",
+      "dest": "RES",
+      "date": "2027-01-05",
+      "day": "2026-12-28",
+      "price_eur": 845.0,
+      "cheapest": {
+        "price_eur": 845.0,
+        "stops": 1,
+        "duration_min": 2430,
+        "airlines": [
+          "Aerolíneas Argentinas"
+        ],
+        "dep": "2027-01-05 19:05",
+        "arr": "2027-01-07 07:35"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTA1agcIARIDTUFEcgcIARIDUkVTQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-MAD-RES",
+      "off": 2,
+      "options": [
+        {
+          "id": "AR1133|AR1736",
+          "price_eur": 845.0,
+          "stops": 1,
+          "duration_min": 2430,
+          "segs": [
+            {
+              "n": "AR 1133",
+              "a": "Aerolíneas Argentinas",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-05 19:05",
+              "arr": "2027-01-06 04:10"
+            },
+            {
+              "n": "AR 1736",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "RES",
+              "dep": "2027-01-07 06:00",
+              "arr": "2027-01-07 07:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 1550,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1133|AR1744",
+          "price_eur": 948.0,
+          "stops": 1,
+          "duration_min": 1725,
+          "segs": [
+            {
+              "n": "AR 1133",
+              "a": "Aerolíneas Argentinas",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-05 19:05",
+              "arr": "2027-01-06 04:10"
+            },
+            {
+              "n": "AR 1744",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "RES",
+              "dep": "2027-01-06 18:15",
+              "arr": "2027-01-06 19:50"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 845,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "IB107|AR1736",
+          "price_eur": 1135.0,
+          "stops": 1,
+          "duration_min": 2845,
+          "segs": [
+            {
+              "n": "IB 107",
+              "a": "Iberia",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-05 12:10",
+              "arr": "2027-01-05 20:55"
+            },
+            {
+              "n": "AR 1736",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "RES",
+              "dep": "2027-01-07 06:00",
+              "arr": "2027-01-07 07:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 1985,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AZ59|AZ682|AR1736",
+          "price_eur": 1197.0,
+          "stops": 2,
+          "duration_min": 1780,
+          "segs": [
+            {
+              "n": "AZ 59",
+              "a": "ITA",
+              "from": "MAD",
+              "to": "FCO",
+              "dep": "2027-01-05 05:55",
+              "arr": "2027-01-05 08:15"
+            },
+            {
+              "n": "AZ 682",
+              "a": "ITA",
+              "from": "FCO",
+              "to": "EZE",
+              "dep": "2027-01-05 09:45",
+              "arr": "2027-01-05 20:25"
+            },
+            {
+              "n": "AR 1736",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "RES",
+              "dep": "2027-01-06 06:00",
+              "arr": "2027-01-06 07:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "FCO",
+              "min": 90,
+              "night": false
+            },
+            {
+              "id": "EZE",
+              "min": 575,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
+    },
+    {
+      "id": "F20270128-CF-RES-MAD",
+      "label": "Resistencia → Madrid (combinación)",
+      "origin": "RES",
+      "dest": "MAD",
+      "date": "2027-01-28",
+      "day": "2026-12-28",
+      "price_eur": 1460.0,
+      "cheapest": {
+        "price_eur": 1460.0,
+        "stops": 1,
+        "duration_min": 1550,
+        "airlines": [
+          "Aerolíneas Argentinas"
+        ],
+        "dep": "2027-01-28 10:20",
+        "arr": "2027-01-29 16:10"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTI4agcIARIDUkVTcgcIARIDTUFEQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-RES-MAD",
+      "off": -2,
+      "options": [
+        {
+          "id": "AR1737|AR1132",
+          "price_eur": 1460.0,
+          "stops": 1,
+          "duration_min": 1550,
+          "segs": [
+            {
+              "n": "AR 1737",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-28 10:20",
+              "arr": "2027-01-28 11:50"
+            },
+            {
+              "n": "AR 1132",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-01-28 23:55",
+              "arr": "2027-01-29 16:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 725,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1737|ET507|ET507|ET740",
+          "price_eur": 1573.0,
+          "stops": 3,
+          "duration_min": 2345,
+          "segs": [
+            {
+              "n": "AR 1737",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-28 10:20",
+              "arr": "2027-01-28 11:50"
+            },
+            {
+              "n": "ET 507",
+              "a": "Ethiopian",
+              "from": "EZE",
+              "to": "GRU",
+              "dep": "2027-01-28 21:30",
+              "arr": "2027-01-29 00:05"
+            },
+            {
+              "n": "ET 507",
+              "a": "Ethiopian",
+              "from": "GRU",
+              "to": "ADD",
+              "dep": "2027-01-29 01:30",
+              "arr": "2027-01-29 19:30"
+            },
+            {
+              "n": "ET 740",
+              "a": "Ethiopian",
+              "from": "ADD",
+              "to": "MAD",
+              "dep": "2027-01-29 23:15",
+              "arr": "2027-01-30 05:25"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 580,
+              "night": false
+            },
+            {
+              "id": "GRU",
+              "min": 85,
+              "night": false
+            },
+            {
+              "id": "ADD",
+              "min": 225,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1745|AR1132",
+          "price_eur": 1607.0,
+          "stops": 1,
+          "duration_min": 2390,
+          "segs": [
+            {
+              "n": "AR 1745",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-28 20:20",
+              "arr": "2027-01-28 21:50"
+            },
+            {
+              "n": "AR 1132",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-01-29 23:55",
+              "arr": "2027-01-30 16:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 1565,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1737|KL702|KL1505",
+          "price_eur": 1704.0,
+          "stops": 2,
+          "duration_min": 1545,
+          "segs": [
+            {
+              "n": "AR 1737",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-28 10:20",
+              "arr": "2027-01-28 11:50"
+            },
+            {
+              "n": "KL 702",
+              "a": "KLM",
+              "from": "EZE",
+              "to": "AMS",
+              "dep": "2027-01-28 17:00",
+              "arr": "2027-01-29 10:30"
+            },
+            {
+              "n": "KL 1505",
+              "a": "KLM",
+              "from": "AMS",
+              "to": "MAD",
+              "dep": "2027-01-29 13:35",
+              "arr": "2027-01-29 16:05"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 310,
+              "night": false
+            },
+            {
+              "id": "AMS",
+              "min": 185,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
+    },
+    {
+      "id": "F20270201-CF-RES-MAD",
+      "label": "Resistencia → Madrid (combinación)",
+      "origin": "RES",
+      "dest": "MAD",
+      "date": "2027-02-01",
+      "day": "2026-12-28",
+      "price_eur": 1334.0,
+      "cheapest": {
+        "price_eur": 1334.0,
+        "stops": 2,
+        "duration_min": 2820,
+        "airlines": [
+          "Aerolíneas Argentinas",
+          "Avianca"
+        ],
+        "dep": "2027-02-01 20:25",
+        "arr": "2027-02-03 23:25"
+      },
+      "level": null,
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAyLTAxagcIARIDUkVTcgcIARIDTUFEQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-RES-MAD",
+      "off": 2,
+      "options": [
+        {
+          "id": "AR1745|AV154|AV46",
+          "price_eur": 1334.0,
+          "stops": 2,
+          "duration_min": 2820,
+          "segs": [
+            {
+              "n": "AR 1745",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-02-01 20:25",
+              "arr": "2027-02-01 21:55"
+            },
+            {
+              "n": "AV 154",
+              "a": "Avianca",
+              "from": "AEP",
+              "to": "BOG",
+              "dep": "2027-02-02 07:05",
+              "arr": "2027-02-02 11:30"
+            },
+            {
+              "n": "AV 46",
+              "a": "Avianca",
+              "from": "BOG",
+              "to": "MAD",
+              "dep": "2027-02-03 07:50",
+              "arr": "2027-02-03 23:25"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 550,
+              "night": false
+            },
+            {
+              "id": "BOG",
+              "min": 1220,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1745|AR1368|AV166|AV182",
+          "price_eur": 1352.0,
+          "stops": 3,
+          "duration_min": 1905,
+          "segs": [
+            {
+              "n": "AR 1745",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-02-01 20:25",
+              "arr": "2027-02-01 21:55"
+            },
+            {
+              "n": "AR 1368",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "VVI",
+              "dep": "2027-02-01 23:25",
+              "arr": "2027-02-02 01:30"
+            },
+            {
+              "n": "AV 166",
+              "a": "Avianca",
+              "from": "VVI",
+              "to": "BOG",
+              "dep": "2027-02-02 03:45",
+              "arr": "2027-02-02 06:40"
+            },
+            {
+              "n": "AV 182",
+              "a": "Avianca",
+              "from": "BOG",
+              "to": "MAD",
+              "dep": "2027-02-02 16:35",
+              "arr": "2027-02-03 08:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 90,
+              "night": false
+            },
+            {
+              "id": "VVI",
+              "min": 135,
+              "night": false
+            },
+            {
+              "id": "BOG",
+              "min": 595,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1745|AR1132",
+          "price_eur": 1363.0,
+          "stops": 1,
+          "duration_min": 2385,
+          "segs": [
+            {
+              "n": "AR 1745",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-02-01 20:25",
+              "arr": "2027-02-01 21:55"
+            },
+            {
+              "n": "AR 1132",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-02-02 23:55",
+              "arr": "2027-02-03 16:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 1560,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1737|AR1132",
+          "price_eur": 1460.0,
+          "stops": 1,
+          "duration_min": 1720,
+          "segs": [
+            {
+              "n": "AR 1737",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-02-01 07:30",
+              "arr": "2027-02-01 09:00"
+            },
+            {
+              "n": "AR 1132",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-02-01 23:55",
+              "arr": "2027-02-02 16:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 895,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
+    },
+    {
+      "id": "F20270101-CF-MAD-ASU",
+      "label": "Madrid → Asunción (combinación)",
+      "origin": "MAD",
+      "dest": "ASU",
+      "date": "2027-01-01",
+      "day": "2026-12-28",
+      "price_eur": 754.0,
+      "cheapest": {
+        "price_eur": 754.0,
+        "stops": 1,
+        "duration_min": 1605,
+        "airlines": [
+          "Aerolíneas Argentinas"
+        ],
+        "dep": "2027-01-01 09:55",
+        "arr": "2027-01-02 08:40"
+      },
+      "level": "high",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTAxagcIARIDTUFEcgcIARIDQVNVQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-MAD-ASU",
+      "off": -2,
+      "options": [
+        {
+          "id": "AR1135|AR1340",
+          "price_eur": 754.0,
+          "stops": 1,
+          "duration_min": 1605,
+          "segs": [
+            {
+              "n": "AR 1135",
+              "a": "Aerolíneas Argentinas",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-01 09:55",
+              "arr": "2027-01-01 19:00"
+            },
+            {
+              "n": "AR 1340",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "ASU",
+              "dep": "2027-01-02 06:45",
+              "arr": "2027-01-02 08:40"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 705,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "UX23",
+          "price_eur": 778.0,
+          "stops": 0,
+          "duration_min": 705,
+          "segs": [
+            {
+              "n": "UX 23",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "ASU",
+              "dep": "2027-01-01 23:45",
+              "arr": "2027-01-02 07:30"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "IB267|LA1300",
+          "price_eur": 836.0,
+          "stops": 1,
+          "duration_min": 880,
+          "segs": [
+            {
+              "n": "IB 267",
+              "a": "Iberia",
+              "from": "MAD",
+              "to": "GRU",
+              "dep": "2027-01-01 23:55",
+              "arr": "2027-01-02 07:05"
+            },
+            {
+              "n": "LA 1300",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-02 08:20",
+              "arr": "2027-01-02 10:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 75,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "LA8075|LA1302",
+          "price_eur": 836.0,
+          "stops": 1,
+          "duration_min": 920,
+          "segs": [
+            {
+              "n": "LA 8075",
+              "a": "LATAM",
+              "from": "MAD",
+              "to": "GRU",
+              "dep": "2027-01-01 13:50",
+              "arr": "2027-01-01 20:35"
+            },
+            {
+              "n": "LA 1302",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-01 23:00",
+              "arr": "2027-01-02 01:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 145,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        }
+      ]
+    },
+    {
+      "id": "F20270105-CF-MAD-ASU",
+      "label": "Madrid → Asunción (combinación)",
+      "origin": "MAD",
+      "dest": "ASU",
+      "date": "2027-01-05",
+      "day": "2026-12-28",
+      "price_eur": 713.0,
+      "cheapest": {
+        "price_eur": 713.0,
+        "stops": 0,
+        "duration_min": 705,
+        "airlines": [
+          "Air Europa"
+        ],
+        "dep": "2027-01-05 23:45",
+        "arr": "2027-01-06 07:30"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTA1agcIARIDTUFEcgcIARIDQVNVQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-MAD-ASU",
+      "off": 2,
+      "options": [
+        {
+          "id": "UX23",
+          "price_eur": 713.0,
+          "stops": 0,
+          "duration_min": 705,
+          "segs": [
+            {
+              "n": "UX 23",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "ASU",
+              "dep": "2027-01-05 23:45",
+              "arr": "2027-01-06 07:30"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "LA709|LA1300",
+          "price_eur": 831.0,
+          "stops": 1,
+          "duration_min": 950,
+          "segs": [
+            {
+              "n": "LA 709",
+              "a": "LATAM",
+              "from": "MAD",
+              "to": "GRU",
+              "dep": "2027-01-05 22:45",
+              "arr": "2027-01-06 05:20"
+            },
+            {
+              "n": "LA 1300",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-06 08:25",
+              "arr": "2027-01-06 10:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 185,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "IB407|LA8115|LA1302",
+          "price_eur": 859.0,
+          "stops": 2,
+          "duration_min": 1235,
+          "segs": [
+            {
+              "n": "IB 407",
+              "a": "Iberia",
+              "from": "MAD",
+              "to": "BCN",
+              "dep": "2027-01-05 08:25",
+              "arr": "2027-01-05 09:45"
+            },
+            {
+              "n": "LA 8115",
+              "a": "LATAM",
+              "from": "BCN",
+              "to": "GRU",
+              "dep": "2027-01-05 11:50",
+              "arr": "2027-01-05 19:05"
+            },
+            {
+              "n": "LA 1302",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-05 22:50",
+              "arr": "2027-01-06 01:00"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "BCN",
+              "min": 125,
+              "night": false
+            },
+            {
+              "id": "GRU",
+              "min": 225,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1133|AR1340",
+          "price_eur": 887.0,
+          "stops": 1,
+          "duration_min": 2495,
+          "segs": [
+            {
+              "n": "AR 1133",
+              "a": "Aerolíneas Argentinas",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-05 19:05",
+              "arr": "2027-01-06 04:10"
+            },
+            {
+              "n": "AR 1340",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "ASU",
+              "dep": "2027-01-07 06:45",
+              "arr": "2027-01-07 08:40"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 1595,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
+    },
+    {
+      "id": "F20270128-CF-ASU-MAD",
+      "label": "Asunción → Madrid (combinación)",
+      "origin": "ASU",
+      "dest": "MAD",
+      "date": "2027-01-28",
+      "day": "2026-12-28",
+      "price_eur": 698.0,
+      "cheapest": {
+        "price_eur": 698.0,
+        "stops": 2,
+        "duration_min": 1420,
+        "airlines": [
+          "Gol",
+          "Air France"
+        ],
+        "dep": "2027-01-28 11:40",
+        "arr": "2027-01-29 15:20"
+      },
+      "level": null,
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTI4agcIARIDQVNVcgcIARIDTUFEQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-ASU-MAD",
+      "off": -2,
+      "options": [
+        {
+          "id": "G37761|AF485|AF1600",
+          "price_eur": 698.0,
+          "stops": 2,
+          "duration_min": 1420,
+          "segs": [
+            {
+              "n": "G3 7761",
+              "a": "Gol",
+              "from": "ASU",
+              "to": "GIG",
+              "dep": "2027-01-28 11:40",
+              "arr": "2027-01-28 14:00"
+            },
+            {
+              "n": "AF 485",
+              "a": "Air France",
+              "from": "GIG",
+              "to": "CDG",
+              "dep": "2027-01-28 20:45",
+              "arr": "2027-01-29 11:45"
+            },
+            {
+              "n": "AF 1600",
+              "a": "Air France",
+              "from": "CDG",
+              "to": "MAD",
+              "dep": "2027-01-29 13:10",
+              "arr": "2027-01-29 15:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GIG",
+              "min": 405,
+              "night": false
+            },
+            {
+              "id": "CDG",
+              "min": 85,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "LA1301|LA716",
+          "price_eur": 837.0,
+          "stops": 1,
+          "duration_min": 875,
+          "segs": [
+            {
+              "n": "LA 1301",
+              "a": "LATAM",
+              "from": "ASU",
+              "to": "GRU",
+              "dep": "2027-01-28 19:00",
+              "arr": "2027-01-28 21:10"
+            },
+            {
+              "n": "LA 716",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "MAD",
+              "dep": "2027-01-28 23:35",
+              "arr": "2027-01-29 13:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 145,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "UX24",
+          "price_eur": 1001.0,
+          "stops": 0,
+          "duration_min": 660,
+          "segs": [
+            {
+              "n": "UX 24",
+              "a": "Air Europa",
+              "from": "ASU",
+              "to": "MAD",
+              "dep": "2027-01-28 13:50",
+              "arr": "2027-01-29 04:50"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "OB795|OB776",
+          "price_eur": 1059.0,
+          "stops": 1,
+          "duration_min": 885,
+          "segs": [
+            {
+              "n": "OB 795",
+              "a": "BoA",
+              "from": "ASU",
+              "to": "VVI",
+              "dep": "2027-01-28 17:30",
+              "arr": "2027-01-28 18:10"
+            },
+            {
+              "n": "OB 776",
+              "a": "BoA",
+              "from": "VVI",
+              "to": "MAD",
+              "dep": "2027-01-28 20:30",
+              "arr": "2027-01-29 12:15"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "VVI",
+              "min": 140,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        }
+      ]
+    },
+    {
+      "id": "F20270201-CF-ASU-MAD",
+      "label": "Asunción → Madrid (combinación)",
+      "origin": "ASU",
+      "dest": "MAD",
+      "date": "2027-02-01",
+      "day": "2026-12-28",
+      "price_eur": 767.0,
+      "cheapest": {
+        "price_eur": 767.0,
+        "stops": 2,
+        "duration_min": 1435,
+        "airlines": [
+          "LATAM",
+          "Tap Air Portugal"
+        ],
+        "dep": "2027-02-01 13:15",
+        "arr": "2027-02-02 17:10"
+      },
+      "level": "high",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAyLTAxagcIARIDQVNVcgcIARIDTUFEQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-ASU-MAD",
+      "off": 2,
+      "options": [
+        {
+          "id": "LA1305|TP88|TP1016",
+          "price_eur": 767.0,
+          "stops": 2,
+          "duration_min": 1435,
+          "segs": [
+            {
+              "n": "LA 1305",
+              "a": "LATAM",
+              "from": "ASU",
+              "to": "GRU",
+              "dep": "2027-02-01 13:15",
+              "arr": "2027-02-01 15:25"
+            },
+            {
+              "n": "TP 88",
+              "a": "Tap Air Portugal",
+              "from": "GRU",
+              "to": "LIS",
+              "dep": "2027-02-01 23:15",
+              "arr": "2027-02-02 12:10"
+            },
+            {
+              "n": "TP 1016",
+              "a": "Tap Air Portugal",
+              "from": "LIS",
+              "to": "MAD",
+              "dep": "2027-02-02 14:50",
+              "arr": "2027-02-02 17:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 470,
+              "night": false
+            },
+            {
+              "id": "LIS",
+              "min": 160,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "G37481|KL792|KL1505",
+          "price_eur": 782.0,
+          "stops": 2,
+          "duration_min": 1365,
+          "segs": [
+            {
+              "n": "G3 7481",
+              "a": "Gol",
+              "from": "ASU",
+              "to": "GRU",
+              "dep": "2027-02-01 13:20",
+              "arr": "2027-02-01 15:20"
+            },
+            {
+              "n": "KL 792",
+              "a": "KLM",
+              "from": "GRU",
+              "to": "AMS",
+              "dep": "2027-02-01 20:59",
+              "arr": "2027-02-02 12:20"
+            },
+            {
+              "n": "KL 1505",
+              "a": "KLM",
+              "from": "AMS",
+              "to": "MAD",
+              "dep": "2027-02-02 13:35",
+              "arr": "2027-02-02 16:05"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 339,
+              "night": false
+            },
+            {
+              "id": "AMS",
+              "min": 75,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AV212|AV182",
+          "price_eur": 857.0,
+          "stops": 1,
+          "duration_min": 1215,
+          "segs": [
+            {
+              "n": "AV 212",
+              "a": "Avianca",
+              "from": "ASU",
+              "to": "BOG",
+              "dep": "2027-02-01 07:55",
+              "arr": "2027-02-01 11:15"
+            },
+            {
+              "n": "AV 182",
+              "a": "Avianca",
+              "from": "BOG",
+              "to": "MAD",
+              "dep": "2027-02-01 16:35",
+              "arr": "2027-02-02 08:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "BOG",
+              "min": 320,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "LA1301|LA716",
+          "price_eur": 887.0,
+          "stops": 1,
+          "duration_min": 875,
+          "segs": [
+            {
+              "n": "LA 1301",
+              "a": "LATAM",
+              "from": "ASU",
+              "to": "GRU",
+              "dep": "2027-02-01 19:00",
+              "arr": "2027-02-01 21:15"
+            },
+            {
+              "n": "LA 716",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "MAD",
+              "dep": "2027-02-01 23:35",
+              "arr": "2027-02-02 13:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 140,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        }
+      ]
+    },
+    {
+      "id": "F20261231-CF-MAD-RES",
+      "label": "Madrid → Resistencia (combinación)",
+      "origin": "MAD",
+      "dest": "RES",
+      "date": "2026-12-31",
+      "day": "2026-12-28",
+      "price_eur": 715.0,
+      "cheapest": {
+        "price_eur": 715.0,
+        "stops": 1,
+        "duration_min": 1550,
+        "airlines": [
+          "Aerolíneas Argentinas"
+        ],
+        "dep": "2026-12-31 19:05",
+        "arr": "2027-01-01 16:55"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI2LTEyLTMxagcIARIDTUFEcgcIARIDUkVTQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-MAD-RES",
+      "off": -3,
+      "options": [
+        {
+          "id": "AR1133|AR1742",
+          "price_eur": 715.0,
+          "stops": 1,
+          "duration_min": 1550,
+          "segs": [
+            {
+              "n": "AR 1133",
+              "a": "Aerolíneas Argentinas",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2026-12-31 19:05",
+              "arr": "2027-01-01 04:10"
+            },
+            {
+              "n": "AR 1742",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "RES",
+              "dep": "2027-01-01 15:20",
+              "arr": "2027-01-01 16:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 670,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1133|AR1740",
+          "price_eur": 900.0,
+          "stops": 1,
+          "duration_min": 2880,
+          "segs": [
+            {
+              "n": "AR 1133",
+              "a": "Aerolíneas Argentinas",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2026-12-31 19:05",
+              "arr": "2027-01-01 04:10"
+            },
+            {
+              "n": "AR 1740",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "RES",
+              "dep": "2027-01-02 13:30",
+              "arr": "2027-01-02 15:05"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 2000,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "ET741|ET506|ET506|AR1740",
+          "price_eur": 918.0,
+          "stops": 3,
+          "duration_min": 2740,
+          "segs": [
+            {
+              "n": "ET 741",
+              "a": "Ethiopian",
+              "from": "MAD",
+              "to": "ADD",
+              "dep": "2026-12-31 21:25",
+              "arr": "2027-01-01 06:15"
+            },
+            {
+              "n": "ET 506",
+              "a": "Ethiopian",
+              "from": "ADD",
+              "to": "GRU",
+              "dep": "2027-01-01 09:40",
+              "arr": "2027-01-01 16:00"
+            },
+            {
+              "n": "ET 506",
+              "a": "Ethiopian",
+              "from": "GRU",
+              "to": "EZE",
+              "dep": "2027-01-01 17:00",
+              "arr": "2027-01-01 19:55"
+            },
+            {
+              "n": "AR 1740",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "RES",
+              "dep": "2027-01-02 13:30",
+              "arr": "2027-01-02 15:05"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "ADD",
+              "min": 205,
+              "night": false
+            },
+            {
+              "id": "GRU",
+              "min": 60,
+              "night": false
+            },
+            {
+              "id": "EZE",
+              "min": 1055,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "UX41|AR1744",
+          "price_eur": 985.0,
+          "stops": 1,
+          "duration_min": 1490,
+          "segs": [
+            {
+              "n": "UX 41",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2026-12-31 23:55",
+              "arr": "2027-01-01 08:50"
+            },
+            {
+              "n": "AR 1744",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "RES",
+              "dep": "2027-01-01 19:10",
+              "arr": "2027-01-01 20:45"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 620,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
+    },
+    {
+      "id": "F20270106-CF-MAD-RES",
+      "label": "Madrid → Resistencia (combinación)",
+      "origin": "MAD",
+      "dest": "RES",
+      "date": "2027-01-06",
+      "day": "2026-12-28",
+      "price_eur": 845.0,
+      "cheapest": {
+        "price_eur": 845.0,
+        "stops": 1,
+        "duration_min": 2400,
+        "airlines": [
+          "Aerolíneas Argentinas"
+        ],
+        "dep": "2027-01-06 19:05",
+        "arr": "2027-01-08 07:05"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTA2agcIARIDTUFEcgcIARIDUkVTQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-MAD-RES",
+      "off": 3,
+      "options": [
+        {
+          "id": "AR1133|AR1736",
+          "price_eur": 845.0,
+          "stops": 1,
+          "duration_min": 2400,
+          "segs": [
+            {
+              "n": "AR 1133",
+              "a": "Aerolíneas Argentinas",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-06 19:05",
+              "arr": "2027-01-07 04:10"
+            },
+            {
+              "n": "AR 1736",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "RES",
+              "dep": "2027-01-08 05:30",
+              "arr": "2027-01-08 07:05"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 1520,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1133|AR1744",
+          "price_eur": 901.0,
+          "stops": 1,
+          "duration_min": 1755,
+          "segs": [
+            {
+              "n": "AR 1133",
+              "a": "Aerolíneas Argentinas",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-06 19:05",
+              "arr": "2027-01-07 04:10"
+            },
+            {
+              "n": "AR 1744",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "RES",
+              "dep": "2027-01-07 18:45",
+              "arr": "2027-01-07 20:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 875,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "UX41|AR1736",
+          "price_eur": 985.0,
+          "stops": 1,
+          "duration_min": 2110,
+          "segs": [
+            {
+              "n": "UX 41",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-06 23:55",
+              "arr": "2027-01-07 08:50"
+            },
+            {
+              "n": "AR 1736",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "RES",
+              "dep": "2027-01-08 05:30",
+              "arr": "2027-01-08 07:05"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 1240,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AV47|AV115|AR1287|AR1736",
+          "price_eur": 1040.0,
+          "stops": 3,
+          "duration_min": 2050,
+          "segs": [
+            {
+              "n": "AV 47",
+              "a": "Avianca",
+              "from": "MAD",
+              "to": "BOG",
+              "dep": "2027-01-06 01:25",
+              "arr": "2027-01-06 05:50"
+            },
+            {
+              "n": "AV 115",
+              "a": "Avianca",
+              "from": "BOG",
+              "to": "SCL",
+              "dep": "2027-01-06 07:10",
+              "arr": "2027-01-06 15:10"
+            },
+            {
+              "n": "AR 1287",
+              "a": "Aerolíneas Argentinas",
+              "from": "SCL",
+              "to": "AEP",
+              "dep": "2027-01-06 21:50",
+              "arr": "2027-01-06 23:55"
+            },
+            {
+              "n": "AR 1736",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "RES",
+              "dep": "2027-01-07 06:00",
+              "arr": "2027-01-07 07:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "BOG",
+              "min": 80,
+              "night": false
+            },
+            {
+              "id": "SCL",
+              "min": 400,
+              "night": false
+            },
+            {
+              "id": "AEP",
+              "min": 365,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
+    },
+    {
+      "id": "F20270127-CF-RES-MAD",
+      "label": "Resistencia → Madrid (combinación)",
+      "origin": "RES",
+      "dest": "MAD",
+      "date": "2027-01-27",
+      "day": "2026-12-28",
+      "price_eur": 1265.0,
+      "cheapest": {
+        "price_eur": 1265.0,
+        "stops": 1,
+        "duration_min": 2520,
+        "airlines": [
+          "Aerolíneas Argentinas"
+        ],
+        "dep": "2027-01-27 09:20",
+        "arr": "2027-01-29 07:20"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTI3agcIARIDUkVTcgcIARIDTUFEQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-RES-MAD",
+      "off": -3,
+      "options": [
+        {
+          "id": "AR1737|AR1134",
+          "price_eur": 1265.0,
+          "stops": 1,
+          "duration_min": 2520,
+          "segs": [
+            {
+              "n": "AR 1737",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "EZE",
+              "dep": "2027-01-27 09:20",
+              "arr": "2027-01-27 10:50"
+            },
+            {
+              "n": "AR 1134",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-01-28 15:05",
+              "arr": "2027-01-29 07:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 1695,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1745|AR1134",
+          "price_eur": 1451.0,
+          "stops": 1,
+          "duration_min": 1880,
+          "segs": [
+            {
+              "n": "AR 1745",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-01-27 20:00",
+              "arr": "2027-01-27 21:30"
+            },
+            {
+              "n": "AR 1134",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-01-28 15:05",
+              "arr": "2027-01-29 07:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 1055,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1737|AR1132",
+          "price_eur": 1460.0,
+          "stops": 1,
+          "duration_min": 1610,
+          "segs": [
+            {
+              "n": "AR 1737",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "EZE",
+              "dep": "2027-01-27 09:20",
+              "arr": "2027-01-27 10:50"
+            },
+            {
+              "n": "AR 1132",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-01-27 23:55",
+              "arr": "2027-01-28 16:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 785,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1737|AV692|AV46",
+          "price_eur": 1562.0,
+          "stops": 2,
+          "duration_min": 2045,
+          "segs": [
+            {
+              "n": "AR 1737",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "EZE",
+              "dep": "2027-01-27 09:20",
+              "arr": "2027-01-27 10:50"
+            },
+            {
+              "n": "AV 692",
+              "a": "Avianca",
+              "from": "EZE",
+              "to": "BOG",
+              "dep": "2027-01-27 16:50",
+              "arr": "2027-01-27 21:30"
+            },
+            {
+              "n": "AV 46",
+              "a": "Avianca",
+              "from": "BOG",
+              "to": "MAD",
+              "dep": "2027-01-28 07:50",
+              "arr": "2027-01-28 23:25"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 360,
+              "night": false
+            },
+            {
+              "id": "BOG",
+              "min": 620,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
+    },
+    {
+      "id": "F20270202-CF-RES-MAD",
+      "label": "Resistencia → Madrid (combinación)",
+      "origin": "RES",
+      "dest": "MAD",
+      "date": "2027-02-02",
+      "day": "2026-12-28",
+      "price_eur": 1334.0,
+      "cheapest": {
+        "price_eur": 1334.0,
+        "stops": 2,
+        "duration_min": 2885,
+        "airlines": [
+          "Aerolíneas Argentinas",
+          "Avianca"
+        ],
+        "dep": "2027-02-02 09:20",
+        "arr": "2027-02-04 13:25"
+      },
+      "level": null,
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAyLTAyagcIARIDUkVTcgcIARIDTUFEQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-RES-MAD",
+      "off": 3,
+      "options": [
+        {
+          "id": "AR1737|AV154|AV10",
+          "price_eur": 1334.0,
+          "stops": 2,
+          "duration_min": 2885,
+          "segs": [
+            {
+              "n": "AR 1737",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-02-02 09:20",
+              "arr": "2027-02-02 10:50"
+            },
+            {
+              "n": "AV 154",
+              "a": "Avianca",
+              "from": "AEP",
+              "to": "BOG",
+              "dep": "2027-02-03 07:05",
+              "arr": "2027-02-03 11:30"
+            },
+            {
+              "n": "AV 10",
+              "a": "Avianca",
+              "from": "BOG",
+              "to": "MAD",
+              "dep": "2027-02-03 21:50",
+              "arr": "2027-02-04 13:25"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 1215,
+              "night": false
+            },
+            {
+              "id": "BOG",
+              "min": 620,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1737|AR1132",
+          "price_eur": 1349.0,
+          "stops": 1,
+          "duration_min": 1610,
+          "segs": [
+            {
+              "n": "AR 1737",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-02-02 09:20",
+              "arr": "2027-02-02 10:50"
+            },
+            {
+              "n": "AR 1132",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-02-02 23:55",
+              "arr": "2027-02-03 16:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 785,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1745|AR1132",
+          "price_eur": 1356.0,
+          "stops": 1,
+          "duration_min": 2390,
+          "segs": [
+            {
+              "n": "AR 1745",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-02-02 20:20",
+              "arr": "2027-02-02 21:50"
+            },
+            {
+              "n": "AR 1132",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-02-03 23:55",
+              "arr": "2027-02-04 16:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 1565,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1737|AV154|AV182",
+          "price_eur": 1789.0,
+          "stops": 2,
+          "duration_min": 2570,
+          "segs": [
+            {
+              "n": "AR 1737",
+              "a": "Aerolíneas Argentinas",
+              "from": "RES",
+              "to": "AEP",
+              "dep": "2027-02-02 09:20",
+              "arr": "2027-02-02 10:50"
+            },
+            {
+              "n": "AV 154",
+              "a": "Avianca",
+              "from": "AEP",
+              "to": "BOG",
+              "dep": "2027-02-03 07:05",
+              "arr": "2027-02-03 11:30"
+            },
+            {
+              "n": "AV 182",
+              "a": "Avianca",
+              "from": "BOG",
+              "to": "MAD",
+              "dep": "2027-02-03 16:35",
+              "arr": "2027-02-04 08:10"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 1215,
+              "night": false
+            },
+            {
+              "id": "BOG",
+              "min": 305,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
+    },
+    {
+      "id": "F20261231-CF-MAD-ASU",
+      "label": "Madrid → Asunción (combinación)",
+      "origin": "MAD",
+      "dest": "ASU",
+      "date": "2026-12-31",
+      "day": "2026-12-28",
+      "price_eur": 780.0,
+      "cheapest": {
+        "price_eur": 780.0,
+        "stops": 1,
+        "duration_min": 1055,
+        "airlines": [
+          "LATAM"
+        ],
+        "dep": "2026-12-31 22:45",
+        "arr": "2027-01-01 12:20"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI2LTEyLTMxagcIARIDTUFEcgcIARIDQVNVQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-MAD-ASU",
+      "off": -3,
+      "options": [
+        {
+          "id": "LA8065|LA1304",
+          "price_eur": 780.0,
+          "stops": 1,
+          "duration_min": 1055,
+          "segs": [
+            {
+              "n": "LA 8065",
+              "a": "LATAM",
+              "from": "MAD",
+              "to": "GRU",
+              "dep": "2026-12-31 22:45",
+              "arr": "2027-01-01 05:20"
+            },
+            {
+              "n": "LA 1304",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-01 10:15",
+              "arr": "2027-01-01 12:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 295,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "LA8065|LA1300",
+          "price_eur": 785.0,
+          "stops": 1,
+          "duration_min": 950,
+          "segs": [
+            {
+              "n": "LA 8065",
+              "a": "LATAM",
+              "from": "MAD",
+              "to": "GRU",
+              "dep": "2026-12-31 22:45",
+              "arr": "2027-01-01 05:20"
+            },
+            {
+              "n": "LA 1300",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-01 08:25",
+              "arr": "2027-01-01 10:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 185,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "IB267|LA1300",
+          "price_eur": 836.0,
+          "stops": 1,
+          "duration_min": 880,
+          "segs": [
+            {
+              "n": "IB 267",
+              "a": "Iberia",
+              "from": "MAD",
+              "to": "GRU",
+              "dep": "2026-12-31 23:55",
+              "arr": "2027-01-01 07:05"
+            },
+            {
+              "n": "LA 1300",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-01 08:25",
+              "arr": "2027-01-01 10:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 80,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "IB271|LA1302",
+          "price_eur": 836.0,
+          "stops": 1,
+          "duration_min": 1055,
+          "segs": [
+            {
+              "n": "IB 271",
+              "a": "Iberia",
+              "from": "MAD",
+              "to": "GRU",
+              "dep": "2026-12-31 11:50",
+              "arr": "2026-12-31 19:00"
+            },
+            {
+              "n": "LA 1302",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2026-12-31 23:15",
+              "arr": "2027-01-01 01:25"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 255,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        }
+      ]
+    },
+    {
+      "id": "F20270106-CF-MAD-ASU",
+      "label": "Madrid → Asunción (combinación)",
+      "origin": "MAD",
+      "dest": "ASU",
+      "date": "2027-01-06",
+      "day": "2026-12-28",
+      "price_eur": 713.0,
+      "cheapest": {
+        "price_eur": 713.0,
+        "stops": 0,
+        "duration_min": 705,
+        "airlines": [
+          "Air Europa"
+        ],
+        "dep": "2027-01-06 23:45",
+        "arr": "2027-01-07 07:30"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTA2agcIARIDTUFEcgcIARIDQVNVQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-MAD-ASU",
+      "off": 3,
+      "options": [
+        {
+          "id": "UX23",
+          "price_eur": 713.0,
+          "stops": 0,
+          "duration_min": 705,
+          "segs": [
+            {
+              "n": "UX 23",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "ASU",
+              "dep": "2027-01-06 23:45",
+              "arr": "2027-01-07 07:30"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "LA707|LA450",
+          "price_eur": 799.0,
+          "stops": 1,
+          "duration_min": 1683,
+          "segs": [
+            {
+              "n": "LA 707",
+              "a": "LATAM",
+              "from": "MAD",
+              "to": "SCL",
+              "dep": "2027-01-06 11:05",
+              "arr": "2027-01-06 20:45"
+            },
+            {
+              "n": "LA 450",
+              "a": "LATAM",
+              "from": "SCL",
+              "to": "ASU",
+              "dep": "2027-01-07 08:30",
+              "arr": "2027-01-07 11:08"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "SCL",
+              "min": 705,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1133|AR1340",
+          "price_eur": 887.0,
+          "stops": 1,
+          "duration_min": 2495,
+          "segs": [
+            {
+              "n": "AR 1133",
+              "a": "Aerolíneas Argentinas",
+              "from": "MAD",
+              "to": "EZE",
+              "dep": "2027-01-06 19:05",
+              "arr": "2027-01-07 04:10"
+            },
+            {
+              "n": "AR 1340",
+              "a": "Aerolíneas Argentinas",
+              "from": "AEP",
+              "to": "ASU",
+              "dep": "2027-01-08 06:45",
+              "arr": "2027-01-08 08:40"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "EZE",
+              "min": 1595,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "UX57|G37480",
+          "price_eur": 915.0,
+          "stops": 1,
+          "duration_min": 995,
+          "segs": [
+            {
+              "n": "UX 57",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "GRU",
+              "dep": "2027-01-06 23:55",
+              "arr": "2027-01-07 06:30"
+            },
+            {
+              "n": "G3 7480",
+              "a": "Gol",
+              "from": "GRU",
+              "to": "ASU",
+              "dep": "2027-01-07 10:15",
+              "arr": "2027-01-07 12:30"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 225,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        }
+      ]
+    },
+    {
+      "id": "F20270127-CF-ASU-MAD",
+      "label": "Asunción → Madrid (combinación)",
+      "origin": "ASU",
+      "dest": "MAD",
+      "date": "2027-01-27",
+      "day": "2026-12-28",
+      "price_eur": 886.0,
+      "cheapest": {
+        "price_eur": 886.0,
+        "stops": 1,
+        "duration_min": 1225,
+        "airlines": [
+          "LATAM"
+        ],
+        "dep": "2027-01-27 13:15",
+        "arr": "2027-01-28 13:40"
+      },
+      "level": null,
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTI3agcIARIDQVNVcgcIARIDTUFEQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-ASU-MAD",
+      "off": -3,
+      "options": [
+        {
+          "id": "LA8015|LA8066",
+          "price_eur": 886.0,
+          "stops": 1,
+          "duration_min": 1225,
+          "segs": [
+            {
+              "n": "LA 8015",
+              "a": "LATAM",
+              "from": "ASU",
+              "to": "GRU",
+              "dep": "2027-01-27 13:15",
+              "arr": "2027-01-27 15:25"
+            },
+            {
+              "n": "LA 8066",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "MAD",
+              "dep": "2027-01-27 23:35",
+              "arr": "2027-01-28 13:40"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 490,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AR1341|AR1134",
+          "price_eur": 929.0,
+          "stops": 1,
+          "duration_min": 2495,
+          "segs": [
+            {
+              "n": "AR 1341",
+              "a": "Aerolíneas Argentinas",
+              "from": "ASU",
+              "to": "AEP",
+              "dep": "2027-01-27 09:45",
+              "arr": "2027-01-27 11:40"
+            },
+            {
+              "n": "AR 1134",
+              "a": "Aerolíneas Argentinas",
+              "from": "EZE",
+              "to": "MAD",
+              "dep": "2027-01-28 15:05",
+              "arr": "2027-01-29 07:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "AEP",
+              "min": 1645,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "LA1301|LA8132|IB590",
+          "price_eur": 956.0,
+          "stops": 2,
+          "duration_min": 2845,
+          "segs": [
+            {
+              "n": "LA 1301",
+              "a": "LATAM",
+              "from": "ASU",
+              "to": "GRU",
+              "dep": "2027-01-27 17:30",
+              "arr": "2027-01-27 19:40"
+            },
+            {
+              "n": "LA 8132",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "CDG",
+              "dep": "2027-01-28 18:20",
+              "arr": "2027-01-29 09:45"
+            },
+            {
+              "n": "IB 590",
+              "a": "Iberia",
+              "from": "CDG",
+              "to": "MAD",
+              "dep": "2027-01-29 18:45",
+              "arr": "2027-01-29 20:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 1360,
+              "night": false
+            },
+            {
+              "id": "CDG",
+              "min": 540,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "UX24",
+          "price_eur": 1001.0,
+          "stops": 0,
+          "duration_min": 660,
+          "segs": [
+            {
+              "n": "UX 24",
+              "a": "Air Europa",
+              "from": "ASU",
+              "to": "MAD",
+              "dep": "2027-01-27 13:50",
+              "arr": "2027-01-28 04:50"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        }
+      ]
+    },
+    {
+      "id": "F20270202-CF-ASU-MAD",
+      "label": "Asunción → Madrid (combinación)",
+      "origin": "ASU",
+      "dest": "MAD",
+      "date": "2027-02-02",
+      "day": "2026-12-28",
+      "price_eur": 789.0,
+      "cheapest": {
+        "price_eur": 789.0,
+        "stops": 0,
+        "duration_min": 660,
+        "airlines": [
+          "Air Europa"
+        ],
+        "dep": "2027-02-02 13:50",
+        "arr": "2027-02-03 04:50"
+      },
+      "level": "high",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAyLTAyagcIARIDQVNVcgcIARIDTUFEQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-ASU-MAD",
+      "off": 3,
+      "options": [
+        {
+          "id": "UX24",
+          "price_eur": 789.0,
+          "stops": 0,
+          "duration_min": 660,
+          "segs": [
+            {
+              "n": "UX 24",
+              "a": "Air Europa",
+              "from": "ASU",
+              "to": "MAD",
+              "dep": "2027-02-02 13:50",
+              "arr": "2027-02-03 04:50"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "CM296|UA727|UA51",
+          "price_eur": 860.0,
+          "stops": 2,
+          "duration_min": 1527,
+          "segs": [
+            {
+              "n": "CM 296",
+              "a": "COPA",
+              "from": "ASU",
+              "to": "PTY",
+              "dep": "2027-02-02 04:03",
+              "arr": "2027-02-02 08:10"
+            },
+            {
+              "n": "UA 727",
+              "a": "United",
+              "from": "PTY",
+              "to": "EWR",
+              "dep": "2027-02-02 10:00",
+              "arr": "2027-02-02 15:16"
+            },
+            {
+              "n": "UA 51",
+              "a": "United",
+              "from": "EWR",
+              "to": "MAD",
+              "dep": "2027-02-02 20:00",
+              "arr": "2027-02-03 09:30"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "PTY",
+              "min": 110,
+              "night": false
+            },
+            {
+              "id": "EWR",
+              "min": 284,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "LA1301|LA716",
+          "price_eur": 887.0,
+          "stops": 1,
+          "duration_min": 875,
+          "segs": [
+            {
+              "n": "LA 1301",
+              "a": "LATAM",
+              "from": "ASU",
+              "to": "GRU",
+              "dep": "2027-02-02 19:00",
+              "arr": "2027-02-02 21:05"
+            },
+            {
+              "n": "LA 716",
+              "a": "LATAM",
+              "from": "GRU",
+              "to": "MAD",
+              "dep": "2027-02-02 23:35",
+              "arr": "2027-02-03 13:35"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "GRU",
+              "min": 150,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "OB793|OB776",
+          "price_eur": 945.0,
+          "stops": 1,
+          "duration_min": 1195,
+          "segs": [
+            {
+              "n": "OB 793",
+              "a": "BoA",
+              "from": "ASU",
+              "to": "VVI",
+              "dep": "2027-02-02 12:20",
+              "arr": "2027-02-02 13:00"
+            },
+            {
+              "n": "OB 776",
+              "a": "BoA",
+              "from": "VVI",
+              "to": "MAD",
+              "dep": "2027-02-02 20:30",
+              "arr": "2027-02-03 12:15"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "VVI",
+              "min": 450,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
     }
   ],
   "extra": [
@@ -18882,7 +23045,7 @@
   ],
   "live_meta": {
     "month": "2026-12",
-    "used": 149,
+    "used": 173,
     "cap": 200,
     "enabled": true,
     "flex_used": 76,
