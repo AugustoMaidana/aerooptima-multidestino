@@ -64,5 +64,21 @@
     "dest": "BCN",
     "date": "2027-01-30",
     "label": "Madrid → Barcelona"
+  },
+  {
+    "id": "MAD-COR",
+    "origin": "MAD",
+    "dest": "COR",
+    "date": "2027-01-03",
+    "label": "Madrid → Córdoba (Argentina) · Air Europa",
+    "airline": "UX"
+  },
+  {
+    "id": "COR-MAD",
+    "origin": "COR",
+    "dest": "MAD",
+    "date": "2027-01-30",
+    "label": "Córdoba (Argentina) → Madrid · Air Europa",
+    "airline": "UX"
   }
 ]

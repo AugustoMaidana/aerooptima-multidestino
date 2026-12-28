@@ -10,6 +10,13 @@ IATA = re.compile(r"^[A-Z]{3}$")
 ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
+def tracker_flex_cap():
+    import sys
+    sys.path.insert(0, str(ROOT))
+    import tracker
+    return tracker.FLEX_MONTHLY_CAP
+
+
 class DataFiles(unittest.TestCase):
     def test_monitor_routes_esquema(self):
         data = json.loads((ROOT / "monitor_routes.json").read_text(encoding="utf-8"))
@@ -28,10 +35,11 @@ class DataFiles(unittest.TestCase):
 
     def test_monitor_extra_esquema_y_cuota(self):
         data = json.loads((ROOT / "monitor_extra.json").read_text(encoding="utf-8"))
-        self.assertTrue(0 < len(data) <= 10)
+        self.assertTrue(0 < len(data) <= 12)
+        self.assertLessEqual(60 + 20 + len(data) * 3 + tracker_flex_cap(), 200, "la cuota mensual no cabe")
         self.assertEqual(len({x["id"] for x in data}), len(data))
         for x in data:
-            self.assertEqual(set(x) - {"label", "ret"}, {"id", "origin", "dest", "date"})
+            self.assertEqual(set(x) - {"label", "ret", "airline"}, {"id", "origin", "dest", "date"})
             self.assertRegex(x["origin"], IATA); self.assertRegex(x["dest"], IATA)
             if "ret" in x:
                 self.assertGreater(x["ret"], x["date"])

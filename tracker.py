@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.29.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.30.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -47,7 +47,7 @@ FLEX_NEAR_DAYS = 14           # si la fecha está a ≤ 14 días, los precios ca
 FLEX_NEAR_EVERY = 3
 FLEX_NEAR_RUN_CAP = 12
 FLEX_RUN_CAP = 6              # búsquedas de fechas cercanas por ejecución (el escaneo se reparte en varias)
-FLEX_MONTHLY_CAP = _int_env("SERPAPI_FLEX_CAP", 85, 0, 250)   # tope mensual SOLO para fechas cercanas (dentro del tope total)
+FLEX_MONTHLY_CAP = _int_env("SERPAPI_FLEX_CAP", 75, 0, 250)   # tope mensual SOLO para fechas cercanas (dentro del tope total)
 MIN_SAMPLES = 5  # mediciones minimas para calcular el percentil 20
 DB_PATH = "flights_history.db"
 JSON_PATH = "data/prices.json"
@@ -738,6 +738,8 @@ def extra_watch(extras, today):
         w = {"id": ("X-" + r["id"])[:40], "origin": r["origin"], "dest": r["dest"], "date": r["date"], "label": r["label"]}
         if r.get("ret"):
             w["ret"] = r["ret"]
+        if r.get("airline"):
+            w["inc"] = r["airline"]         # solo esa aerolínea (include_airlines de Google Flights)
         out.append(w)
     return out
 
@@ -845,6 +847,8 @@ def fetch_live(w):
     """Una búsqueda en SerpApi (Google Flights, solo ida). Devuelve (resultado o None, fatal). fatal = clave rechazada o límite (429)."""
     params = {"engine": "google_flights", "departure_id": w["origin"], "arrival_id": w["dest"], "outbound_date": w["date"], "type": "1" if w.get("ret") else "2",
               "currency": "EUR", "hl": "es", "api_key": SERPAPI_KEY}      # exactamente la consulta probada en el Playground de SerpApi
+    if w.get("inc"):
+        params["include_airlines"] = w["inc"]
     if w.get("ret"):
         params["return_date"] = w["ret"]            # ida y vuelta: el precio es el total del billete combinado
     if "stops" in w:

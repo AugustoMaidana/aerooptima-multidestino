@@ -859,7 +859,11 @@ class LiveTests(InDir):
         self.assertEqual((seen["params"]["type"], seen["params"]["return_date"]), ("1", "2027-01-30"))
         with mock.patch.object(tracker, "SERPAPI_KEY", "K"), mock.patch.object(tracker.requests, "get", side_effect=fake), contextlib.redirect_stdout(io.StringIO()):
             tracker.fetch_live(self.WATCH)
-        self.assertEqual(seen["params"]["type"], "2"); self.assertNotIn("return_date", seen["params"])
+        self.assertEqual(seen["params"]["type"], "2"); self.assertNotIn("return_date", seen["params"]); self.assertNotIn("include_airlines", seen["params"])
+        with mock.patch.object(tracker, "SERPAPI_KEY", "K"), mock.patch.object(tracker.requests, "get", side_effect=fake), contextlib.redirect_stdout(io.StringIO()):
+            tracker.fetch_live({**self.WATCH, "inc": "UX"})
+        self.assertEqual(seen["params"]["include_airlines"], "UX")
+        self.assertEqual(tracker.extra_watch([{"id": "A", "origin": "MAD", "dest": "COR", "date": "2027-01-03", "label": "x", "airline": "UX"}], "2026-12-19")[0]["inc"], "UX")
 
     def test_extra_watch_y_validacion_de_ret(self):
         with tempfile.TemporaryDirectory() as d:
