@@ -318,4 +318,12 @@ describe('Datos reales del monitor', () => {
     await ev(() => setDates('2027-01-20', '2027-01-10')); assert.equal(await ev(() => model.trip.dateOut), b.d1, 'vuelta antes de la ida: rechazada');
     await noJunk();
   });
+  test('un vuelo elegido en una alternativa no se copia a las demás si no cumple su conexión', async () => {
+    await setTrip({ ...TRIP, dest: 'EZE' }); await settle(p);
+    await ev(() => { setPlanAlt('a-direct'); const c = planCur(); c.legs.filter(l => l.leg.mode === 'flight').forEach(l => { const lv = liveFor(l.from, l.to, l.date); if (lv && lv.options.length) pickFlight(l.from, l.to, l.date, lv.options[0].id); }); });
+    await settle(p);
+    const r = await ev(() => LIST.filter(x => x.it.id !== 'a-direct').flatMap(x => x.legs.filter(l => l.pk && l.leg.filter && !optMatch(l.pk.opt, l.leg.filter, l.from, l.to)).map(l => x.it.id + ' ' + l.from + '>' + l.to)));
+    assert.deepEqual(r, [], 'alternativas con un vuelo que no cumple su conexión: ' + r.join(', '));
+    await noJunk();
+  });
 });

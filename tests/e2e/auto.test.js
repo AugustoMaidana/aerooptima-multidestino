@@ -13,9 +13,9 @@ const names = a => a.page.evaluate(() => LIST.map(x => x.it.name));
 describe('Alternativas sugeridas automáticamente', () => {
   test('genera el vuelo directo y una alternativa por cada conexión, con el precio real de esa opción', async () => {
     const a = await open(LIVE()); await setup(a);
-    const n = await names(a); assert.ok(n.includes('Vuelo directo') && n.includes('Con escala en Lisboa') && n.includes('Con escala en Madrid') && n.includes('Mía'), n.join('|'));
+    const n = await names(a); assert.ok(n.includes('Vuelo directo') && n.includes('Con escala en Lisboa') && n.some(x => /^Con escala en Madrid/.test(x)) && n.includes('Mía'), n.join('|'));
     const r = await a.page.evaluate(() => Object.fromEntries(LIST.map(x => [x.it.name, [x.legs[0].price, x.legs[x.legs.length - 1].price]])));
-    assert.deepEqual(r['Vuelo directo'], [540, 560]); assert.deepEqual(r['Con escala en Lisboa'], [600, 590]); assert.equal(r['Con escala en Madrid'][0], 650);
+    assert.deepEqual(r['Vuelo directo'], [540, 560]); assert.deepEqual(r['Con escala en Lisboa'], [600, 590]); assert.equal(r['Con escala en Madrid (solo ida)'][0], 650);
     assert.match(await a.page.locator('#autoStatus').innerText(), /4 vuelos, 1 directos/); assert.deepEqual(a.errors, []); await a.ctx.close();
   });
   test('el plan de una alternativa con escala muestra primero los vuelos de esa conexión', async () => {

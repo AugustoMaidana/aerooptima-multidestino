@@ -227,6 +227,9 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <li><b>Gráficos:</b> muestran las 8 mejores alternativas (y tu plan) con las etiquetas completas.</li></ul>
 <h3>v1.32.2 · ±3 días de las combinaciones</h3>
 <ul><li>El monitor mide ahora también los días ±1, ±2 y ±3 de los tramos largos de las combinaciones más baratas (Madrid ⇄ Resistencia y Madrid ⇄ Asunción), definidos en <code>monitor_combo_flex.json</code>. Tienen su propio tope mensual (30 búsquedas) dentro de las 200 de SerpApi, y alimentan «¿Qué día conviene volar?».</li></ul>
+<h3>v1.32.3 · cada alternativa usa sus propios vuelos</h3>
+<ul><li>Antes, el vuelo que elegías en una alternativa (p. ej. el directo) se copiaba a todas las demás, y «Con escala en Madrid» o «Con escala en Roma» acababan igual que el directo (mismo precio, mismo mapa). Ahora un vuelo elegido solo cuenta en otra alternativa si cumple su conexión.</li>
+<li>Si no hay vuelos de vuelta con esa escala, la alternativa lo dice: «(solo ida)».</li></ul>
 </section>
 
 <section id="agenda"><h2>🗓 Agenda de viajes</h2>
