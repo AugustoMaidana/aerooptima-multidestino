@@ -215,6 +215,7 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
   .leg-acc { margin-top:.5rem; } .leg-sum { display:flex; align-items:center; gap:.6rem; padding:.6rem .75rem; cursor:pointer; list-style:none; } .leg-sum::-webkit-details-marker { display:none; } .leg-sum .grow { flex:1 1 auto; min-width:0; } .leg-acc[open] > .leg-sum .chev { transform:rotate(180deg); }
   .leg-n { width:1.5rem; height:1.5rem; border-radius:9999px; background:#047857; color:#fff; display:grid; place-items:center; font-size:.75rem; font-weight:800; flex:none; }
   .plan-prog { height:.5rem; border-radius:9999px; background:#d1fae5; overflow:hidden; } .plan-prog i { display:block; height:100%; background:#10b981; transition:width .3s; } html.dark .plan-prog { background:#134e3a; }
+  .route-box { padding:.5rem .8rem; border-radius:.6rem; background:rgba(148,163,184,.12); }
   .day-leg { margin-top:.8rem; padding:.7rem; border:1px solid #e2e8f0; border-radius:.75rem; } html.dark .day-leg { border-color:#26365a; }
   .day-strip { display:grid; gap:.35rem; margin-top:.5rem; align-items:end; }
   .day-col { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:.15rem; padding:.35rem .1rem; border:1px solid transparent; border-radius:.55rem; background:transparent; color:inherit; cursor:pointer; font-size:11px; min-width:0; }
@@ -435,6 +436,7 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
     </div>
   </div>
   <div id="globeLegend" class="mt-3 flex flex-wrap gap-2"></div>
+  <div id="mapRoute" class="mt-3"></div>
   <div id="globeBox" class="mt-3 rounded-xl overflow-hidden border border-slate-200"></div>
   <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600">
     <span><span class="lg-line"></span>✈ <b>Ida</b> (continua, avión relleno)</span>
@@ -497,6 +499,6 @@ html.dark .plan-alt{background:#0f172a;border-color:#334155;color:#e2e8f0}html.d
 </main>
 <footer class="text-center text-xs text-slate-400 pb-8 px-4">AeroOptima · Los precios son orientativos (caché de Aviasales/Travelpayouts o manuales). Verifica siempre antes de comprar.<div id="verInfo" class="mt-1 opacity-80"></div></footer>
 <div id="toast" class="toast"></div>
-<script src="app.js?v=1.32.0"></script>
+<script src="app.js?v=1.32.1"></script>
 </body>
 </html>

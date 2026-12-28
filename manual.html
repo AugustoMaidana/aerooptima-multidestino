@@ -220,6 +220,11 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <li><b>📅 ¿Qué día conviene volar?</b> (bajo las alternativas): para cada vuelo del plan, una tira con el precio real de Google de cada día ±1, ±2 o ±3, en barras: azul = tu día, verde = más barato que el tuyo, rojo = más caro, con la diferencia en euros y la estrella ★ en el más barato; pulsa un día para usarlo. Abajo, la cuadrícula <b>ida × vuelta</b> (como la de «Fechas» de Google Flights) suma los dos vuelos extremos del plan; pulsa una casilla para cambiar las dos fechas a la vez.</li>
 <li>Los días sin medir salen como «—». Los ±3 días solo se miden para los 6 vuelos imprescindibles (<code>monitor_core.json</code>); el historial de 60 días de Google de cada vuelo sigue en «4 · Precios».</li>
 <li>El límite de alternativas automáticas sube de 8 a 14 para que quepan las de Madrid, Córdoba y las de 2 billetes junto a las de escala.</li></ul>
+<h3>Correcciones de la v1.32.1</h3>
+<ul><li><b>El plan sigue a la mejor alternativa:</b> antes, una alternativa quedaba «fijada» para siempre (p. ej. «Con escala en Roma», 6136 €) aunque hubiera otras mucho más baratas. Ahora solo se fija si la eliges tú con «Elegir esta alternativa y sus vuelos» (o al elegir un vuelo), y se suelta al abrir otro viaje guardado.</li>
+<li><b>Mapa:</b> debajo de los botones aparece el <b>recorrido de la opción dibujada</b> (ida y vuelta, con sus conexiones: ✈️ avión, 🚕 taxi, 🚆 tren…).</li>
+<li><b>Combinaciones de 2 billetes y «Desde Madrid»:</b> eligen el vuelo más barato <b>de hasta 1 escala y sin rodeos</b> (antes podían elegir uno de 2 escalas como Ezeiza → Río → Londres → Barcelona); por eso algunos totales suben un poco, pero son itinerarios razonables.</li>
+<li><b>Gráficos:</b> muestran las 8 mejores alternativas (y tu plan) con las etiquetas completas.</li></ul>
 </section>
 
 <section id="agenda"><h2>🗓 Agenda de viajes</h2>

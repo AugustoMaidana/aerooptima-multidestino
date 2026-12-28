@@ -124,7 +124,7 @@ describe('Datos reales del monitor', () => {
     await settle(p); await ev(() => showTab('grafo'));
     const r = await ev(() => { const pd = planDone(); const i = LIST.indexOf(pd);
       const op = [...document.querySelectorAll('#globeSvg path[stroke-opacity]')].map(e => e.getAttribute('stroke-opacity'));
-      return { ok: !!pd, btn: document.querySelector('#globeLegend .map-btn').textContent, dimmed: op.includes('0.16') || op.includes('.16'), lab: chBreak.data.labels.filter(l => l.startsWith('★')).length, alpha: chBreak.data.datasets[0].backgroundColor.filter(c => c.length === 9).length === LIST.length - 1, rad: chScatter.data.datasets.map(d => d.pointRadius), sum: document.getElementById('graphSummary').textContent, thick: [...document.querySelectorAll('#graphSvg path[stroke-width="4.5"]')].length }; });
+      return { ok: !!pd, btn: document.querySelector('#globeLegend .map-btn').textContent, dimmed: op.includes('0.16') || op.includes('.16'), lab: chBreak.data.labels.filter(l => l.startsWith('★')).length, alpha: chBreak.data.datasets[0].backgroundColor.filter(c => c.length === 9).length === chBreak.data.labels.length - 1, rad: chScatter.data.datasets.map(d => d.pointRadius), sum: document.getElementById('graphSummary').textContent, thick: [...document.querySelectorAll('#graphSvg path[stroke-width="4.5"]')].length }; });
     assert.ok(r.ok); assert.match(r.btn, /Tu plan/); assert.ok(await ev(() => new Set([...document.querySelectorAll('#globeSvg path[data-key]')].map(p => p.getAttribute('data-key').split('|')[0])).size === 1), 'el mapa dibuja solo el plan');
     assert.equal(r.lab, 1); assert.ok(r.alpha); assert.equal(r.rad.filter(x => x === 13).length, 1);
     assert.match(r.sum, /Camino de tu plan/); assert.ok(r.thick >= 3, 'el camino del plan va en verde grueso: ' + r.thick);
@@ -308,7 +308,7 @@ describe('Datos reales del monitor', () => {
   });
   test('«¿Qué día conviene volar?»: tiras de precios ±N por vuelo y cuadrícula ida × vuelta que cambia las fechas', async () => {
     await setTrip({ ...TRIP, bags: 0, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] }); await settle(p);
-    await ev(() => { state.planAltId = 'a-g-ASU'; recalc(); }); await settle(p);
+    await ev(() => { setPlanAlt('a-g-ASU'); }); await settle(p);
     const r = await ev(() => ({ strips: document.querySelectorAll('#daysBody .day-strip').length, cols: document.querySelectorAll('#daysBody .day-strip')[0].children.length, base: document.querySelectorAll('#daysBody .day-col.base').length, grid: document.querySelectorAll('#daysBody .day-grid button').length, txt: document.getElementById('daysBody').textContent }));
     assert.equal(r.strips, 3); assert.equal(r.cols, 7); assert.equal(r.base, 3); assert.ok(r.grid >= 10, r.grid); assert.doesNotMatch(r.txt, /NaN|undefined|\[object/);
     await ev(() => setDaysWin(1)); assert.equal(await ev(() => document.querySelectorAll('#daysBody .day-strip')[0].children.length), 3); await ev(() => setDaysWin(3));
