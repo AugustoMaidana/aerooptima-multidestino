@@ -46,5 +46,37 @@
     "date": "2027-01-30",
     "label": "Buenos Aires Ezeiza → Barcelona",
     "flex": 3
+  },
+  {
+    "id": "CF-BCN-GRU-01-07",
+    "origin": "BCN",
+    "dest": "GRU",
+    "date": "2027-01-07",
+    "label": "BCN → GRU (día suelto)",
+    "single": true
+  },
+  {
+    "id": "CF-BCN-GRU-01-08",
+    "origin": "BCN",
+    "dest": "GRU",
+    "date": "2027-01-08",
+    "label": "BCN → GRU (día suelto)",
+    "single": true
+  },
+  {
+    "id": "CF-BCN-GRU-01-09",
+    "origin": "BCN",
+    "dest": "GRU",
+    "date": "2027-01-09",
+    "label": "BCN → GRU (día suelto)",
+    "single": true
+  },
+  {
+    "id": "CF-GRU-BCN-01-26",
+    "origin": "GRU",
+    "dest": "BCN",
+    "date": "2027-01-26",
+    "label": "GRU → BCN (día suelto)",
+    "single": true
   }
 ]

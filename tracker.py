@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.32.5"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.32.6"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -841,17 +841,22 @@ def combo_flex_watch(today):
             raw = json.load(f)
     except (OSError, ValueError):
         return []
-    rs = []
+    rs, singles = [], []
     for x in raw if isinstance(raw, list) else []:
         try:
             d = _date.fromisoformat(x["date"]).isoformat()
+            if x.get("single") is True and re.fullmatch(r"[A-Z]{3}", x["origin"]) and re.fullmatch(r"[A-Z]{3}", x["dest"]):   # un día suelto que falta por medir
+                if d > today:
+                    singles.append({"id": ("F" + d.replace("-", "") + "-" + re.sub(r"[^A-Za-z0-9-]", "", str(x["id"])))[:40], "origin": x["origin"], "dest": x["dest"], "date": d,
+                                    "label": str(x.get("label", ""))[:60], "base": re.sub(r"[^A-Za-z0-9-]", "", str(x["id"]))[:24], "off": 0})
+                continue
             fx = max(0, min(FLEX_MAX_DAYS, int(x.get("flex", FLEX_MAX_DAYS))))
             if re.fullmatch(r"[A-Z]{3}", x["origin"]) and re.fullmatch(r"[A-Z]{3}", x["dest"]) and fx:
                 rs.append({"id": re.sub(r"[^A-Za-z0-9-]", "", str(x["id"]))[:24] or "CF", "origin": x["origin"], "dest": x["dest"], "date": d,
                            "label": str(x.get("label", ""))[:60], "flex": fx})
         except (KeyError, ValueError, TypeError):
             continue
-    return flex_watch(rs[:8], today)
+    return flex_watch(rs[:8], today) + singles[:8]
 
 
 def live_options(resp):
