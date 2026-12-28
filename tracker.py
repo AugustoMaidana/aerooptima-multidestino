@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.28.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.28.1"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -42,7 +42,7 @@ def _int_env(name, default, lo, hi):
 
 SERP_MONTHLY_CAP = _int_env("SERPAPI_MONTHLY_CAP", 200, 0, 250)   # tope mensual de búsquedas (el plan gratuito da 250)
 FLEX_MAX_DAYS = 3             # ± días alrededor de la fecha de un tramo que se miran con precio REAL (Google Flights)
-FLEX_EVERY_DAYS = 10          # cada fecha cercana se vuelve a medir como pronto a los 10 días
+FLEX_EVERY_DAYS = 7           # cada fecha cercana (a más de 14 días de la salida) se vuelve a medir como pronto a los 7 días
 FLEX_NEAR_DAYS = 14           # si la fecha está a ≤ 14 días, los precios cambian deprisa: se renuevan cada 3 días y con más búsquedas por ejecución
 FLEX_NEAR_EVERY = 3
 FLEX_NEAR_RUN_CAP = 12
