@@ -17,6 +17,13 @@ def tracker_flex_cap():
     return tracker.FLEX_MONTHLY_CAP
 
 
+def tracker_hub_cap():
+    import sys
+    sys.path.insert(0, str(ROOT))
+    import tracker
+    return tracker.HUB_MONTHLY_CAP
+
+
 class DataFiles(unittest.TestCase):
     def test_monitor_routes_esquema(self):
         data = json.loads((ROOT / "monitor_routes.json").read_text(encoding="utf-8"))
@@ -33,10 +40,19 @@ class DataFiles(unittest.TestCase):
             self.assertRegex(x["id"], r"^[A-Za-z0-9_-]{1,40}$")
             self.assertNotEqual(x["origin"], x["dest"])
 
+    def test_monitor_hubs_esquema(self):
+        import sys
+        sys.path.insert(0, str(ROOT))
+        import tracker
+        cfg = tracker.load_hubs(str(ROOT / "monitor_hubs.json"))
+        self.assertIsNotNone(cfg)
+        self.assertTrue(0 < len(cfg["hubs"]) <= 8)
+        self.assertEqual((cfg["origin"], cfg["dest"]), ("BCN", "RES"))
+
     def test_monitor_extra_esquema_y_cuota(self):
         data = json.loads((ROOT / "monitor_extra.json").read_text(encoding="utf-8"))
         self.assertTrue(0 < len(data) <= 14)
-        self.assertLessEqual(60 + 20 + len(data) * 3 + tracker_flex_cap(), 200, "la cuota mensual no cabe")
+        self.assertLessEqual(60 + 20 + len(data) * 3 + tracker_flex_cap() + tracker_hub_cap(), 200, "la cuota mensual no cabe")
         self.assertEqual(len({x["id"] for x in data}), len(data))
         for x in data:
             self.assertEqual(set(x) - {"label", "ret", "airline"}, {"id", "origin", "dest", "date"})

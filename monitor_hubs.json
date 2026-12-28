@@ -1,0 +1,21 @@
+{
+  "origin": "BCN",
+  "dest": "RES",
+  "out": "2027-01-03",
+  "back": "2027-01-30",
+  "hubs": [
+    {
+      "via": "EZE",
+      "second": "AEP"
+    },
+    {
+      "via": "GRU"
+    },
+    {
+      "via": "COR"
+    },
+    {
+      "via": "MAD"
+    }
+  ]
+}

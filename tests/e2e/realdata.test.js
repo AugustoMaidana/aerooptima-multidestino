@@ -290,4 +290,20 @@ describe('Datos reales del monitor', () => {
     for (const x of r) if (/^a-[sgm]/.test(x.id)) assert.equal(x.hidden, false, x.id + ' oculta');
     assert.ok(r.some(x => x.id === 'a-s1'), 'São Paulo primero existe');
   });
+  test('combinaciones de billetes separados por cualquier ciudad de conexión medida (hub), también con cambio de aeropuerto', async () => {
+    const find = (o, d) => REAL.live.find(x => x.origin === o && x.dest === d);
+    const clone = (x, o, d, mul = 1) => ({ ...JSON.parse(JSON.stringify(x)), id: 'H-' + o + d, origin: o, dest: d, price_eur: Math.round(x.price_eur * mul), options: x.options.map(op => ({ ...op, price_eur: Math.round(op.price_eur * mul) })) });
+    const hub = [clone(find('BCN', 'ASU'), 'BCN', 'MAD', .1), clone(find('ASU', 'BCN'), 'MAD', 'BCN', .1), clone(find('BCN', 'RES'), 'MAD', 'RES', .7), clone(find('RES', 'BCN'), 'RES', 'MAD', .7),
+      clone(find('BCN', 'ASU'), 'BCN', 'EZE', .8), clone(find('ASU', 'BCN'), 'EZE', 'BCN', .8), clone(find('BCN', 'RES'), 'AEP', 'RES', .3), clone(find('RES', 'BCN'), 'RES', 'AEP', .3)];
+    const b = await h.open({ prices: { ...REAL, hub } }); const q = b.page;
+    await q.evaluate(([t]) => { model.trip = { ...model.trip, ...t, stopovers: [] }; model.its = []; recalc(); }, [TRIP]); await settle(q);
+    const r = await q.evaluate(() => LIST.filter(x => /^a-h-/.test(x.it.id)).map(x => ({ id: x.it.id, inc: x.incomplete, name: x.it.name, flights: x.legs.filter(l => l.leg.mode === 'flight').length, taxi: x.legs.filter(l => l.leg.mode === 'taxi').length, sep: x.risk > 0, total: Math.round(x.total) })));
+    assert.deepEqual(r.map(x => x.id).sort(), ['a-h-EZE-AEP', 'a-h-MAD-MAD']);
+    for (const x of r) { assert.equal(x.inc, false, JSON.stringify(x)); assert.equal(x.flights, 4); assert.ok(x.sep); }
+    assert.equal(r.find(x => x.id === 'a-h-EZE-AEP').taxi, 2); assert.equal(r.find(x => x.id === 'a-h-MAD-MAD').taxi, 0);
+    assert.match(r.find(x => x.id === 'a-h-EZE-AEP').name, /Buenos Aires.*2 billetes.*aeropuerto/);
+    const hc = await q.evaluate(() => hubsConfig()); assert.ok(hc && hc.origin === 'BCN' && hc.dest === 'RES' && hc.hubs.length >= 1 && hc.hubs.every(x => /^[A-Z]{3}$/.test(x.via)), JSON.stringify(hc)); assert.ok(!hc.hubs.some((x, i) => x.second === undefined && hc.hubs.some(g => g.second === x.via)));
+    const vis = await q.evaluate(() => [...document.querySelectorAll('#cards article[data-alt^="a-h-"]')].map(a => a.classList.contains('hidden')));
+    assert.deepEqual(vis, [false, false]); assert.equal(await q.evaluate(() => /NaN|undefined|\[object/.test(document.body.innerText)), false); assert.deepEqual(b.errors, []); await q.close();
+  });
 });

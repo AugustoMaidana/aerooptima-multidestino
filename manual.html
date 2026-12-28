@@ -209,6 +209,11 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <h3>Barcelona ⇄ Buenos Aires directo (v1.30.1)</h3>
 <ul><li>Si pruebas como destino Buenos Aires (EZE), la app necesita el precio real de Barcelona→Buenos Aires. Ese precio <b>no se puede sacar</b> de las mediciones Barcelona→Resistencia: un billete con escala en Buenos Aires se vende por el total y no por tramos. Por eso <code>monitor_extra.json</code> mide también Barcelona→EZE (03/01) y EZE→Barcelona (30/01).</li>
 <li>Para cualquier otro destino que pruebes, aparece «Sin precio real todavía» con el botón «Copiar monitor_routes.json» (sección 4 → «Ver los precios de cada tramo»): pégalo en el archivo y lanza el monitor.</li></ul>
+<h3>Tramos cortos y billetes de varias aerolíneas (v1.31.0)</h3>
+<ul><li>Antes el monitor solo medía el tramo total (Barcelona→Resistencia). Ahora, para las ciudades de conexión de <code>monitor_hubs.json</code> (por defecto Madrid, Buenos Aires —Ezeiza y Aeroparque—, São Paulo y Córdoba), mide también los <b>tramos cortos</b>: origen→conexión, conexión→destino y, a la vuelta, destino→conexión y conexión→origen. Los que ya se miden por otro lado no se repiten.</li>
+<li>La web arma sola, con cualquier ciudad de la que tenga precio real de los dos vuelos, alternativas <b>«Vía X (2 billetes)»</b>: un billete por tramo (otra aerolínea cada vez), con espera, riesgo de conexión perdida y, si cambias de aeropuerto (Ezeiza ↔ Aeroparque), taxi. Se muestran las 3 más baratas y nunca quedan ocultas.</li>
+<li>Para otro viaje: Laboratorio → Datos y monitor → «🔀 Copiar monitor_hubs.json (conexiones)». Elige las ciudades de conexión más habituales de los vuelos reales de ese viaje; pégalo en <code>monitor_hubs.json</code>.</li>
+<li>Cuota: unas 10 búsquedas nuevas cada 14 días (tope propio de 30 al mes, <code>SERPAPI_HUB_CAP</code>); para que el total siga en ≈ 200, el tope de fechas cercanas baja a 50. Pasada la fecha de salida, esas búsquedas dejan de hacerse y la cuota queda libre.</li></ul>
 </section>
 
 <section id="agenda"><h2>🗓 Agenda de viajes</h2>

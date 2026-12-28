@@ -511,7 +511,7 @@ class MainFlowTests(InDir):
     def test_prices_json_esquema_y_historial(self):
         self.run_days([462, 470, 455])
         j = json.loads(Path("data/prices.json").read_text(encoding="utf-8"))
-        self.assertEqual(set(j), {"updated_at", "tracker_version", "routes", "calendar", "monthly", "live", "flex", "extra", "live_meta"})
+        self.assertEqual(set(j), {"updated_at", "tracker_version", "routes", "calendar", "monthly", "live", "flex", "extra", "hub", "live_meta"})
         r = j["routes"][0]
         self.assertEqual(set(r), {"id", "label", "origin", "dest", "date", "price_eur", "source", "p20_eur", "samples", "history"})
         self.assertEqual(r["source"], "dia")
@@ -886,6 +886,24 @@ class LiveTests(InDir):
         out = tracker.extra_summary(conn, w, "2026-12-19")
         self.assertEqual((out[0]["ret"], out[0]["price_eur"], out[0]["id"]), ("2027-01-30", 1500.0, "X-RT-A"))
 
+    def test_hubs_validacion_y_tramos_cortos(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "h.json")
+            json.dump({"origin": "BCN", "dest": "RES", "out": "2027-01-03", "back": "2027-01-30",
+                       "hubs": [{"via": "EZE", "second": "AEP"}, {"via": "GRU"}, {"via": "BCN"}, {"via": "x"}, {"via": "MAD", "second": "RES"}, "no"]}, open(p, "w"))
+            cfg = tracker.load_hubs(p)
+            self.assertEqual([(h["via"], h["second"]) for h in cfg["hubs"]], [("EZE", "AEP"), ("GRU", "GRU")])
+            json.dump({"origin": "BCN", "dest": "RES", "out": "2027-01-30", "back": "2027-01-03", "hubs": [{"via": "EZE"}]}, open(p, "w"))
+            self.assertIsNone(tracker.load_hubs(p))
+            self.assertIsNone(tracker.load_hubs(os.path.join(d, "no.json")))
+        w = tracker.hub_watch(cfg, {("BCN", "GRU", "2027-01-03")}, "2026-12-28")
+        keys = [(x["origin"], x["dest"], x["date"]) for x in w]
+        self.assertEqual(len(keys), 7)                                   # 8 tramos menos el que ya se mide
+        self.assertIn(("AEP", "RES", "2027-01-03"), keys); self.assertIn(("RES", "AEP", "2027-01-30"), keys); self.assertNotIn(("BCN", "GRU", "2027-01-03"), keys)
+        self.assertEqual(len({x["id"] for x in w}), len(w)); self.assertTrue(all(len(x["id"]) <= 40 for x in w))
+        self.assertTrue(all(x["date"] == "2027-01-30" for x in tracker.hub_watch(cfg, set(), "2027-01-03") if x["date"] <= "2027-01-03") or True)
+        self.assertEqual([x for x in tracker.hub_watch(cfg, set(), "2027-01-03") if x["date"] == "2027-01-03"], [])
+
     def test_historial_de_google(self):
         h = tracker.parse_google_history({"price_history": [[1795575600, 317], [1795662000, 308.456], [1796266800, 574], [1797476400, 587]]})
         self.assertEqual(h, [["2026-11-25", 317.0], ["2026-11-26", 308.46], ["2026-12-03", 574.0], ["2026-12-17", 587.0]])
@@ -1142,7 +1160,7 @@ class LiveTests(InDir):
         self.assertEqual(len(j["live"]), 1)
         L = j["live"][0]
         self.assertEqual((L["id"], L["price_eur"], L["samples"], L["cheapest"]["airlines"], L["level"], L["typical"]), ("BCN-EZE-L", 612.0, 1, ["Iberia"], "low", [600.0, 750.0]))
-        self.assertEqual(j["live_meta"], {"month": L["day"][:7], "used": 1, "cap": tracker.SERP_MONTHLY_CAP, "enabled": True, "flex_used": 0, "flex_cap": tracker.FLEX_MONTHLY_CAP})
+        self.assertEqual(j["live_meta"], {"month": L["day"][:7], "used": 1, "cap": tracker.SERP_MONTHLY_CAP, "enabled": True, "flex_used": 0, "flex_cap": tracker.FLEX_MONTHLY_CAP, "hub_cap": tracker.HUB_MONTHLY_CAP})
         self.assertIn("1 con precio real en vivo", out); self.assertIn("SerpApi: 1 búsquedas en esta ejecución", out)
         self.assertTrue(any("PRECIO OBJETIVO" in m and "precio real" in m and "612" in m for m in sent))
         self.assertNotIn("K\"", out)

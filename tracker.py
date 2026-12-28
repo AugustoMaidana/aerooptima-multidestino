@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.30.1"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.31.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -47,7 +47,7 @@ FLEX_NEAR_DAYS = 14           # si la fecha está a ≤ 14 días, los precios ca
 FLEX_NEAR_EVERY = 3
 FLEX_NEAR_RUN_CAP = 12
 FLEX_RUN_CAP = 6              # búsquedas de fechas cercanas por ejecución (el escaneo se reparte en varias)
-FLEX_MONTHLY_CAP = _int_env("SERPAPI_FLEX_CAP", 75, 0, 250)   # tope mensual SOLO para fechas cercanas (dentro del tope total)
+FLEX_MONTHLY_CAP = _int_env("SERPAPI_FLEX_CAP", 50, 0, 250)   # tope mensual SOLO para fechas cercanas (dentro del tope total)
 MIN_SAMPLES = 5  # mediciones minimas para calcular el percentil 20
 DB_PATH = "flights_history.db"
 JSON_PATH = "data/prices.json"
@@ -164,6 +164,7 @@ def init_db():
     conn.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS serp_usage (day TEXT PRIMARY KEY, n INTEGER)")
     conn.execute("CREATE TABLE IF NOT EXISTS serp_flex (day TEXT PRIMARY KEY, n INTEGER)")
+    conn.execute("CREATE TABLE IF NOT EXISTS serp_hub (day TEXT PRIMARY KEY, n INTEGER)")
     conn.execute("CREATE TABLE IF NOT EXISTS live_options (id TEXT PRIMARY KEY, day TEXT, options TEXT, url TEXT)")
     if "rdate" not in [r[1] for r in conn.execute("PRAGMA table_info(live_options)")]:
         conn.execute("ALTER TABLE live_options ADD COLUMN rdate TEXT")            # fecha de salida a la que corresponden las opciones guardadas
@@ -744,6 +745,54 @@ def extra_watch(extras, today):
     return out
 
 
+HUBS_PATH = "monitor_hubs.json"
+HUB_EVERY_DAYS = 14           # los tramos cortos (por una ciudad de conexión) se renuevan cada 14 días
+HUB_RUN_CAP = 8
+HUB_MONTHLY_CAP = _int_env("SERPAPI_HUB_CAP", 30, 0, 100)     # tope mensual propio de estas búsquedas (dentro del tope total)
+MAX_HUBS = 8
+
+
+def load_hubs(path=HUBS_PATH):
+    """monitor_hubs.json: el viaje (origen, destino, fecha de ida y de vuelta) y las ciudades de conexión a explorar. Todo se valida: acaba en búsquedas y en la web."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(d, dict):
+        return None
+    o, de, out, back = d.get("origin"), d.get("dest"), d.get("out"), d.get("back")
+    if not (isinstance(o, str) and IATA_RE.match(o) and isinstance(de, str) and IATA_RE.match(de) and o != de and valid_date(out) and valid_date(back) and back > out):
+        return None
+    hubs = []
+    for h in d.get("hubs") if isinstance(d.get("hubs"), list) else []:
+        if not isinstance(h, dict) or len(hubs) >= MAX_HUBS:
+            continue
+        via = h.get("via")
+        sec = h.get("second", via)
+        if isinstance(via, str) and IATA_RE.match(via) and isinstance(sec, str) and IATA_RE.match(sec) and via not in (o, de) and sec not in (o, de):
+            hubs.append({"via": via, "second": sec})
+    return {"origin": o, "dest": de, "out": out, "back": back, "hubs": hubs} if hubs else None
+
+
+def hub_watch(cfg, known, today):
+    """Para cada ciudad de conexión: los 4 tramos cortos (origen→conexión, conexión→destino, y a la vuelta destino→conexión, conexión→origen).
+    Los que ya se miden por otro lado (known = {(origen, destino, fecha)}) no se repiten. Con ellos la web arma combinaciones de billetes separados de varias aerolíneas."""
+    if not cfg:
+        return []
+    o, de, out, back = cfg["origin"], cfg["dest"], cfg["out"], cfg["back"]
+    legs, seen, res = [], set(known), []
+    for h in cfg["hubs"]:
+        v, sc = h["via"], h["second"]
+        legs += [(o, v, out), (sc, de, out), (de, sc, back), (v, o, back)]
+    for a, b, d in legs:
+        if d <= today or (a, b, d) in seen:
+            continue
+        seen.add((a, b, d))
+        res.append({"id": f"H-{a}-{b}-{d[5:]}", "origin": a, "dest": b, "date": d, "label": f"{a} → {b}"})
+    return res
+
+
 def auto_live_watch(routes, today):
     """Por defecto se vigilan en vivo los primeros AUTO_LIVE tramos de monitor_routes.json (sin filtro de aerolínea y con fecha futura)."""
     out, n = [], 0
@@ -945,14 +994,14 @@ def live_backoff(conn, wid, today):
     return (_date.fromisoformat(today) - _date.fromisoformat(fails[-1])).days < 3
 
 
-def run_live(conn, watch, today, every=None, run_cap=None, flex_cap=None):
+def run_live(conn, watch, today, every=None, run_cap=None, flex_cap=None, cap_table="serp_flex"):
     """Consulta en vivo los tramos vigilados que aún no se midieron hoy, respetando el tope mensual y el de la ejecución.
     Cada intento cuenta como búsqueda (también si falla), así nunca se pasa del tope. Devuelve el número de búsquedas hechas."""
     if not SERPAPI_KEY or not watch:
         return 0
     every, run_cap = every or LIVE_EVERY_DAYS, run_cap or SERP_RUN_CAP
     used, sent, t0 = serp_used(conn, today), 0, time.monotonic()
-    fused = flex_used(conn, today) if flex_cap is not None else 0
+    fused = conn.execute(f"SELECT COALESCE(SUM(n), 0) FROM {cap_table} WHERE day LIKE ?", (today[:7] + "%",)).fetchone()[0] if flex_cap is not None else 0   # cap_table es siempre una constante interna
     for w in watch:
         recent = (_date.fromisoformat(today) - timedelta(days=every - 1)).isoformat()
         orow = conn.execute("SELECT day, options, rdate FROM live_options WHERE day >= ? AND id = ?", (recent, w["id"])).fetchone()
@@ -972,7 +1021,7 @@ def run_live(conn, watch, today, every=None, run_cap=None, flex_cap=None):
         conn.execute("INSERT INTO serp_usage (day, n) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1", (today,))
         if flex_cap is not None:
             fused += 1
-            conn.execute("INSERT INTO serp_flex (day, n) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1", (today,))
+            conn.execute(f"INSERT INTO {cap_table} (day, n) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1", (today,))
         conn.commit()
         res, fatal = fetch_live(w)
         if res:
@@ -1066,6 +1115,8 @@ def main():
     fsearches += run_live(conn, far, now[:10], every=FLEX_EVERY_DAYS, run_cap=FLEX_RUN_CAP, flex_cap=FLEX_MONTHLY_CAP) if far else 0
     xwatch = extra_watch(load_routes(EXTRA_PATH, []) if os.path.isfile(EXTRA_PATH) else [], now[:10]) if SERPAPI_KEY else []
     xsearches = run_live(conn, xwatch, now[:10], every=EXTRA_EVERY_DAYS, run_cap=EXTRA_RUN_CAP) if xwatch else 0
+    hwatch = hub_watch(load_hubs() if os.path.isfile(HUBS_PATH) else None, {(w["origin"], w["dest"], w["date"]) for w in watch + xwatch}, now[:10]) if SERPAPI_KEY else []
+    hsearches = run_live(conn, hwatch, now[:10], every=HUB_EVERY_DAYS, run_cap=HUB_RUN_CAP, flex_cap=HUB_MONTHLY_CAP, cap_table="serp_hub") if hwatch else 0
     for w in watch:
         row = next(((r[0],) for r in conn.execute("SELECT price_eur, detail FROM live_prices WHERE day >= ? AND id = ? ORDER BY day DESC",
                                                    ((_date.fromisoformat(now[:10]) - timedelta(days=LIVE_EVERY_DAYS)).isoformat(), w["id"])) if row_date(r[1]) in (None, w["date"])), None)
@@ -1156,11 +1207,12 @@ def main():
         send_telegram(alert_text(new_alerts))
     live = live_summary(conn, watch, now[:10])
     flex = flex_summary(conn, flex_watch(routes_all, now[:10]), now[:10])
+    hub = extra_summary(conn, hub_watch(load_hubs() if os.path.isfile(HUBS_PATH) else None, {(w["origin"], w["dest"], w["date"]) for w in watch + extra_watch(load_routes(EXTRA_PATH, []) if os.path.isfile(EXTRA_PATH) else [], now[:10])}, now[:10]), now[:10])
     extra = extra_summary(conn, extra_watch(load_routes(EXTRA_PATH, []) if os.path.isfile(EXTRA_PATH) else [], now[:10]), now[:10])
-    live_meta = {"month": now[:7], "used": serp_used(conn, now[:10]), "cap": SERP_MONTHLY_CAP, "enabled": bool(SERPAPI_KEY), "flex_used": flex_used(conn, now[:10]), "flex_cap": FLEX_MONTHLY_CAP}
+    live_meta = {"month": now[:7], "used": serp_used(conn, now[:10]), "cap": SERP_MONTHLY_CAP, "enabled": bool(SERPAPI_KEY), "flex_used": flex_used(conn, now[:10]), "flex_cap": FLEX_MONTHLY_CAP, "hub_cap": HUB_MONTHLY_CAP}
     with open(JSON_PATH, "w", encoding="utf-8") as f:
         json.dump({"updated_at": now, "tracker_version": VERSION, "routes": latest_summary, "calendar": calendar, "monthly": monthly,
-                   "live": live, "flex": flex, "extra": extra, "live_meta": live_meta}, f, indent=2, ensure_ascii=False)
+                   "live": live, "flex": flex, "extra": extra, "hub": hub, "live_meta": live_meta}, f, indent=2, ensure_ascii=False)
 
     conn.close()
 
