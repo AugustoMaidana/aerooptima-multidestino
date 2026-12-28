@@ -80,5 +80,19 @@
     "date": "2027-01-30",
     "label": "Córdoba (Argentina) → Madrid · Air Europa",
     "airline": "UX"
+  },
+  {
+    "id": "BCN-EZE",
+    "origin": "BCN",
+    "dest": "EZE",
+    "date": "2027-01-03",
+    "label": "Barcelona → Buenos Aires Ezeiza"
+  },
+  {
+    "id": "EZE-BCN",
+    "origin": "EZE",
+    "dest": "BCN",
+    "date": "2027-01-30",
+    "label": "Buenos Aires Ezeiza → Barcelona"
   }
 ]

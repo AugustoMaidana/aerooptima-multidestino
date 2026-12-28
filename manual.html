@@ -206,6 +206,9 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <ul><li>El monitor mide Madrid→Córdoba (03/01) y Córdoba→Madrid (30/01) <b>solo con Air Europa</b>. Si ese día Air Europa no vuela, la medición sale «sin vuelos» y no hay alternativa.</li>
 <li>Con esos precios aparecen «Desde Madrid (tren) → Córdoba → Resistencia» y «Desde Madrid (avión) → Córdoba → Resistencia»: de Córdoba a Resistencia se cuenta un autobús (70 € por persona y ≈ 10 h, editable en el plan como cualquier traslado).</li>
 <li>Cuota: 2 búsquedas más cada 10 días; para que siga cabiendo en las 200 al mes el tope de fechas cercanas baja a 75.</li></ul>
+<h3>Barcelona ⇄ Buenos Aires directo (v1.30.1)</h3>
+<ul><li>Si pruebas como destino Buenos Aires (EZE), la app necesita el precio real de Barcelona→Buenos Aires. Ese precio <b>no se puede sacar</b> de las mediciones Barcelona→Resistencia: un billete con escala en Buenos Aires se vende por el total y no por tramos. Por eso <code>monitor_extra.json</code> mide también Barcelona→EZE (03/01) y EZE→Barcelona (30/01).</li>
+<li>Para cualquier otro destino que pruebes, aparece «Sin precio real todavía» con el botón «Copiar monitor_routes.json» (sección 4 → «Ver los precios de cada tramo»): pégalo en el archivo y lanza el monitor.</li></ul>
 </section>
 
 <section id="agenda"><h2>🗓 Agenda de viajes</h2>

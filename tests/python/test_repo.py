@@ -35,7 +35,7 @@ class DataFiles(unittest.TestCase):
 
     def test_monitor_extra_esquema_y_cuota(self):
         data = json.loads((ROOT / "monitor_extra.json").read_text(encoding="utf-8"))
-        self.assertTrue(0 < len(data) <= 12)
+        self.assertTrue(0 < len(data) <= 14)
         self.assertLessEqual(60 + 20 + len(data) * 3 + tracker_flex_cap(), 200, "la cuota mensual no cabe")
         self.assertEqual(len({x["id"] for x in data}), len(data))
         for x in data:
