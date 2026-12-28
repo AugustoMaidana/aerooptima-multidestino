@@ -1,0 +1,6 @@
+[
+  {"id": "CF-MAD-RES", "origin": "MAD", "dest": "RES", "date": "2027-01-03", "label": "Madrid → Resistencia (combinación)", "flex": 3},
+  {"id": "CF-RES-MAD", "origin": "RES", "dest": "MAD", "date": "2027-01-30", "label": "Resistencia → Madrid (combinación)", "flex": 3},
+  {"id": "CF-MAD-ASU", "origin": "MAD", "dest": "ASU", "date": "2027-01-03", "label": "Madrid → Asunción (combinación)", "flex": 3},
+  {"id": "CF-ASU-MAD", "origin": "ASU", "dest": "MAD", "date": "2027-01-30", "label": "Asunción → Madrid (combinación)", "flex": 3}
+]

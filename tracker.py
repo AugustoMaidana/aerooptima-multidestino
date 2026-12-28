@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.32.1"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.32.2"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -165,6 +165,7 @@ def init_db():
     conn.execute("CREATE TABLE IF NOT EXISTS serp_usage (day TEXT PRIMARY KEY, n INTEGER)")
     conn.execute("CREATE TABLE IF NOT EXISTS serp_flex (day TEXT PRIMARY KEY, n INTEGER)")
     conn.execute("CREATE TABLE IF NOT EXISTS serp_hub (day TEXT PRIMARY KEY, n INTEGER)")
+    conn.execute("CREATE TABLE IF NOT EXISTS serp_cflex (day TEXT PRIMARY KEY, n INTEGER)")
     conn.execute("CREATE TABLE IF NOT EXISTS live_options (id TEXT PRIMARY KEY, day TEXT, options TEXT, url TEXT)")
     if "rdate" not in [r[1] for r in conn.execute("PRAGMA table_info(live_options)")]:
         conn.execute("ALTER TABLE live_options ADD COLUMN rdate TEXT")            # fecha de salida a la que corresponden las opciones guardadas
@@ -827,6 +828,32 @@ def flex_watch(routes, today):
     return out
 
 
+COMBO_FLEX_PATH = "monitor_combo_flex.json"
+COMBO_FLEX_CAP = _int_env("SERPAPI_COMBO_CAP", 30, 0, 100)   # tope mensual de fechas cercanas de las combinaciones (dentro del tope total)
+
+
+def combo_flex_watch(today):
+    """Fechas cercanas (±flex) de los tramos largos de las combinaciones (monitor_combo_flex.json), p. ej. Madrid→Resistencia."""
+    if not os.path.isfile(COMBO_FLEX_PATH):
+        return []
+    try:
+        with open(COMBO_FLEX_PATH, encoding="utf-8") as f:
+            raw = json.load(f)
+    except (OSError, ValueError):
+        return []
+    rs = []
+    for x in raw if isinstance(raw, list) else []:
+        try:
+            d = _date.fromisoformat(x["date"]).isoformat()
+            fx = max(0, min(FLEX_MAX_DAYS, int(x.get("flex", FLEX_MAX_DAYS))))
+            if re.fullmatch(r"[A-Z]{3}", x["origin"]) and re.fullmatch(r"[A-Z]{3}", x["dest"]) and fx:
+                rs.append({"id": re.sub(r"[^A-Za-z0-9-]", "", str(x["id"]))[:24] or "CF", "origin": x["origin"], "dest": x["dest"], "date": d,
+                           "label": str(x.get("label", ""))[:60], "flex": fx})
+        except (KeyError, ValueError, TypeError):
+            continue
+    return flex_watch(rs[:8], today)
+
+
 def live_options(resp):
     """De la respuesta de SerpApi saca (el más barato, el más cómodo). Cómodo = como mucho 1 escala, sin escala nocturna,
     escalas de ≤ 6 h y duración ≤ 1,5 × la del vuelo más corto; es el más barato que cumple eso."""
@@ -1113,6 +1140,9 @@ def main():
     fsearches = run_live(conn, near, now[:10], every=FLEX_NEAR_EVERY, run_cap=FLEX_NEAR_RUN_CAP, flex_cap=FLEX_MONTHLY_CAP) if near else 0
     far = [w for w in fwatch if w["date"] > horizon]
     fsearches += run_live(conn, far, now[:10], every=FLEX_EVERY_DAYS, run_cap=FLEX_RUN_CAP, flex_cap=FLEX_MONTHLY_CAP) if far else 0
+    cwatch = combo_flex_watch(now[:10]) if SERPAPI_KEY else []
+    fsearches += run_live(conn, [w for w in cwatch if w["date"] <= horizon], now[:10], every=FLEX_NEAR_EVERY, run_cap=24, flex_cap=COMBO_FLEX_CAP, cap_table="serp_cflex") if cwatch else 0
+    fsearches += run_live(conn, [w for w in cwatch if w["date"] > horizon], now[:10], every=FLEX_EVERY_DAYS, run_cap=24, flex_cap=COMBO_FLEX_CAP, cap_table="serp_cflex") if cwatch else 0
     xwatch = extra_watch(load_routes(EXTRA_PATH, []) if os.path.isfile(EXTRA_PATH) else [], now[:10]) if SERPAPI_KEY else []
     xsearches = run_live(conn, xwatch, now[:10], every=EXTRA_EVERY_DAYS, run_cap=EXTRA_RUN_CAP) if xwatch else 0
     hwatch = hub_watch(load_hubs() if os.path.isfile(HUBS_PATH) else None, {(w["origin"], w["dest"], w["date"]) for w in watch + xwatch}, now[:10]) if SERPAPI_KEY else []
@@ -1206,7 +1236,7 @@ def main():
     if new_alerts:
         send_telegram(alert_text(new_alerts))
     live = live_summary(conn, watch, now[:10])
-    flex = flex_summary(conn, flex_watch(routes_all, now[:10]), now[:10])
+    flex = flex_summary(conn, flex_watch(routes_all, now[:10]) + combo_flex_watch(now[:10]), now[:10])
     hub = extra_summary(conn, hub_watch(load_hubs() if os.path.isfile(HUBS_PATH) else None, {(w["origin"], w["dest"], w["date"]) for w in watch + extra_watch(load_routes(EXTRA_PATH, []) if os.path.isfile(EXTRA_PATH) else [], now[:10])}, now[:10]), now[:10])
     extra = extra_summary(conn, extra_watch(load_routes(EXTRA_PATH, []) if os.path.isfile(EXTRA_PATH) else [], now[:10]), now[:10])
     live_meta = {"month": now[:7], "used": serp_used(conn, now[:10]), "cap": SERP_MONTHLY_CAP, "enabled": bool(SERPAPI_KEY), "flex_used": flex_used(conn, now[:10]), "flex_cap": FLEX_MONTHLY_CAP, "hub_cap": HUB_MONTHLY_CAP}
