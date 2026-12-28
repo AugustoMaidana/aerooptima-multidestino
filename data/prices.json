@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-28T14:55:25.774702+00:00",
-  "tracker_version": "1.28.1",
+  "updated_at": "2026-12-28T15:47:52.211517+00:00",
+  "tracker_version": "1.29.0",
   "routes": [
     {
       "id": "BCN-ASU",
@@ -11,7 +11,7 @@
       "price_eur": 774.0,
       "source": "vivo",
       "p20_eur": 774.0,
-      "samples": 41,
+      "samples": 42,
       "history": [
         [
           "2026-12-18",
@@ -176,6 +176,10 @@
         [
           "2026-12-28",
           774.0
+        ],
+        [
+          "2026-12-28",
+          774.0
         ]
       ]
     },
@@ -188,7 +192,7 @@
       "price_eur": 269.0,
       "source": "vivo",
       "p20_eur": 187.0,
-      "samples": 44,
+      "samples": 45,
       "history": [
         [
           "2026-12-16",
@@ -365,6 +369,10 @@
         [
           "2026-12-28",
           269.0
+        ],
+        [
+          "2026-12-28",
+          269.0
         ]
       ]
     },
@@ -376,8 +384,8 @@
       "date": "2027-01-30",
       "price_eur": 623.0,
       "source": "vivo",
-      "p20_eur": 500.6,
-      "samples": 39,
+      "p20_eur": 506.8,
+      "samples": 40,
       "history": [
         [
           "2026-12-18",
@@ -506,6 +514,10 @@
         [
           "2026-12-27",
           624.0
+        ],
+        [
+          "2026-12-28",
+          623.0
         ],
         [
           "2026-12-28",
@@ -546,7 +558,7 @@
       "price_eur": 757.0,
       "source": "vivo",
       "p20_eur": 757.0,
-      "samples": 29,
+      "samples": 30,
       "history": [
         [
           "2026-12-19",
@@ -635,6 +647,10 @@
         [
           "2026-12-27",
           825.0
+        ],
+        [
+          "2026-12-28",
+          757.0
         ],
         [
           "2026-12-28",
@@ -675,7 +691,7 @@
       "price_eur": 202.0,
       "source": "vivo",
       "p20_eur": 202.0,
-      "samples": 29,
+      "samples": 30,
       "history": [
         [
           "2026-12-19",
@@ -763,6 +779,10 @@
         ],
         [
           "2026-12-27",
+          202.0
+        ],
+        [
+          "2026-12-28",
           202.0
         ],
         [
@@ -803,8 +823,8 @@
       "date": "2027-01-30",
       "price_eur": 849.0,
       "source": "vivo",
-      "p20_eur": 840.0,
-      "samples": 30,
+      "p20_eur": 847.0,
+      "samples": 31,
       "history": [
         [
           "2026-12-19",
@@ -897,6 +917,10 @@
         [
           "2026-12-27",
           847.0
+        ],
+        [
+          "2026-12-28",
+          849.0
         ],
         [
           "2026-12-28",
@@ -937,7 +961,7 @@
       "price_eur": 616.0,
       "source": "vivo",
       "p20_eur": 554.0,
-      "samples": 33,
+      "samples": 34,
       "history": [
         [
           "2026-12-18",
@@ -1041,6 +1065,10 @@
         ],
         [
           "2026-12-27",
+          616.0
+        ],
+        [
+          "2026-12-28",
           616.0
         ],
         [
@@ -1082,7 +1110,7 @@
       "price_eur": 192.0,
       "source": "vivo",
       "p20_eur": 192.0,
-      "samples": 24,
+      "samples": 25,
       "history": [
         [
           "2026-12-19",
@@ -1150,6 +1178,10 @@
         ],
         [
           "2026-12-27",
+          192.0
+        ],
+        [
+          "2026-12-28",
           192.0
         ],
         [
@@ -1753,8 +1785,7 @@
       "dest": "BCN",
       "month": "2027-06",
       "days": {
-        "2027-06-01": 402.0,
-        "2027-06-30": 404.0
+        "2027-06-01": 402.0
       },
       "trend": [
         [
@@ -1787,7 +1818,7 @@
         ],
         [
           "2026-12-28",
-          403.0
+          402.0
         ]
       ]
     },
@@ -1905,7 +1936,8 @@
         "2027-03-02": 370.0,
         "2027-03-05": 369.0,
         "2027-03-06": 396.0,
-        "2027-03-08": 371.0
+        "2027-03-08": 371.0,
+        "2027-03-16": 368.0
       },
       "trend": [
         [
@@ -1946,7 +1978,7 @@
         ],
         [
           "2026-12-28",
-          370.5
+          370.0
         ]
       ]
     },
@@ -3172,8 +3204,8 @@
       "origin": "BCN",
       "dest": "GRU",
       "month": "2027-03",
-      "price_eur": 369.0,
-      "best_day": "2027-03-05",
+      "price_eur": 368.0,
+      "best_day": "2027-03-16",
       "p20_eur": 358.0,
       "samples": 10,
       "history": [
@@ -3215,7 +3247,7 @@
         ],
         [
           "2026-12-28",
-          369.0
+          368.0
         ]
       ]
     },
@@ -15926,11 +15958,285 @@
           "comfy": true
         }
       ]
+    },
+    {
+      "id": "X-BCN-MAD",
+      "label": "Barcelona → Madrid",
+      "origin": "BCN",
+      "dest": "MAD",
+      "date": "2027-01-03",
+      "day": "2026-12-28",
+      "price_eur": 60.0,
+      "cheapest": {
+        "price_eur": 60.0,
+        "stops": 0,
+        "duration_min": 85,
+        "airlines": [
+          "Vueling"
+        ],
+        "dep": "2027-01-03 18:35",
+        "arr": "2027-01-03 20:00"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTAzagcIARIDQkNOcgcIARIDTUFEQAFIAXABmAEC&tfu=EgIIAQ",
+      "options": [
+        {
+          "id": "VY1008",
+          "price_eur": 60.0,
+          "stops": 0,
+          "duration_min": 85,
+          "segs": [
+            {
+              "n": "VY 1008",
+              "a": "Vueling",
+              "from": "BCN",
+              "to": "MAD",
+              "dep": "2027-01-03 18:35",
+              "arr": "2027-01-03 20:00"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "V73730",
+          "price_eur": 62.0,
+          "stops": 0,
+          "duration_min": 85,
+          "segs": [
+            {
+              "n": "V7 3730",
+              "a": "Volotea",
+              "from": "BCN",
+              "to": "MAD",
+              "dep": "2027-01-03 19:05",
+              "arr": "2027-01-03 20:30"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "V73728",
+          "price_eur": 72.0,
+          "stops": 0,
+          "duration_min": 85,
+          "segs": [
+            {
+              "n": "V7 3728",
+              "a": "Volotea",
+              "from": "BCN",
+              "to": "MAD",
+              "dep": "2027-01-03 10:50",
+              "arr": "2027-01-03 12:15"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "UX7706",
+          "price_eur": 73.0,
+          "stops": 0,
+          "duration_min": 90,
+          "segs": [
+            {
+              "n": "UX 7706",
+              "a": "Air Europa",
+              "from": "BCN",
+              "to": "MAD",
+              "dep": "2027-01-03 11:50",
+              "arr": "2027-01-03 13:20"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "UX7708",
+          "price_eur": 73.0,
+          "stops": 0,
+          "duration_min": 90,
+          "segs": [
+            {
+              "n": "UX 7708",
+              "a": "Air Europa",
+              "from": "BCN",
+              "to": "MAD",
+              "dep": "2027-01-03 20:30",
+              "arr": "2027-01-03 22:00"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "IB418",
+          "price_eur": 85.0,
+          "stops": 0,
+          "duration_min": 85,
+          "segs": [
+            {
+              "n": "IB 418",
+              "a": "Iberia",
+              "from": "BCN",
+              "to": "MAD",
+              "dep": "2027-01-03 18:00",
+              "arr": "2027-01-03 19:25"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        }
+      ]
+    },
+    {
+      "id": "X-MAD-BCN",
+      "label": "Madrid → Barcelona",
+      "origin": "MAD",
+      "dest": "BCN",
+      "date": "2027-01-30",
+      "day": "2026-12-28",
+      "price_eur": 52.0,
+      "cheapest": {
+        "price_eur": 52.0,
+        "stops": 0,
+        "duration_min": 85,
+        "airlines": [
+          "Air Europa"
+        ],
+        "dep": "2027-01-30 16:40",
+        "arr": "2027-01-30 18:05"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTMwagcIARIDTUFEcgcIARIDQkNOQAFIAXABmAEC&tfu=EgIIAQ",
+      "options": [
+        {
+          "id": "UX7997",
+          "price_eur": 52.0,
+          "stops": 0,
+          "duration_min": 85,
+          "segs": [
+            {
+              "n": "UX 7997",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "BCN",
+              "dep": "2027-01-30 16:40",
+              "arr": "2027-01-30 18:05"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "IB1995",
+          "price_eur": 53.0,
+          "stops": 0,
+          "duration_min": 80,
+          "segs": [
+            {
+              "n": "IB 1995",
+              "a": "Iberia",
+              "from": "MAD",
+              "to": "BCN",
+              "dep": "2027-01-30 18:45",
+              "arr": "2027-01-30 20:05"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "VY1007",
+          "price_eur": 65.0,
+          "stops": 0,
+          "duration_min": 80,
+          "segs": [
+            {
+              "n": "VY 1007",
+              "a": "Vueling",
+              "from": "MAD",
+              "to": "BCN",
+              "dep": "2027-01-30 12:30",
+              "arr": "2027-01-30 13:50"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "V73729",
+          "price_eur": 72.0,
+          "stops": 0,
+          "duration_min": 80,
+          "segs": [
+            {
+              "n": "V7 3729",
+              "a": "Volotea",
+              "from": "MAD",
+              "to": "BCN",
+              "dep": "2027-01-30 08:50",
+              "arr": "2027-01-30 10:10"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "UX7701",
+          "price_eur": 85.0,
+          "stops": 0,
+          "duration_min": 85,
+          "segs": [
+            {
+              "n": "UX 7701",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "BCN",
+              "dep": "2027-01-30 07:30",
+              "arr": "2027-01-30 08:55"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "IB403",
+          "price_eur": 86.0,
+          "stops": 0,
+          "duration_min": 80,
+          "segs": [
+            {
+              "n": "IB 403",
+              "a": "Iberia",
+              "from": "MAD",
+              "to": "BCN",
+              "dep": "2027-01-30 07:05",
+              "arr": "2027-01-30 08:25"
+            }
+          ],
+          "layovers": [],
+          "bag": "",
+          "comfy": true
+        }
+      ]
     }
   ],
   "live_meta": {
     "month": "2026-12",
-    "used": 133,
+    "used": 135,
     "cap": 200,
     "enabled": true,
     "flex_used": 76,
