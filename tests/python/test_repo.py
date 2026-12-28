@@ -166,7 +166,7 @@ class ComboFlexTest(unittest.TestCase):
     def test_combo_flex_watch_genera_fechas_cercanas(self):
         import tracker
         w = tracker.combo_flex_watch("2026-12-28")
-        self.assertEqual(len(w), 4 * 6)                       # 4 tramos × (±1, ±2, ±3)
+        self.assertEqual(len(w), 6 * 6)                       # 6 tramos × (±1, ±2, ±3)
         self.assertTrue(all(x["id"].startswith("F") and len(x["id"]) <= 40 and x["date"] > "2026-12-28" for x in w))
         self.assertLessEqual(len({x["id"] for x in w}), len(w))
         self.assertEqual(len({x["id"] for x in w}), len(w))
