@@ -218,11 +218,12 @@ describe('Datos reales del monitor', () => {
     await setTrip({ ...TRIP, bags: 0, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] }); await settle(p);
     const r0 = await ev(() => { const g = LIST.find(x => x.it.id === 'a-g-ASU'); return { total: Math.round(g.total), inc: g.incomplete }; });
     assert.equal(r0.inc, false);
-    await ev(() => useDay('ASU', 'GRU', '2027-01-17', '2027-01-18')); await settle(p);
+    const fx = await ev(() => { const base = liveFor('ASU', 'GRU', '2027-01-17').price, it = state.flexLive.filter(x => x.origin === 'ASU' && x.dest === 'GRU' && x.options.length && x.date >= '2027-01-14' && x.date <= '2027-01-20' && x.date !== '2027-01-17').sort((a, b) => a.price - b.price)[0]; return { d: it.date, delta: Math.round((Math.min(...it.options.map(o => o.price)) - base) * 2) }; });
+    await ev(d => useDay('ASU', 'GRU', '2027-01-17', d), fx.d); await settle(p);
     const r1 = await ev(() => { const g = LIST.find(x => x.it.id === 'a-g-ASU'); return { so: model.trip.stopovers[0].date, back: model.trip.dateBack, out: model.trip.dateOut, inc: g.incomplete, total: Math.round(g.total), legs: g.legs.map(l => `${l.from}>${l.to}@${l.date}${l.est ? '!est' : ''}`) }; });
-    assert.equal(r1.so, '2027-01-18'); assert.equal(r1.back, '2027-01-30'); assert.equal(r1.out, '2027-01-03'); assert.equal(r1.inc, false, 'el precio real de la fecha cercana debe usarse: ' + r1.legs.join(' '));
-    assert.ok(r1.total < r0.total, `debe ahorrar: ${r0.total} → ${r1.total}`);
-    await ev(() => useDay('ASU', 'GRU', '2027-01-18', '2027-02-20')); assert.equal(await ev(() => model.trip.stopovers[0].date), '2027-01-18', 'fecha fuera del viaje: rechazada');
+    assert.equal(r1.so, fx.d); assert.equal(r1.back, '2027-01-30'); assert.equal(r1.out, '2027-01-03'); assert.equal(r1.inc, false, 'el precio real de la fecha cercana debe usarse: ' + r1.legs.join(' '));
+    assert.ok(Math.abs((r1.total - r0.total) - fx.delta) <= 2, `el total cambia como el precio real de la fecha: ${r0.total} → ${r1.total} (esperado ${fx.delta})`);
+    await ev(d => useDay('ASU', 'GRU', d, '2027-02-20'), fx.d); assert.equal(await ev(() => model.trip.stopovers[0].date), fx.d, 'fecha fuera del viaje: rechazada');
     await setTrip({ ...TRIP, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] }); await settle(p);
     const t0 = await ev(() => Math.round(LIST.find(x => x.it.id === 'a-g-ASU').total));
     await ev(() => applyDates()); await settle(p);
@@ -277,5 +278,12 @@ describe('Datos reales del monitor', () => {
     assert.ok(w < 4 && w >= 1, 'la rueda aleja el mapa plano: ' + w);
     await q.evaluate(() => { setView('auto'); }); assert.equal(await q.evaluate(() => GLOBE.fk), 1);
     assert.equal(await q.evaluate(() => /NaN|undefined|\[object/.test(document.body.innerText)), false); assert.deepEqual(b.errors, []); await q.close();
+  });
+  test('las alternativas con stopover, por tierra o desde Madrid nunca quedan ocultas tras «ver las restantes»', async () => {
+    await setTrip({ ...TRIP, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }, { city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'ida' }] });
+    await settle(p);
+    const r = await ev(() => LIST.map((x, k) => ({ id: x.it.id, hidden: document.querySelector(`#cards article[data-alt="${x.it.id}"]`).classList.contains('hidden') })));
+    for (const x of r) if (/^a-[sgm]/.test(x.id)) assert.equal(x.hidden, false, x.id + ' oculta');
+    assert.ok(r.some(x => x.id === 'a-s1'), 'São Paulo primero existe');
   });
 });
