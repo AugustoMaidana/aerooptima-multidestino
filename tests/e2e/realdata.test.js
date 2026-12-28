@@ -125,7 +125,7 @@ describe('Datos reales del monitor', () => {
     const r = await ev(() => { const pd = planDone(); const i = LIST.indexOf(pd);
       const op = [...document.querySelectorAll('#globeSvg path[stroke-opacity]')].map(e => e.getAttribute('stroke-opacity'));
       return { ok: !!pd, btn: document.querySelector('#globeLegend .map-btn').textContent, dimmed: op.includes('0.16') || op.includes('.16'), lab: chBreak.data.labels.filter(l => l.startsWith('★')).length, alpha: chBreak.data.datasets[0].backgroundColor.filter(c => c.length === 9).length === LIST.length - 1, rad: chScatter.data.datasets.map(d => d.pointRadius), sum: document.getElementById('graphSummary').textContent, thick: [...document.querySelectorAll('#graphSvg path[stroke-width="4.5"]')].length }; });
-    assert.ok(r.ok); assert.match(r.btn, /Tu plan/); assert.ok(r.dimmed, 'las demás alternativas deben atenuarse en el mapa');
+    assert.ok(r.ok); assert.match(r.btn, /Tu plan/); assert.ok(await ev(() => new Set([...document.querySelectorAll('#globeSvg path[data-key]')].map(p => p.getAttribute('data-key').split('|')[0])).size === 1), 'el mapa dibuja solo el plan');
     assert.equal(r.lab, 1); assert.ok(r.alpha); assert.equal(r.rad.filter(x => x === 13).length, 1);
     assert.match(r.sum, /Camino de tu plan/); assert.ok(r.thick >= 3, 'el camino del plan va en verde grueso: ' + r.thick);
     await noJunk();
@@ -195,7 +195,7 @@ describe('Datos reales del monitor', () => {
       return { names: LIST.map(x => x.it.name), a: dates(a), b: dates(b), offA: a && a.offDate, offB: b && b.offDate, nights: a && a.nights, sv: document.getElementById('savings').textContent, n: LIST.length, junk: /NaN|undefined|\[object/.test(document.body.innerText) }; });
     assert.ok(r.a, 'falta la alternativa con São Paulo primero: ' + r.names.join(' | '));
     assert.deepEqual(r.a.filter(x => x.startsWith('i')), ['i BCN>GRU 2027-01-03 f', 'i GRU>RES 2027-01-17 f']);
-    assert.equal(r.nights, 14); assert.equal(r.offA, ''); assert.ok(r.n <= 8);
+    assert.equal(r.nights, 14); assert.equal(r.offA, ''); assert.ok(r.n <= 14);
     assert.ok(r.b, 'falta Vía Asunción con São Paulo primero'); assert.deepEqual(r.b.filter(x => x.startsWith('i')), ['i BCN>GRU 2027-01-03 f', 'i GRU>ASU 2027-01-17 f', 'i ASU>RES 2027-01-17 t']);
     assert.deepEqual(r.b.filter(x => x.startsWith('v')), ['v RES>ASU 2027-01-30 t', 'v ASU>BCN 2027-01-30 f']); assert.equal(r.offB, '');
     assert.ok(!/Añadir orden inverso/.test(r.sv), 'ya está el inverso'); assert.equal(r.junk, false);
@@ -305,5 +305,17 @@ describe('Datos reales del monitor', () => {
     const hc = await q.evaluate(() => hubsConfig()); assert.ok(hc && hc.origin === 'BCN' && hc.dest === 'RES' && hc.hubs.length >= 1 && hc.hubs.every(x => /^[A-Z]{3}$/.test(x.via)), JSON.stringify(hc)); assert.ok(!hc.hubs.some((x, i) => x.second === undefined && hc.hubs.some(g => g.second === x.via)));
     const vis = await q.evaluate(() => [...document.querySelectorAll('#cards article[data-alt^="a-h-"]')].map(a => a.classList.contains('hidden')));
     assert.deepEqual(vis, [false, false]); assert.equal(await q.evaluate(() => /NaN|undefined|\[object/.test(document.body.innerText)), false); assert.deepEqual(b.errors, []); await q.close();
+  });
+  test('«¿Qué día conviene volar?»: tiras de precios ±N por vuelo y cuadrícula ida × vuelta que cambia las fechas', async () => {
+    await setTrip({ ...TRIP, bags: 0, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] }); await settle(p);
+    await ev(() => { state.planAltId = 'a-g-ASU'; recalc(); }); await settle(p);
+    const r = await ev(() => ({ strips: document.querySelectorAll('#daysBody .day-strip').length, cols: document.querySelectorAll('#daysBody .day-strip')[0].children.length, base: document.querySelectorAll('#daysBody .day-col.base').length, grid: document.querySelectorAll('#daysBody .day-grid button').length, txt: document.getElementById('daysBody').textContent }));
+    assert.equal(r.strips, 3); assert.equal(r.cols, 7); assert.equal(r.base, 3); assert.ok(r.grid >= 10, r.grid); assert.doesNotMatch(r.txt, /NaN|undefined|\[object/);
+    await ev(() => setDaysWin(1)); assert.equal(await ev(() => document.querySelectorAll('#daysBody .day-strip')[0].children.length), 3); await ev(() => setDaysWin(3));
+    const b = await ev(() => { const btn = [...document.querySelectorAll('#daysBody .day-grid button:not(:disabled)')].find(x => !x.classList.contains('cur')); const m = btn.getAttribute('onclick').match(/setDates\('([\d-]+)','([\d-]+)'\)/); btn.click(); return { d1: m[1], d2: m[2], out: model.trip.dateOut, back: model.trip.dateBack }; });
+    assert.ok(b.out === b.d1 && b.back === b.d2, JSON.stringify(b));
+    await ev(() => setDates('2027-03-01', '2027-04-01')); assert.equal(await ev(() => model.trip.dateOut), b.d1, 'fechas lejanas: rechazadas');
+    await ev(() => setDates('2027-01-20', '2027-01-10')); assert.equal(await ev(() => model.trip.dateOut), b.d1, 'vuelta antes de la ida: rechazada');
+    await noJunk();
   });
 });

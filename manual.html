@@ -214,6 +214,12 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid
 <li>La web arma sola, con cualquier ciudad de la que tenga precio real de los dos vuelos, alternativas <b>«Vía X (2 billetes)»</b>: un billete por tramo (otra aerolínea cada vez), con espera, riesgo de conexión perdida y, si cambias de aeropuerto (Ezeiza ↔ Aeroparque), taxi. Se muestran las 3 más baratas y nunca quedan ocultas.</li>
 <li>Para otro viaje: Laboratorio → Datos y monitor → «🔀 Copiar monitor_hubs.json (conexiones)». Elige las ciudades de conexión más habituales de los vuelos reales de ese viaje; pégalo en <code>monitor_hubs.json</code>.</li>
 <li>Cuota: unas 10 búsquedas nuevas cada 14 días (tope propio de 30 al mes, <code>SERPAPI_HUB_CAP</code>); para que el total siga en ≈ 200, el tope de fechas cercanas baja a 50. Pasada la fecha de salida, esas búsquedas dejan de hacerse y la cuota queda libre.</li></ul>
+<h3>Mapa más claro y herramienta «¿Qué día conviene?» (v1.32.0)</h3>
+<ul><li><b>Mapa:</b> al elegir «Tu plan» o una alternativa (Vuelo directo, Con escala en Madrid…) solo se dibuja esa opción; «☰ Todas a la vez» las dibuja todas. Solo ida / solo vuelta / ambas sigue igual.</li>
+<li>En el mapa <b>plano</b>, Europa, Américas, Asia-Pacífico y África encuadran esa región sin volver al globo (el modo elegido se respeta).</li>
+<li><b>📅 ¿Qué día conviene volar?</b> (bajo las alternativas): para cada vuelo del plan, una tira con el precio real de Google de cada día ±1, ±2 o ±3, en barras: azul = tu día, verde = más barato que el tuyo, rojo = más caro, con la diferencia en euros y la estrella ★ en el más barato; pulsa un día para usarlo. Abajo, la cuadrícula <b>ida × vuelta</b> (como la de «Fechas» de Google Flights) suma los dos vuelos extremos del plan; pulsa una casilla para cambiar las dos fechas a la vez.</li>
+<li>Los días sin medir salen como «—». Los ±3 días solo se miden para los 6 vuelos imprescindibles (<code>monitor_core.json</code>); el historial de 60 días de Google de cada vuelo sigue en «4 · Precios».</li>
+<li>El límite de alternativas automáticas sube de 8 a 14 para que quepan las de Madrid, Córdoba y las de 2 billetes junto a las de escala.</li></ul>
 </section>
 
 <section id="agenda"><h2>🗓 Agenda de viajes</h2>

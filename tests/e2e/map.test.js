@@ -10,7 +10,7 @@ const planes = () => ev(() => [...document.querySelectorAll('#globeSvg path[d^="
 
 describe('Mapa 3D', () => {
   test('se dibuja el globo con tierra, tramos e iconos', async () => {
-    await page.waitForFunction(() => GLOBE.land); await settle(page);
+    await page.waitForFunction(() => GLOBE.land); await ev(() => { GLOBE.all = true; renderGlobe(); }); await settle(page);
     assert.ok(await ev(() => document.querySelectorAll('#globeSvg path').length) > 30); assert.ok((await planes()).length >= 3);
   });
   test('TODOS los aviones tienen el mismo tamaño (scale(1)) con cualquier zoom o alternativa', async () => {
@@ -36,6 +36,7 @@ describe('Mapa 3D', () => {
     assert.ok(n.ida > 0 && n.vuelta > 0 && n.ida < n.both && n.vuelta < n.both, JSON.stringify(n)); await ev(() => setDir('both'));
   });
   test('cada tramo de vuelo visible tiene su avión; los demás medios llevan su icono', async () => {
+    await ev(() => { GLOBE.all = true; renderGlobe(); });
     const r = await ev(() => ({ planes: document.querySelectorAll('#globeSvg path[d^="M11,0"]').length, emoji: [...document.querySelectorAll('#globeSvg text')].filter(t => /🚐|🚌|🚕/.test(t.textContent)).length }));
     assert.ok(r.planes >= 8); assert.ok(r.emoji >= 1, 'el transfer PIGUI debe verse con 🚐');
   });
@@ -90,5 +91,20 @@ describe('Mapa 3D', () => {
     await page.mouse.click(pt.x, pt.y); assert.equal(await ev(() => GLOBE.pins.size), 1);
     assert.equal(await ev(() => document.querySelectorAll('#globeSvg .flt-lab').length), 1);
     await page.mouse.click(pt.x, pt.y); assert.equal(await ev(() => GLOBE.pins.size), 0);
+  });
+  test('por defecto solo se dibuja la opción elegida; «Todas a la vez» las dibuja todas; el modo plano se respeta al cambiar de región', async () => {
+    await setModel(page, { trip: trip({ origin: 'BCN', dest: 'EZE', round: true }), its: [{ id: 'm1', name: 'A', ida: { stops: [], legs: [L()] }, vuelta: { stops: [], legs: [L()] } }, { id: 'm2', name: 'B', ida: { stops: [{ city: 'MAD', kind: 'conn' }], legs: [L(), L()] }, vuelta: { stops: [], legs: [L()] } }] });
+    await ev(() => { GLOBE.all = false; GLOBE.focus = 'auto'; setMapMode('flat'); }); await settle(page);
+    const keys = () => ev(() => [...new Set([...document.querySelectorAll('#globeSvg path[data-key]')].map(p => p.getAttribute('data-key').split('|')[0]))]);
+    const one = await keys(); assert.equal(one.length, 1, one.join());
+    await ev(() => { GLOBE.focus = LIST[LIST.length - 1].it.id; renderGlobe(); }); assert.deepEqual(await keys(), [await ev(() => LIST[LIST.length - 1].it.id)]);
+    await ev(() => { GLOBE.all = true; renderGlobe(); }); assert.ok((await keys()).length > 1);
+    await ev(() => { GLOBE.all = false; GLOBE.focus = 'auto'; setView('europa'); }); await settle(page);
+    assert.equal(await ev(() => GLOBE.mode), 'flat'); assert.equal(await ev(() => document.getElementById('btnFlat').classList.contains('on')), true);
+    assert.equal(await ev(() => GLOBE.region), 'europa'); assert.ok((await ev(() => document.querySelectorAll('#globeSvg path').length)) > 3);
+    await ev(() => setView('americas')); assert.equal(await ev(() => GLOBE.region), 'americas');
+    await ev(() => setView('auto')); assert.equal(await ev(() => GLOBE.region), null); assert.equal(await ev(() => GLOBE.mode), 'flat');
+    await ev(() => { setMapMode('globe'); setView('europa'); }); assert.equal(await ev(() => GLOBE.mode), 'globe');
+    await ev(() => { GLOBE.all = true; renderGlobe(); });
   });
 });

@@ -1,4 +1,4 @@
-const APP_VERSION = '1.31.0', APP_DATE = '2026-12-19';   // súbela junto con package.json y tracker.py (un test lo comprueba)
+const APP_VERSION = '1.32.0', APP_DATE = '2026-12-19';   // súbela junto con package.json y tracker.py (un test lo comprueba)
 /* ===== Aeropuertos / ciudades: código|ciudad|país|lat|lon ===== */
 const AP_RAW = `BCN|Barcelona|España|41.30|2.08;MAD|Madrid|España|40.47|-3.56;VLC|Valencia|España|39.49|-0.48;AGP|Málaga|España|36.67|-4.50;SVQ|Sevilla|España|37.42|-5.90;BIO|Bilbao|España|43.30|-2.91;PMI|Palma de Mallorca|España|39.55|2.74;LPA|Gran Canaria|España|27.93|-15.39;TFN|Tenerife Norte|España|28.48|-16.34;IBZ|Ibiza|España|38.87|1.37;LIS|Lisboa|Portugal|38.77|-9.13;OPO|Oporto|Portugal|41.24|-8.68;LHR|Londres Heathrow|Reino Unido|51.47|-0.45;LGW|Londres Gatwick|Reino Unido|51.15|-0.18;MAN|Mánchester|Reino Unido|53.35|-2.27;EDI|Edimburgo|Reino Unido|55.95|-3.37;DUB|Dublín|Irlanda|53.43|-6.25;CDG|París|Francia|49.01|2.55;ORY|París Orly|Francia|48.72|2.38;NCE|Niza|Francia|43.66|7.22;LYS|Lyon|Francia|45.73|5.08;AMS|Ámsterdam|Países Bajos|52.31|4.76;BRU|Bruselas|Bélgica|50.90|4.48;FRA|Fráncfort|Alemania|50.03|8.57;MUC|Múnich|Alemania|48.35|11.79;BER|Berlín|Alemania|52.36|13.50;HAM|Hamburgo|Alemania|53.63|9.99;ZRH|Zúrich|Suiza|47.46|8.55;GVA|Ginebra|Suiza|46.24|6.11;VIE|Viena|Austria|48.11|16.57;PRG|Praga|Chequia|50.10|14.26;WAW|Varsovia|Polonia|52.17|20.97;BUD|Budapest|Hungría|47.44|19.26;FCO|Roma|Italia|41.80|12.24;MXP|Milán Malpensa|Italia|45.63|8.72;VCE|Venecia|Italia|45.51|12.35;NAP|Nápoles|Italia|40.89|14.29;ATH|Atenas|Grecia|37.94|23.94;IST|Estambul|Turquía|41.26|28.74;CPH|Copenhague|Dinamarca|55.62|12.66;ARN|Estocolmo|Suecia|59.65|17.92;OSL|Oslo|Noruega|60.19|11.10;HEL|Helsinki|Finlandia|60.32|24.96;KEF|Reikiavik|Islandia|63.99|-22.61;SVO|Moscú|Rusia|55.97|37.41;DXB|Dubái|EAU|25.25|55.36;AUH|Abu Dabi|EAU|24.43|54.65;DOH|Doha|Catar|25.27|51.61;TLV|Tel Aviv|Israel|32.01|34.88;CAI|El Cairo|Egipto|30.12|31.41;CMN|Casablanca|Marruecos|33.37|-7.59;RAK|Marrakech|Marruecos|31.61|-8.04;ALG|Argel|Argelia|36.69|3.22;TUN|Túnez|Túnez|36.85|10.23;DKR|Dakar|Senegal|14.74|-17.49;ACC|Acra|Ghana|5.61|-0.17;LOS|Lagos|Nigeria|6.58|3.32;ADD|Adís Abeba|Etiopía|8.98|38.80;NBO|Nairobi|Kenia|-1.32|36.93;DAR|Dar es Salaam|Tanzania|-6.88|39.20;JNB|Johannesburgo|Sudáfrica|-26.14|28.25;CPT|Ciudad del Cabo|Sudáfrica|-33.97|18.60;LAD|Luanda|Angola|-8.86|13.23;DEL|Delhi|India|28.56|77.10;BOM|Bombay|India|19.09|72.87;BLR|Bangalore|India|13.20|77.71;CMB|Colombo|Sri Lanka|7.18|79.88;BKK|Bangkok|Tailandia|13.69|100.75;HKT|Phuket|Tailandia|8.11|98.32;SIN|Singapur|Singapur|1.36|103.99;KUL|Kuala Lumpur|Malasia|2.75|101.71;CGK|Yakarta|Indonesia|-6.13|106.66;DPS|Bali|Indonesia|-8.75|115.17;MNL|Manila|Filipinas|14.51|121.02;SGN|Ho Chi Minh|Vietnam|10.82|106.65;HAN|Hanói|Vietnam|21.22|105.81;HKG|Hong Kong|China|22.31|113.91;PEK|Pekín|China|40.08|116.58;PVG|Shanghái|China|31.14|121.81;CAN|Cantón|China|23.39|113.30;TPE|Taipéi|Taiwán|25.08|121.23;ICN|Seúl|Corea del Sur|37.46|126.44;NRT|Tokio Narita|Japón|35.77|140.39;HND|Tokio Haneda|Japón|35.55|139.78;KIX|Osaka|Japón|34.43|135.24;SYD|Sídney|Australia|-33.95|151.18;MEL|Melbourne|Australia|-37.67|144.84;BNE|Brisbane|Australia|-27.38|153.12;PER|Perth|Australia|-31.94|115.97;AKL|Auckland|Nueva Zelanda|-37.01|174.79;NAN|Nadi|Fiyi|-17.76|177.44;PPT|Papeete|Polinesia Francesa|-17.56|-149.61;HNL|Honolulu|EE. UU.|21.32|-157.92;JFK|Nueva York JFK|EE. UU.|40.64|-73.78;EWR|Nueva York Newark|EE. UU.|40.69|-74.17;BOS|Boston|EE. UU.|42.36|-71.01;IAD|Washington|EE. UU.|38.95|-77.46;ATL|Atlanta|EE. UU.|33.64|-84.43;MIA|Miami|EE. UU.|25.80|-80.29;MCO|Orlando|EE. UU.|28.43|-81.31;ORD|Chicago|EE. UU.|41.98|-87.90;DFW|Dallas|EE. UU.|32.90|-97.04;IAH|Houston|EE. UU.|29.98|-95.34;DEN|Denver|EE. UU.|39.86|-104.67;LAS|Las Vegas|EE. UU.|36.08|-115.15;LAX|Los Ángeles|EE. UU.|33.94|-118.41;SFO|San Francisco|EE. UU.|37.62|-122.38;SEA|Seattle|EE. UU.|47.45|-122.31;YYZ|Toronto|Canadá|43.68|-79.63;YUL|Montreal|Canadá|45.47|-73.74;YVR|Vancouver|Canadá|49.19|-123.18;MEX|Ciudad de México|México|19.44|-99.07;CUN|Cancún|México|21.04|-86.87;GDL|Guadalajara|México|20.52|-103.31;HAV|La Habana|Cuba|22.99|-82.41;SJU|San Juan|Puerto Rico|18.44|-66.00;SDQ|Santo Domingo|Rep. Dominicana|18.43|-69.67;PUJ|Punta Cana|Rep. Dominicana|18.57|-68.36;PTY|Panamá|Panamá|9.07|-79.38;SJO|San José|Costa Rica|9.99|-84.21;GUA|Guatemala|Guatemala|14.58|-90.53;BOG|Bogotá|Colombia|4.70|-74.15;MDE|Medellín|Colombia|6.16|-75.42;CTG|Cartagena|Colombia|10.44|-75.51;UIO|Quito|Ecuador|-0.14|-78.49;GYE|Guayaquil|Ecuador|-2.16|-79.88;LIM|Lima|Perú|-12.02|-77.11;CUZ|Cusco|Perú|-13.54|-71.94;LPB|La Paz|Bolivia|-16.51|-68.19;VVI|Santa Cruz (Bolivia)|Bolivia|-17.64|-63.14;CCS|Caracas|Venezuela|10.60|-66.99;SCL|Santiago de Chile|Chile|-33.39|-70.79;PUQ|Punta Arenas|Chile|-53.00|-70.85;ASU|Asunción|Paraguay|-25.24|-57.52;MVD|Montevideo|Uruguay|-34.84|-56.03;EZE|Buenos Aires Ezeiza|Argentina|-34.82|-58.54;AEP|Buenos Aires Aeroparque|Argentina|-34.56|-58.42;COR|Córdoba|Argentina|-31.32|-64.21;MDZ|Mendoza|Argentina|-32.83|-68.80;ROS|Rosario|Argentina|-32.90|-60.78;IGR|Iguazú|Argentina|-25.74|-54.47;RES|Resistencia|Argentina|-27.45|-59.06;CNQ|Corrientes|Argentina|-27.45|-58.76;SLA|Salta|Argentina|-24.86|-65.49;TUC|Tucumán|Argentina|-26.84|-65.10;BRC|Bariloche|Argentina|-41.15|-71.16;USH|Ushuaia|Argentina|-54.84|-68.31;FTE|El Calafate|Argentina|-50.28|-72.05;GRU|São Paulo Guarulhos|Brasil|-23.43|-46.47;CGH|São Paulo Congonhas|Brasil|-23.63|-46.66;GIG|Río de Janeiro|Brasil|-22.81|-43.25;BSB|Brasilia|Brasil|-15.87|-47.92;SSA|Salvador de Bahía|Brasil|-12.91|-38.33;REC|Recife|Brasil|-8.13|-34.92;FOR|Fortaleza|Brasil|-3.78|-38.53;POA|Porto Alegre|Brasil|-29.99|-51.17;FLN|Florianópolis|Brasil|-27.67|-48.55;CWB|Curitiba|Brasil|-25.53|-49.18;IGU|Foz do Iguaçu|Brasil|-25.60|-54.49;MAO|Manaos|Brasil|-3.04|-60.05`;
 const AP = {}; AP_RAW.split(';').forEach(s => { const [c, n, p, la, lo] = s.split('|'); AP[c] = { code: c, city: n, country: p, c: [+lo, +la] }; });
@@ -337,7 +337,7 @@ function buildAutoAlts(keepN) {
   const out = [], groups = new Map();
   if (lvA && lvA.options.length) {
     lvA.options.forEach(o => { const k = hubOf(o, t.origin, t.dest); if (!k) return; const g = groups.get(k); if (!g || o.price < g.price) groups.set(k, { f: k, price: o.price, hours: o.dur ? Math.round(o.dur / 6) / 10 : 8, lays: o.lays.map(x => x.id).filter(x => AP[x]) }); });
-    const cap = Math.max(1, 8 - keepN - t.stopovers.length - groundAlts(t).length - groundAltsIda(t).length - madAlts(t).length - hubAlts(t).length);
+    const cap = Math.max(3, 12 - keepN - t.stopovers.length - groundAlts(t).length - groundAltsIda(t).length - madAlts(t).length - hubAlts(t).length);
     [...groups.values()].sort((p, q) => (p.f === 'direct' ? -1 : 0) - (q.f === 'direct' ? -1 : 0) || p.price - q.price).slice(0, cap).forEach(g => {
       const vf = lvB && lvB.options.some(o => optMatch(o, g.f, rf, rt)) ? g.f : '', hb = vf ? filtBest(rf, rt, t.dateBack, vf) : null;
       out.push(mk(g.f === 'direct' ? 'a-direct' : 'a-v-' + g.f, g.f === 'direct' ? 'Vuelo directo' : 'Con escala en ' + [g.f, ...g.lays.filter(c => metro(c) !== metro(g.f))].map(c => nm(c).split(' ').slice(0, 2).join(' ')).filter((c, i, a) => a.indexOf(c) === i).join(' y '), one(g.f, { price: g.price, hours: g.hours }), t.round ? one(vf, { price: hb ? hb.price : 250, hours: hb && hb.dur ? Math.round(hb.dur / 6) / 10 : g.hours }) : one('')));
@@ -355,7 +355,7 @@ function syncAutoAlts() {
   const keep = model.its.filter(x => !x.auto), gen = buildAutoAlts(keep.length); if (!gen.length) return false;
   const old = new Map(model.its.filter(x => x.auto).map(x => [x.id, x]));
   gen.forEach(g => { const o = old.get(g.id); if (!o) return; ['ida', 'vuelta'].forEach(d => g[d].legs.forEach((l, i) => { const ol = o[d].legs[i]; if (ol && ol.edited) { l.price = ol.price; l.edited = true; } })); });
-  const next = [...gen, ...keep].slice(0, 8);
+  const next = [...gen, ...keep].slice(0, 14);
   if (JSON.stringify(next) === JSON.stringify(model.its)) return false;
   const cur = model.its[state.sel]; model.its = next; state.sel = Math.max(0, cur ? next.findIndex(x => x.id === cur.id) : 0); return true;
 }
@@ -416,7 +416,7 @@ function recalc(skipEditor) {
     ['plan', 'legPrices', 'lpActions'].forEach(i => { const e = $(i); if (e) e.innerHTML = ''; });
     renderAutoPanel(); persist(); scheduleHeavy(); return;
   }
-  renderHeader(); renderCards(); renderPlan(); renderLegPrices(); renderAutoPanel(); renderNext(); renderSavings(); persist(); scheduleHeavy();
+  renderHeader(); renderCards(); renderPlan(); renderDays(); renderLegPrices(); renderAutoPanel(); renderNext(); renderSavings(); persist(); scheduleHeavy();
 }
 /* Lo costoso (gráficas, mapa, laboratorio) se agrupa en un único frame aunque cambies varios datos seguidos */
 let heavyQueued = false;
@@ -899,6 +899,53 @@ function flexNear(l) {
   const base = lv ? lv.price : null, best = items.filter(x => base == null || x.price < base).sort((a, b) => a.price - b.price)[0] || null;
   return { items, base, win, best, save: best && base != null ? base - best.price : 0 };
 }
+/* ===== Herramienta «¿Qué día conviene?»: precios reales de los días cercanos (±N) de cada vuelo del plan y cuadrícula ida × vuelta ===== */
+function dayPrices(l) {   // {fecha: precio más bajo medido} para ese vuelo, con su propia fecha incluida
+  const m = {}, lv = liveFor(l.from, l.to, l.date); if (lv) m[l.date] = lv.price;
+  [...state.flexLive, ...state.live, ...state.hubLive, ...state.extraLive.filter(x => !x.ret)].forEach(x => { if (x.origin === l.from && x.dest === l.to && m[x.date] == null) m[x.date] = x.price; });
+  return m;
+}
+function setDates(d1, d2) {   // cambia a la vez la ida y el regreso (cuadrícula de fechas)
+  const ISO = /^\d{4}-\d{2}-\d{2}$/, t = model.trip; if (!ISO.test(d1) || !ISO.test(d2) || d1 >= d2 || !t.round) return;
+  if (Math.abs(Date.parse(d1) - Date.parse(t.dateOut)) > 8 * 864e5 || Math.abs(Date.parse(d2) - Date.parse(t.dateBack)) > 8 * 864e5) return;
+  if (t.stopovers.some(s => s.date && (s.date < d1 || s.date > d2))) return toast('Esas fechas dejan un stopover fuera del viaje: muévelo antes');
+  t.dateOut = d1; t.dateBack = d2; syncTripFields(); renderEditor(); recalc(); toast(`Fechas cambiadas: ${toDMY(d1)} → ${toDMY(d2)} (↶ para deshacer)`);
+}
+function setDaysWin(n) { if (![1, 2, 3].includes(n)) return; state.flex = n; recalc(); }
+function renderDays() {
+  const box = $('daysBody'); if (!box || !LIST.length) return; const t = T(), P = t.pax, cur = planCur(), today = new Date().toISOString().slice(0, 10), win = Math.max(1, Math.min(state.flex || 3, 3));
+  const fl = cur.legs.filter(l => l.leg.mode === 'flight' && !l.invalid && AP[l.from] && AP[l.to]), dow = d => DOW[new Date(d + 'T00:00:00Z').getUTCDay()];
+  if (!fl.length) { box.innerHTML = '<p class="text-xs text-slate-500">Esta alternativa no tiene vuelos con precio.</p>'; return; }
+  const strip = l => {
+    const pr = dayPrices(l), days = Array.from({ length: 2 * win + 1 }, (_, i) => addDays(l.date, i - win)), vals = days.map(d => pr[d]).filter(v => v != null), lo = Math.min(...vals), hi = Math.max(...vals), base = pr[l.date];
+    if (vals.length < 2) return `<div class="day-leg"><div class="font-extrabold text-sm">${l.dir === 'ida' ? 'Ida' : 'Vuelta'} · ${esc(nm(l.from))} → ${esc(nm(l.to))}</div><div class="text-xs text-slate-500 mt-1">Aún no hay precios reales de los días cercanos (el monitor los mide en sus próximas ejecuciones).</div></div>`;
+    const cols = days.map(d => { const p = pr[d], isB = d === l.date, past = d <= today, h = p == null ? 6 : Math.round(18 + (p - lo) / Math.max(1, hi - lo) * 62), diff = p != null && base != null ? p - base : null,
+      cls = isB ? 'base' : p == null ? 'na' : p === lo ? 'best' : diff < 0 ? 'cheap' : diff > 0 ? 'dear' : '';
+      return `<button type="button" class="day-col ${cls}" ${isB || p == null || past ? 'disabled' : ''} onclick="useDay('${l.from}','${l.to}','${esc(l.date)}','${d}')" title="${p == null ? 'Sin medir' : isB ? 'Tu día' : 'Usar este día'}">
+        <span class="day-p">${p == null ? '—' : eur(p)}</span><span class="day-bar" style="height:${h}px"></span><span class="day-d">${dow(d)} ${d.slice(8, 10)}/${d.slice(5, 7)}</span>
+        <span class="day-x">${isB ? 'tu día' : diff == null ? 'sin medir' : diff === 0 ? 'igual' : (diff < 0 ? '−' : '+') + eur(Math.abs(diff))}</span>${p === lo && vals.length > 1 ? '<span class="day-star">★ más barato</span>' : ''}</button>`; }).join('');
+    const bestD = days.filter(d => pr[d] === lo)[0], sv = base != null ? base - lo : 0;
+    return `<div class="day-leg"><div class="flex flex-wrap items-baseline justify-between gap-2"><div class="font-extrabold text-sm">${l.dir === 'ida' ? 'Ida' : 'Vuelta'} · ${esc(nm(l.from))} → ${esc(nm(l.to))} · ${esc(toDMY(l.date))}</div>
+      <div class="text-xs">${sv >= 10 && bestD !== l.date ? `<b class="text-emerald-600">Cambiando al ${esc(toDMY(bestD))} ahorras ${eur(sv)} por persona (${eur(sv * P)})</b>` : '<b class="text-emerald-600">Tu día ya es de los más baratos ✓</b>'}</div></div>
+      <div class="day-strip" style="grid-template-columns:repeat(${days.length},minmax(0,1fr))">${cols}</div></div>`;
+  };
+  // cuadrícula ida × vuelta con los dos vuelos de los extremos (los que mueven la fecha de ida y la de regreso)
+  const a = t.round ? fl.find(l => l.dir === 'ida') : null, b = t.round ? fl.slice().reverse().find(l => l.dir === 'vuelta') : null;
+  let grid = '';
+  if (a && b) {
+    const pa = dayPrices(a), pb = dayPrices(b), cs = Array.from({ length: 2 * win + 1 }, (_, i) => addDays(a.date, i - win)), rs = Array.from({ length: 2 * win + 1 }, (_, i) => addDays(b.date, i - win));
+    const cell = (c, r) => pa[c] != null && pb[r] != null && c < r ? pa[c] + pb[r] : null, all = cs.flatMap(c => rs.map(r => cell(c, r))).filter(v => v != null), lo = Math.min(...all), hi = Math.max(...all), cur0 = cell(a.date, b.date);
+    if (all.length > 1) {
+      let bc = null; cs.forEach(c => rs.forEach(r => { if (cell(c, r) === lo && !bc) bc = [c, r]; }));
+      grid = `<div class="day-leg mt-4"><div class="font-extrabold text-sm">🗓 Ida × vuelta (suma de los dos vuelos extremos, por persona)</div>
+        <p class="text-xs text-slate-500">Salida ${esc(nm(a.from))}→${esc(nm(a.to))} (columnas) y regreso ${esc(nm(b.from))}→${esc(nm(b.to))} (filas). Verde = más barato, rojo = más caro. Pulsa una casilla para cambiar las dos fechas.</p>
+        <div class="overflow-x-auto"><table class="day-grid"><tr><th></th>${cs.map(c => `<th>${dow(c)} ${c.slice(8, 10)}/${c.slice(5, 7)}</th>`).join('')}</tr>${rs.map(r => `<tr><th>${dow(r)} ${r.slice(8, 10)}/${r.slice(5, 7)}</th>${cs.map(c => { const v = cell(c, r), isCur = c === a.date && r === b.date;
+          return v == null ? '<td class="na">—</td>' : `<td><button type="button" class="${v === lo ? 'best' : v === hi ? 'dear' : ''} ${isCur ? 'cur' : ''}" ${isCur || c <= today ? 'disabled' : ''} onclick="setDates('${c}','${r}')" title="${esc(toDMY(c))} → ${esc(toDMY(r))}: ${eur(v)} por persona · ${eur(v * P)} para ${P}">${eur(v)}</button></td>`; }).join('')}</tr>`).join('')}</table></div>
+        <div class="text-xs mt-2">${cur0 != null && bc && lo < cur0 - 10 ? `<b class="text-emerald-600">Mejor combinación: salir el ${esc(toDMY(bc[0]))} y volver el ${esc(toDMY(bc[1]))} = ${eur(lo)} por persona (${eur(cur0 - lo)} menos que tus fechas; ${eur((cur0 - lo) * P)} para ${P}).</b> <button type="button" class="cal-use" onclick="setDates('${bc[0]}','${bc[1]}')">Usar estas fechas</button>` : '<b class="text-emerald-600">Tus fechas ya son de las más baratas de la cuadrícula ✓</b>'}</div></div>`;
+    }
+  }
+  box.innerHTML = `<div class="flex flex-wrap items-center gap-2 text-xs mb-2"><b>Días a comparar:</b> ${[1, 2, 3].map(n => `<button type="button" class="map-btn ${win === n ? 'on' : ''}" onclick="setDaysWin(${n})">± ${n} día${n > 1 ? 's' : ''}</button>`).join('')}<span class="text-slate-500">Precio real de Google de cada día (solo ida, el más barato). «—» = aún sin medir.</span></div>` + fl.map(strip).join('') + grid;
+}
 function useDay(o, d, from, to) {
   const ISO = /^\d{4}-\d{2}-\d{2}$/;
   if (!/^[A-Z]{3}$/.test(o) || !/^[A-Z]{3}$/.test(d) || !ISO.test(from) || !ISO.test(to)) return;
@@ -1352,8 +1399,9 @@ function renderBreakdown() {
 }
 
 /* ===== Mapa ===== */
-const GLOBE = { fk: 1, fx: 0, fy: 0, mode: 'globe', rot: null, scale: null, focus: 'auto', land: null, dir: 'both', pins: new Set() };
+const GLOBE = { all: false, region: null, fk: 1, fx: 0, fy: 0, mode: 'globe', rot: null, scale: null, focus: 'auto', land: null, dir: 'both', pins: new Set() };
 function setDir(d) { GLOBE.dir = d; document.querySelectorAll('[data-dir]').forEach(b => b.classList.toggle('on', b.dataset.dir === d)); renderGlobe(); }
+const REGIONS = { europa: [[-12, 34], [32, 62]], americas: [[-125, -55], [-32, 50]], asia: [[65, -12], [150, 45]], africa: [[-20, -35], [52, 37]] };   // cuadros geográficos del mapa plano
 const VIEWS = { europa: [-10, -48, 560], americas: [75, -5, 300], asia: [-100, -25, 300], africa: [-20, -3, 330] };
 function legSegs(l) {   // tramos reales del vuelo (con escalas): [{a,b,lab}]; si no hay datos, el tramo entero o las ciudades «via»
   const o = l.opt, ok = c => c && AP[c];
@@ -1363,20 +1411,21 @@ function legSegs(l) {   // tramos reales del vuelo (con escalas): [{a,b,lab}]; s
   const codes = [l.from, ...String(l.leg.via || '').split(/[ ,]+/).map(v => v.toUpperCase()).filter(v => AP[v]), l.to], lab = l.leg.mode === 'flight' ? '' : (MODES[l.leg.mode] ? MODES[l.leg.mode][1] : '');
   return codes.slice(0, -1).map((c, i) => ({ a: c, b: codes[i + 1], lab }));
 }
-function allPoints() { const s = new Set(); LIST.forEach(x => x.legs.forEach(l => { s.add(l.from); s.add(l.to); String(l.leg.via || '').split(/[ ,]+/).forEach(v => s.add(v.toUpperCase())); legSegs(l).forEach(g => { s.add(g.a); s.add(g.b); }); })); return [...s].filter(c => AP[c]); }
+function allPoints(list) { const s = new Set(); (list || LIST).forEach(x => x.legs.forEach(l => { s.add(l.from); s.add(l.to); String(l.leg.via || '').split(/[ ,]+/).forEach(v => s.add(v.toUpperCase())); legSegs(l).forEach(g => { s.add(g.a); s.add(g.b); }); })); return [...s].filter(c => AP[c]); }
 function autoView() {
   const pts = allPoints().map(c => AP[c].c); if (!pts.length) return [20, -20, 215];
   const c = d3.geoCentroid({ type: 'MultiPoint', coordinates: pts }); const md = Math.max(...pts.map(p => d3.geoDistance(p, c)));
   const sc = md > 1.2 ? 235 : Math.min(900, 235 / Math.sin(Math.max(.12, md * 1.18)));
   return [-c[0], -c[1], sc];
 }
-function setMapMode(m) { GLOBE.mode = m; GLOBE.fk = 1; GLOBE.fx = 0; GLOBE.fy = 0; $('btnGlobe').classList.toggle('on', m === 'globe'); $('btnFlat').classList.toggle('on', m === 'flat'); renderGlobe(); }
+function setMapMode(m) { GLOBE.mode = m; GLOBE.region = null; GLOBE.fk = 1; GLOBE.fx = 0; GLOBE.fy = 0; $('btnGlobe').classList.toggle('on', m === 'globe'); $('btnFlat').classList.toggle('on', m === 'flat'); renderGlobe(); }
 function flatZoom(k, mx, my) { const W = 900, H = 540, k2 = Math.max(1, Math.min(14, GLOBE.fk * k)), r = k2 / GLOBE.fk, ax = mx == null ? W / 2 : mx, ay = my == null ? H / 2 : my;   // acerca/aleja el mapa plano alrededor de un punto (el cursor)
   GLOBE.fx = ax - W / 2 - (ax - W / 2 - GLOBE.fx) * r; GLOBE.fy = ay - H / 2 - (ay - H / 2 - GLOBE.fy) * r; GLOBE.fk = k2; if (k2 === 1) { GLOBE.fx = 0; GLOBE.fy = 0; } renderGlobe(); }
 function zoomBy(k) { if (GLOBE.mode === 'flat') return flatZoom(k); if (!GLOBE.rot) { const v = autoView(); GLOBE.rot = [v[0], v[1]]; GLOBE.scale = v[2]; } GLOBE.scale = Math.max(150, Math.min(2000, GLOBE.scale * k)); renderGlobe(); }
 function setView(v) {
-  if (!window.d3) return; if (GLOBE.mode === 'flat' && v === 'auto') { GLOBE.fk = 1; GLOBE.fx = 0; GLOBE.fy = 0; return renderGlobe(); }   // «Ajustar» en el mapa plano: vuelve al encuadre inicial
-  GLOBE.fk = 1; GLOBE.fx = 0; GLOBE.fy = 0; GLOBE.mode = 'globe'; $('btnGlobe').classList.add('on'); $('btnFlat').classList.remove('on');
+  if (!window.d3) return; GLOBE.fk = 1; GLOBE.fx = 0; GLOBE.fy = 0;
+  if (GLOBE.mode === 'flat') { GLOBE.region = v === 'auto' ? null : (REGIONS[v] ? v : null); return renderGlobe(); }   // en el mapa plano se respeta el modo: solo cambia el encuadre
+  GLOBE.region = null;
   const cur = GLOBE.rot ? [GLOBE.rot[0], GLOBE.rot[1], GLOBE.scale || 215] : autoView(), to = v === 'auto' ? autoView() : VIEWS[v], t0 = performance.now();
   (function stepA(now) { const k = Math.min(1, (now - t0) / 650), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     GLOBE.rot = [cur[0] + (to[0] - cur[0]) * e, cur[1] + (to[1] - cur[1]) * e]; GLOBE.scale = cur[2] + (to[2] - cur[2]) * e; renderGlobe(); if (k < 1) requestAnimationFrame(stepA); })(performance.now());
@@ -1401,9 +1450,10 @@ function renderGlobe() {
   const W = 900, H = 540, P = pal(); let svg = d3.select('#globeSvg');
   if (svg.empty()) { box.style.position = 'relative'; box.innerHTML = `<svg id="globeSvg" viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none cursor-grab" style="touch-action:none"></svg><div id="fltTip" role="status" style="position:absolute;display:none;pointer-events:none;z-index:5;max-width:18rem;padding:.3rem .55rem;border-radius:.5rem;font-size:.72rem;font-weight:700;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.35)"></div>`; svg = d3.select('#globeSvg'); attachDrag(svg); }
   svg.selectAll('*').remove(); svg.style('background', isDark() ? '#0a1224' : '#eef3fa');
-  const globe = GLOBE.mode === 'globe', pts = allPoints().map(c => AP[c].c);
+  const globe = GLOBE.mode === 'globe', pts = allPoints(GLOBE.all ? LIST : LIST.filter(x => x.it.id === (GLOBE.focus === 'auto' ? (planDone() || LIST[0]).it.id : GLOBE.focus))).map(c => AP[c].c);
   const proj = globe ? d3.geoOrthographic().scale(GLOBE.scale).translate([W / 2, H / 2]).rotate(GLOBE.rot).clipAngle(90) : d3.geoNaturalEarth1();
-  if (!globe) { if (pts.length > 1) proj.fitExtent([[70, 50], [W - 70, H - 50]], { type: 'MultiPoint', coordinates: pts }); else proj.fitExtent([[12, 12], [W - 12, H - 12]], { type: 'Sphere' }); }
+  if (!globe) { if (GLOBE.region && REGIONS[GLOBE.region]) { const [[x0, y0], [x1, y1]] = REGIONS[GLOBE.region]; proj.fitExtent([[20, 20], [W - 20, H - 20]], { type: 'Polygon', coordinates: [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]] }); }
+    else if (pts.length > 1) proj.fitExtent([[70, 50], [W - 70, H - 50]], { type: 'MultiPoint', coordinates: pts }); else proj.fitExtent([[12, 12], [W - 12, H - 12]], { type: 'Sphere' }); }
   if (!globe && GLOBE.fk > 1) { const s0 = proj.scale(), t0 = proj.translate(); proj.scale(s0 * GLOBE.fk).translate([W / 2 + (t0[0] - W / 2) * GLOBE.fk + GLOBE.fx, H / 2 + (t0[1] - H / 2) * GLOBE.fk + GLOBE.fy]); }   // zoom y desplazamiento del mapa plano
   const path = d3.geoPath(proj);
   const defs = svg.append('defs');
@@ -1416,8 +1466,8 @@ function renderGlobe() {
   svg.append('path').datum(d3.geoGraticule10()).attr('d', path).attr('fill', 'none').attr('stroke', isDark() ? '#ffffff' : '#ffffff').attr('stroke-opacity', isDark() ? .07 : .55).attr('stroke-width', .6);
   if (GLOBE.land) svg.append('path').datum(GLOBE.land).attr('d', path).attr('fill', isDark() ? '#2a3d63' : '#f6f8fb').attr('stroke', isDark() ? '#41588a' : '#a9b7cc').attr('stroke-width', .5);
   const center = [-GLOBE.rot[0], -GLOBE.rot[1]], visible = (c) => !globe || d3.geoDistance(c, center) < Math.PI / 2 - 0.03;
-  const pdm = planDone(), focusId = GLOBE.focus === 'auto' ? (pdm || LIST[0]).it.id : GLOBE.focus, icons = [];
-  LIST.slice().reverse().forEach(x => {
+  const pdm = planDone(), focusId = GLOBE.focus === 'auto' ? (pdm || LIST[0]).it.id : GLOBE.focus, icons = [], shown = GLOBE.all ? LIST : LIST.filter(x => x.it.id === focusId);   // por claridad solo se dibuja la opción elegida (o todas con «Todas»)
+  shown.slice().reverse().forEach(x => {
     const foc = x.it.id === focusId;
     x.legs.forEach(l => {
       if (GLOBE.dir !== 'both' && l.dir !== GLOBE.dir) return;
@@ -1459,9 +1509,9 @@ function renderGlobe() {
   });
   svg.selectAll('[data-key]').on('mouseenter mousemove', function (e) { const t = document.getElementById('fltTip'); if (!t) return; const r = box.getBoundingClientRect(); t.innerHTML = this.getAttribute('data-tip') || ''; t.style.background = isDark() ? '#0a1224' : '#ffffff'; t.style.color = isDark() ? '#e6edf9' : '#0f172a'; t.style.border = '1.5px solid ' + (this.getAttribute('data-col') || '#64748b'); t.style.display = 'block'; t.style.left = Math.min(e.clientX - r.left + 14, r.width - t.offsetWidth - 6) + 'px'; t.style.top = Math.max(2, e.clientY - r.top - t.offsetHeight - 12) + 'px'; }).on('mouseleave', () => { const t = document.getElementById('fltTip'); if (t) t.style.display = 'none'; });
   const placed = [], stops = new Set();
-  LIST.forEach(x => x.legs.forEach(l => { if (l.next && l.next.kind === 'stop') stops.add(l.next.city); }));
+  shown.forEach(x => x.legs.forEach(l => { if (l.next && l.next.kind === 'stop') stops.add(l.next.city); }));
   const main = new Set([T().origin, T().dest, T().retFrom, T().retTo]);
-  allPoints().map(c => ({ c, pt: proj(AP[c].c), vis: visible(AP[c].c) })).filter(o => o.vis && o.pt).sort((a, b) => a.pt[1] - b.pt[1]).forEach(({ c, pt }) => {
+  allPoints(shown).map(c => ({ c, pt: proj(AP[c].c), vis: visible(AP[c].c) })).filter(o => o.vis && o.pt).sort((a, b) => a.pt[1] - b.pt[1]).forEach(({ c, pt }) => {
     if (stops.has(c)) svg.append('circle').attr('cx', pt[0]).attr('cy', pt[1]).attr('r', 11).attr('fill', 'none').attr('stroke', '#d19a3a').attr('stroke-width', 2.4);
     svg.append('circle').attr('cx', pt[0]).attr('cy', pt[1]).attr('r', main.has(c) ? 5 : 3.4).attr('fill', main.has(c) ? '#e2574c' : P.ink).attr('stroke', P.bg).attr('stroke-width', 1.8).append('title').text(placeLabel(c));
     let dy = -9, dx = 9; while (placed.some(q => Math.abs(q[0] - (pt[0] + dx)) < 46 && Math.abs(q[1] - (pt[1] + dy)) < 13) && dy < 60) dy += 13;
@@ -1469,7 +1519,7 @@ function renderGlobe() {
     const t = svg.append('text').attr('x', pt[0] + dx).attr('y', pt[1] + dy).attr('font-size', 12).attr('font-weight', 800).attr('fill', P.ink).style('paint-order', 'stroke').attr('stroke', isDark() ? '#0a1224' : '#fff').attr('stroke-width', 3.5).attr('stroke-linejoin', 'round');
     t.text(c); if (main.has(c) || stops.has(c)) t.append('tspan').attr('font-weight', 500).attr('font-size', 10.5).text(' ' + AP[c].city.split(' ')[0]);
   });
-  $('globeLegend').innerHTML = `<button class="map-btn ${GLOBE.focus === 'auto' ? 'on' : ''}" onclick="GLOBE.focus='auto';renderGlobe()">${planDone() ? '★ Tu plan' : '★ Recomendada'}</button>` + LIST.map((x, i) => `<button class="map-btn ${GLOBE.focus === x.it.id ? 'on' : ''}" onclick="GLOBE.focus='${esc(x.it.id)}';renderGlobe()"><span style="display:inline-block;width:.6rem;height:.6rem;border-radius:9999px;background:${x.color};margin-right:.3rem"></span>${i === 0 ? '★ ' : ''}${esc(x.it.name)} · ${eur(x.total)}</button>`).join('');
+  $('globeLegend').innerHTML = `<button class="map-btn ${!GLOBE.all && GLOBE.focus === 'auto' ? 'on' : ''}" onclick="GLOBE.focus='auto';GLOBE.all=false;renderGlobe()">${planDone() ? '★ Tu plan' : '★ Recomendada'}</button>` + LIST.map((x, i) => `<button class="map-btn ${!GLOBE.all && GLOBE.focus === x.it.id ? 'on' : ''}" onclick="GLOBE.focus='${esc(x.it.id)}';GLOBE.all=false;renderGlobe()"><span style="display:inline-block;width:.6rem;height:.6rem;border-radius:9999px;background:${x.color};margin-right:.3rem"></span>${i === 0 ? '★ ' : ''}${esc(x.it.name)} · ${eur(x.total)}</button>`).join('') + `<button class="map-btn ${GLOBE.all ? 'on' : ''}" onclick="GLOBE.all=!GLOBE.all;renderGlobe()" title="Dibuja todas las alternativas a la vez (la elegida resaltada)">☰ Todas a la vez</button>`;
 }
 function loadWorld() {
   if (!window.d3 || !window.topojson) return;
