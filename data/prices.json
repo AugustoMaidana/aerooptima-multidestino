@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-28T21:12:59.906364+00:00",
-  "tracker_version": "1.32.4",
+  "updated_at": "2026-12-28T22:02:42.985118+00:00",
+  "tracker_version": "1.32.6",
   "routes": [
     {
       "id": "BCN-ASU",
@@ -11,7 +11,7 @@
       "price_eur": 774.0,
       "source": "vivo",
       "p20_eur": 774.0,
-      "samples": 51,
+      "samples": 52,
       "history": [
         [
           "2026-12-18",
@@ -216,6 +216,10 @@
         [
           "2026-12-28",
           774.0
+        ],
+        [
+          "2026-12-28",
+          774.0
         ]
       ]
     },
@@ -228,7 +232,7 @@
       "price_eur": 269.0,
       "source": "vivo",
       "p20_eur": 232.0,
-      "samples": 54,
+      "samples": 55,
       "history": [
         [
           "2026-12-16",
@@ -445,6 +449,10 @@
         [
           "2026-12-28",
           269.0
+        ],
+        [
+          "2026-12-28",
+          269.0
         ]
       ]
     },
@@ -457,7 +465,7 @@
       "price_eur": 623.0,
       "source": "vivo",
       "p20_eur": 513.0,
-      "samples": 49,
+      "samples": 50,
       "history": [
         [
           "2026-12-18",
@@ -586,6 +594,10 @@
         [
           "2026-12-27",
           624.0
+        ],
+        [
+          "2026-12-28",
+          623.0
         ],
         [
           "2026-12-28",
@@ -666,7 +678,7 @@
       "price_eur": 757.0,
       "source": "vivo",
       "p20_eur": 757.0,
-      "samples": 39,
+      "samples": 40,
       "history": [
         [
           "2026-12-19",
@@ -755,6 +767,10 @@
         [
           "2026-12-27",
           825.0
+        ],
+        [
+          "2026-12-28",
+          757.0
         ],
         [
           "2026-12-28",
@@ -835,7 +851,7 @@
       "price_eur": 202.0,
       "source": "vivo",
       "p20_eur": 202.0,
-      "samples": 39,
+      "samples": 40,
       "history": [
         [
           "2026-12-19",
@@ -923,6 +939,10 @@
         ],
         [
           "2026-12-27",
+          202.0
+        ],
+        [
+          "2026-12-28",
           202.0
         ],
         [
@@ -1004,7 +1024,7 @@
       "price_eur": 849.0,
       "source": "vivo",
       "p20_eur": 847.0,
-      "samples": 40,
+      "samples": 41,
       "history": [
         [
           "2026-12-19",
@@ -1097,6 +1117,10 @@
         [
           "2026-12-27",
           847.0
+        ],
+        [
+          "2026-12-28",
+          849.0
         ],
         [
           "2026-12-28",
@@ -1177,7 +1201,7 @@
       "price_eur": 616.0,
       "source": "vivo",
       "p20_eur": 554.0,
-      "samples": 43,
+      "samples": 44,
       "history": [
         [
           "2026-12-18",
@@ -1281,6 +1305,10 @@
         ],
         [
           "2026-12-27",
+          616.0
+        ],
+        [
+          "2026-12-28",
           616.0
         ],
         [
@@ -1362,7 +1390,7 @@
       "price_eur": 192.0,
       "source": "vivo",
       "p20_eur": 192.0,
-      "samples": 34,
+      "samples": 35,
       "history": [
         [
           "2026-12-19",
@@ -1430,6 +1458,10 @@
         ],
         [
           "2026-12-27",
+          192.0
+        ],
+        [
+          "2026-12-28",
           192.0
         ],
         [
@@ -20841,6 +20873,660 @@
           "comfy": false
         }
       ]
+    },
+    {
+      "id": "F20270107-CF-BCN-GRU-01-07",
+      "label": "BCN → GRU (día suelto)",
+      "origin": "BCN",
+      "dest": "GRU",
+      "date": "2027-01-07",
+      "day": "2026-12-28",
+      "price_eur": 637.0,
+      "cheapest": {
+        "price_eur": 637.0,
+        "stops": 1,
+        "duration_min": 920,
+        "airlines": [
+          "Tap Air Portugal"
+        ],
+        "dep": "2027-01-07 12:35",
+        "arr": "2027-01-07 23:55"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTA3agcIARIDQkNOcgcIARIDR1JVQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-BCN-GRU-01-07",
+      "off": 0,
+      "options": [
+        {
+          "id": "TP1033|TP83",
+          "price_eur": 637.0,
+          "stops": 1,
+          "duration_min": 920,
+          "segs": [
+            {
+              "n": "TP 1033",
+              "a": "Tap Air Portugal",
+              "from": "BCN",
+              "to": "LIS",
+              "dep": "2027-01-07 12:35",
+              "arr": "2027-01-07 13:35"
+            },
+            {
+              "n": "TP 83",
+              "a": "Tap Air Portugal",
+              "from": "LIS",
+              "to": "GRU",
+              "dep": "2027-01-07 16:30",
+              "arr": "2027-01-07 23:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "LIS",
+              "min": 175,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "TP1039|TP89",
+          "price_eur": 709.0,
+          "stops": 1,
+          "duration_min": 1605,
+          "segs": [
+            {
+              "n": "TP 1039",
+              "a": "Tap Air Portugal",
+              "from": "BCN",
+              "to": "LIS",
+              "dep": "2027-01-07 21:10",
+              "arr": "2027-01-07 22:10"
+            },
+            {
+              "n": "TP 89",
+              "a": "Tap Air Portugal",
+              "from": "LIS",
+              "to": "GRU",
+              "dep": "2027-01-08 12:30",
+              "arr": "2027-01-08 19:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "LIS",
+              "min": 860,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "AZ75|AZ678",
+          "price_eur": 721.0,
+          "stops": 1,
+          "duration_min": 980,
+          "segs": [
+            {
+              "n": "AZ 75",
+              "a": "ITA",
+              "from": "BCN",
+              "to": "FCO",
+              "dep": "2027-01-07 06:20",
+              "arr": "2027-01-07 08:05"
+            },
+            {
+              "n": "AZ 678",
+              "a": "ITA",
+              "from": "FCO",
+              "to": "GRU",
+              "dep": "2027-01-07 10:35",
+              "arr": "2027-01-07 18:40"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "FCO",
+              "min": 150,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "TP1041|TP89",
+          "price_eur": 805.0,
+          "stops": 1,
+          "duration_min": 1030,
+          "segs": [
+            {
+              "n": "TP 1041",
+              "a": "Tap Air Portugal",
+              "from": "BCN",
+              "to": "LIS",
+              "dep": "2027-01-07 06:45",
+              "arr": "2027-01-07 07:45"
+            },
+            {
+              "n": "TP 89",
+              "a": "Tap Air Portugal",
+              "from": "LIS",
+              "to": "GRU",
+              "dep": "2027-01-07 12:30",
+              "arr": "2027-01-07 19:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "LIS",
+              "min": 285,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        }
+      ]
+    },
+    {
+      "id": "F20270108-CF-BCN-GRU-01-08",
+      "label": "BCN → GRU (día suelto)",
+      "origin": "BCN",
+      "dest": "GRU",
+      "date": "2027-01-08",
+      "day": "2026-12-28",
+      "price_eur": 721.0,
+      "cheapest": {
+        "price_eur": 721.0,
+        "stops": 1,
+        "duration_min": 980,
+        "airlines": [
+          "ITA"
+        ],
+        "dep": "2027-01-08 06:20",
+        "arr": "2027-01-08 18:40"
+      },
+      "level": "high",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTA4agcIARIDQkNOcgcIARIDR1JVQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-BCN-GRU-01-08",
+      "off": 0,
+      "options": [
+        {
+          "id": "AZ75|AZ678",
+          "price_eur": 721.0,
+          "stops": 1,
+          "duration_min": 980,
+          "segs": [
+            {
+              "n": "AZ 75",
+              "a": "ITA",
+              "from": "BCN",
+              "to": "FCO",
+              "dep": "2027-01-08 06:20",
+              "arr": "2027-01-08 08:05"
+            },
+            {
+              "n": "AZ 678",
+              "a": "ITA",
+              "from": "FCO",
+              "to": "GRU",
+              "dep": "2027-01-08 10:35",
+              "arr": "2027-01-08 18:40"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "FCO",
+              "min": 150,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "TP1041|TP89",
+          "price_eur": 805.0,
+          "stops": 1,
+          "duration_min": 1030,
+          "segs": [
+            {
+              "n": "TP 1041",
+              "a": "Tap Air Portugal",
+              "from": "BCN",
+              "to": "LIS",
+              "dep": "2027-01-08 06:45",
+              "arr": "2027-01-08 07:45"
+            },
+            {
+              "n": "TP 89",
+              "a": "Tap Air Portugal",
+              "from": "LIS",
+              "to": "GRU",
+              "dep": "2027-01-08 12:30",
+              "arr": "2027-01-08 19:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "LIS",
+              "min": 285,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "UX7706|UX57",
+          "price_eur": 825.0,
+          "stops": 1,
+          "duration_min": 1360,
+          "segs": [
+            {
+              "n": "UX 7706",
+              "a": "Air Europa",
+              "from": "BCN",
+              "to": "MAD",
+              "dep": "2027-01-08 11:50",
+              "arr": "2027-01-08 13:20"
+            },
+            {
+              "n": "UX 57",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "GRU",
+              "dep": "2027-01-08 23:55",
+              "arr": "2027-01-09 06:30"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "MAD",
+              "min": 635,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "IB404|IB271",
+          "price_eur": 849.0,
+          "stops": 1,
+          "duration_min": 825,
+          "segs": [
+            {
+              "n": "IB 404",
+              "a": "Iberia",
+              "from": "BCN",
+              "to": "MAD",
+              "dep": "2027-01-08 09:15",
+              "arr": "2027-01-08 10:40"
+            },
+            {
+              "n": "IB 271",
+              "a": "Iberia",
+              "from": "MAD",
+              "to": "GRU",
+              "dep": "2027-01-08 11:50",
+              "arr": "2027-01-08 19:00"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "MAD",
+              "min": 70,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        }
+      ]
+    },
+    {
+      "id": "F20270109-CF-BCN-GRU-01-09",
+      "label": "BCN → GRU (día suelto)",
+      "origin": "BCN",
+      "dest": "GRU",
+      "date": "2027-01-09",
+      "day": "2026-12-28",
+      "price_eur": 791.0,
+      "cheapest": {
+        "price_eur": 791.0,
+        "stops": 1,
+        "duration_min": 980,
+        "airlines": [
+          "ITA"
+        ],
+        "dep": "2027-01-09 06:20",
+        "arr": "2027-01-09 18:40"
+      },
+      "level": "high",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTA5agcIARIDQkNOcgcIARIDR1JVQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-BCN-GRU-01-09",
+      "off": 0,
+      "options": [
+        {
+          "id": "AZ75|AZ678",
+          "price_eur": 791.0,
+          "stops": 1,
+          "duration_min": 980,
+          "segs": [
+            {
+              "n": "AZ 75",
+              "a": "ITA",
+              "from": "BCN",
+              "to": "FCO",
+              "dep": "2027-01-09 06:20",
+              "arr": "2027-01-09 08:05"
+            },
+            {
+              "n": "AZ 678",
+              "a": "ITA",
+              "from": "FCO",
+              "to": "GRU",
+              "dep": "2027-01-09 10:35",
+              "arr": "2027-01-09 18:40"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "FCO",
+              "min": 150,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "TP1039|TP87",
+          "price_eur": 805.0,
+          "stops": 1,
+          "duration_min": 820,
+          "segs": [
+            {
+              "n": "TP 1039",
+              "a": "Tap Air Portugal",
+              "from": "BCN",
+              "to": "LIS",
+              "dep": "2027-01-09 21:10",
+              "arr": "2027-01-09 22:10"
+            },
+            {
+              "n": "TP 87",
+              "a": "Tap Air Portugal",
+              "from": "LIS",
+              "to": "GRU",
+              "dep": "2027-01-09 23:25",
+              "arr": "2027-01-10 06:50"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "LIS",
+              "min": 75,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "TP1033|TP83",
+          "price_eur": 805.0,
+          "stops": 1,
+          "duration_min": 920,
+          "segs": [
+            {
+              "n": "TP 1033",
+              "a": "Tap Air Portugal",
+              "from": "BCN",
+              "to": "LIS",
+              "dep": "2027-01-09 12:35",
+              "arr": "2027-01-09 13:35"
+            },
+            {
+              "n": "TP 83",
+              "a": "Tap Air Portugal",
+              "from": "LIS",
+              "to": "GRU",
+              "dep": "2027-01-09 16:30",
+              "arr": "2027-01-09 23:55"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "LIS",
+              "min": 175,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "UX7708|UX57",
+          "price_eur": 825.0,
+          "stops": 1,
+          "duration_min": 840,
+          "segs": [
+            {
+              "n": "UX 7708",
+              "a": "Air Europa",
+              "from": "BCN",
+              "to": "MAD",
+              "dep": "2027-01-09 20:30",
+              "arr": "2027-01-09 22:00"
+            },
+            {
+              "n": "UX 57",
+              "a": "Air Europa",
+              "from": "MAD",
+              "to": "GRU",
+              "dep": "2027-01-09 23:55",
+              "arr": "2027-01-10 06:30"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "MAD",
+              "min": 115,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        }
+      ]
+    },
+    {
+      "id": "F20270126-CF-GRU-BCN-01-26",
+      "label": "GRU → BCN (día suelto)",
+      "origin": "GRU",
+      "dest": "BCN",
+      "date": "2027-01-26",
+      "day": "2026-12-28",
+      "price_eur": 584.0,
+      "cheapest": {
+        "price_eur": 584.0,
+        "stops": 1,
+        "duration_min": 890,
+        "airlines": [
+          "Tap Air Portugal"
+        ],
+        "dep": "2027-01-26 01:30",
+        "arr": "2027-01-26 20:20"
+      },
+      "level": "typical",
+      "url": "https://www.google.com/travel/flights?hl=es&gl=us&curr=EUR&tfs=CBwQAhoeEgoyMDI3LTAxLTI2agcIARIDR1JVcgcIARIDQkNOQAFIAXABmAEC&tfu=EgIIAQ",
+      "base": "CF-GRU-BCN-01-26",
+      "off": 0,
+      "options": [
+        {
+          "id": "TP84|TP1038",
+          "price_eur": 584.0,
+          "stops": 1,
+          "duration_min": 890,
+          "segs": [
+            {
+              "n": "TP 84",
+              "a": "Tap Air Portugal",
+              "from": "GRU",
+              "to": "LIS",
+              "dep": "2027-01-26 01:30",
+              "arr": "2027-01-26 14:25"
+            },
+            {
+              "n": "TP 1038",
+              "a": "Tap Air Portugal",
+              "from": "LIS",
+              "to": "BCN",
+              "dep": "2027-01-26 17:25",
+              "arr": "2027-01-26 20:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "LIS",
+              "min": 180,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": true
+        },
+        {
+          "id": "TP88|TP1038",
+          "price_eur": 584.0,
+          "stops": 1,
+          "duration_min": 1115,
+          "segs": [
+            {
+              "n": "TP 88",
+              "a": "Tap Air Portugal",
+              "from": "GRU",
+              "to": "LIS",
+              "dep": "2027-01-26 21:45",
+              "arr": "2027-01-27 10:35"
+            },
+            {
+              "n": "TP 1038",
+              "a": "Tap Air Portugal",
+              "from": "LIS",
+              "to": "BCN",
+              "dep": "2027-01-27 17:25",
+              "arr": "2027-01-27 20:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "LIS",
+              "min": 410,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "UA860|UA2823|UA120",
+          "price_eur": 591.0,
+          "stops": 2,
+          "duration_min": 1795,
+          "segs": [
+            {
+              "n": "UA 860",
+              "a": "United",
+              "from": "GRU",
+              "to": "IAD",
+              "dep": "2027-01-26 22:25",
+              "arr": "2027-01-27 06:30"
+            },
+            {
+              "n": "UA 2823",
+              "a": "United",
+              "from": "IAD",
+              "to": "EWR",
+              "dep": "2027-01-27 12:35",
+              "arr": "2027-01-27 14:00"
+            },
+            {
+              "n": "UA 120",
+              "a": "United",
+              "from": "EWR",
+              "to": "BCN",
+              "dep": "2027-01-27 18:30",
+              "arr": "2027-01-28 08:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "IAD",
+              "min": 365,
+              "night": false
+            },
+            {
+              "id": "EWR",
+              "min": 270,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        },
+        {
+          "id": "UA860|UA1613|UA120",
+          "price_eur": 591.0,
+          "stops": 2,
+          "duration_min": 1795,
+          "segs": [
+            {
+              "n": "UA 860",
+              "a": "United",
+              "from": "GRU",
+              "to": "IAD",
+              "dep": "2027-01-26 22:25",
+              "arr": "2027-01-27 06:30"
+            },
+            {
+              "n": "UA 1613",
+              "a": "United",
+              "from": "IAD",
+              "to": "EWR",
+              "dep": "2027-01-27 08:37",
+              "arr": "2027-01-27 10:00"
+            },
+            {
+              "n": "UA 120",
+              "a": "United",
+              "from": "EWR",
+              "to": "BCN",
+              "dep": "2027-01-27 18:30",
+              "arr": "2027-01-28 08:20"
+            }
+          ],
+          "layovers": [
+            {
+              "id": "IAD",
+              "min": 127,
+              "night": false
+            },
+            {
+              "id": "EWR",
+              "min": 510,
+              "night": false
+            }
+          ],
+          "bag": "",
+          "comfy": false
+        }
+      ]
     }
   ],
   "extra": [
@@ -25159,7 +25845,7 @@
   ],
   "live_meta": {
     "month": "2026-12",
-    "used": 185,
+    "used": 189,
     "cap": 200,
     "enabled": true,
     "flex_used": 76,
