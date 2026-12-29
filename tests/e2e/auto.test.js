@@ -84,7 +84,7 @@ describe('Totales incompletos y alternativas rotas', () => {
   test('una alternativa con ciudad sin elegir o precios de relleno no gana ni encabeza la lista; sus tramos rotos no salen en «Precios»', async () => {
     const a = await open(LIVE());
     await a.page.evaluate(() => { model = clean({ trip: { origin: 'BCN', dest: 'EZE', dateOut: '2027-01-03', dateBack: '2027-01-31', round: true, pax: 2, bags: 0, auto: true, stopovers: [{ city: 'GRU', nights: 10, date: '2027-01-21', hotel: 0, dir: 'vuelta' }] },
-      its: [{ id: 'rota', name: 'Rota', ida: { stops: [{ city: '', kind: 'conn' }], legs: [{ price: 100 }, { price: 100 }] }, vuelta: { stops: [], legs: [{ price: 100 }] } }] }); state.sel = 0; syncTripFields(); renderEditor(); recalc(); });
+      its: [{ id: 'rota', name: 'Rota', ida: { stops: [{ city: '', kind: 'conn' }], legs: [{ price: 100 }, { price: 100 }] }, vuelta: { stops: [], legs: [{ price: 100 }] } }] }); state.noStopShow = true; state.sel = 0; syncTripFields(); renderEditor(); recalc(); });
     const r = await a.page.evaluate(() => ({ order: LIST.map(x => x.it.name + ':' + x.incomplete), kpi: document.getElementById('kpiBestRoute').textContent, price: document.getElementById('kpiBestPrice').textContent }));
     assert.equal(r.order[0].endsWith(':false'), true, r.order.join('|')); assert.ok(r.order.findIndex(x => x.startsWith('Rota')) > r.order.findIndex(x => x.endsWith(':false')));
     assert.ok(/Stopover en São Paulo.*:true/.test(r.order.join('|')), r.order.join('|'));

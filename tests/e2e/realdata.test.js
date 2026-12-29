@@ -72,7 +72,8 @@ describe('Datos reales del monitor', () => {
     assert.equal(await ev(() => window.__xss), undefined);
   });
   test('conexiones coherentes: «Roma» usa EZE→Roma→BCN (sin pasar por Madrid) y los traslados AEP↔EZE se cuentan', async () => {
-    await setTrip({ ...TRIP, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] });
+    await ev(() => { state.noStopShow = true; }); await setTrip({ ...TRIP, stopovers: [{ city: 'GRU', nights: 13, date: '2027-01-17', hotel: 0, dir: 'vuelta' }] });
+    await ev(() => { state.noStopShow = false; });
     const r = await ev(() => { const roma = LIST.find(x => x.it.id === "a-v-FCO") || { legs: [[], []].map(() => ({ from: "A", to: "A", leg: { mode: "flight" } })) }, so = LIST.find(x => x.it.id === 'a-s0');
       return { roma: roma.legs.map(l => legSegs(l).map(g => g.a + '>' + g.b)), stopChg: so.legs.flatMap(l => l.cgs), stopGround: so.ground, silly: state.live.flatMap(x => x.options.filter(o => silly(o, x.origin, x.dest)).map(o => x.origin + x.dest + o.id)) };
     });
