@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.33.0"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.33.1"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -773,7 +773,11 @@ def load_hubs(path=HUBS_PATH):
         sec = h.get("second", via)
         if isinstance(via, str) and IATA_RE.match(via) and isinstance(sec, str) and IATA_RE.match(sec) and via not in (o, de) and sec not in (o, de):
             hubs.append({"via": via, "second": sec})
-    return {"origin": o, "dest": de, "out": out, "back": back, "hubs": hubs} if hubs else None
+    extra = []
+    for b in d.get("backs") if isinstance(d.get("backs"), list) else []:   # otras fechas de vuelta a medir (p. ej. el día más barato que elegiste)
+        if valid_date(b) and b > out and b != back and b not in extra and len(extra) < 3:
+            extra.append(b)
+    return {"origin": o, "dest": de, "out": out, "back": back, "backs": extra, "hubs": hubs} if hubs else None
 
 
 def hub_watch(cfg, known, today):
@@ -785,7 +789,9 @@ def hub_watch(cfg, known, today):
     legs, seen, res = [], set(known), []
     for h in cfg["hubs"]:
         v, sc = h["via"], h["second"]
-        legs += [(o, v, out), (sc, de, out), (de, sc, back), (v, o, back)]
+        legs += [(o, v, out), (sc, de, out)]
+        for b in [back] + list(cfg.get("backs") or []):
+            legs += [(de, sc, b), (v, o, b)]
     for a, b, d in legs:
         if d <= today or (a, b, d) in seen:
             continue

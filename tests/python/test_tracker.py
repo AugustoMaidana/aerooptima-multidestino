@@ -1208,3 +1208,11 @@ class SafeLabelTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HubBacksTest(unittest.TestCase):
+    def test_hub_watch_mide_otras_fechas_de_vuelta(self):
+        cfg = {"origin": "BCN", "dest": "RES", "out": "2027-01-03", "back": "2027-01-30", "backs": ["2027-01-29"], "hubs": [{"via": "MAD", "second": "MAD"}]}
+        w = tracker.hub_watch(cfg, set(), "2026-12-29")
+        self.assertEqual(sorted((x["origin"], x["dest"], x["date"]) for x in w if x["date"] == "2027-01-29"), [("MAD", "BCN", "2027-01-29"), ("RES", "MAD", "2027-01-29")])
+        self.assertEqual(len(w), 6)
