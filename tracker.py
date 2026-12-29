@@ -11,7 +11,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TRAVELPAYOUTS_TOKEN = os.getenv("TRAVELPAYOUTS_TOKEN", "")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")          # precios REALES de Google Flights (opcional)
 
-VERSION = "1.33.1"   # debe coincidir con package.json e index.html (lo comprueba un test)
+VERSION = "1.33.2"   # debe coincidir con package.json e index.html (lo comprueba un test)
 API_URL = "https://api.travelpayouts.com/aviasales/v3/"
 API_DEADLINE_S = 420          # tiempo máximo total consultando la API en una ejecución
 MAX_EXACT_CALLS = 80          # consultas día a día (ventana de flexibilidad) por ejecución
@@ -40,7 +40,17 @@ def _int_env(name, default, lo, hi):
         return default
 
 
-SERP_MONTHLY_CAP = _int_env("SERPAPI_MONTHLY_CAP", 200, 0, 250)   # tope mensual de búsquedas (el plan gratuito da 250)
+SERP_MONTHLY_CAP = _int_env("SERPAPI_MONTHLY_CAP", 240, 0, 250)   # tope de búsquedas por periodo de facturación (el plan gratuito da 250)
+SERP_RENEW_DAY = _int_env("SERPAPI_RENEW_DAY", 17, 1, 28)          # día del mes en que SerpApi renueva el plan (no es el 1): el contador se reinicia ese día
+
+
+def period_start(today, renew=None):
+    """Primer día del periodo de facturación de SerpApi al que pertenece «today» (el último día de renovación ≤ today)."""
+    renew = renew or SERP_RENEW_DAY
+    y, m, d = int(today[:4]), int(today[5:7]), int(today[8:10])
+    if d < renew:
+        y, m = (y - 1, 12) if m == 1 else (y, m - 1)
+    return f"{y:04d}-{m:02d}-{renew:02d}"
 FLEX_MAX_DAYS = 3             # ± días alrededor de la fecha de un tramo que se miran con precio REAL (Google Flights)
 FLEX_EVERY_DAYS = 7           # cada fecha cercana (a más de 14 días de la salida) se vuelve a medir como pronto a los 7 días
 FLEX_NEAR_DAYS = 14           # si la fecha está a ≤ 14 días, los precios cambian deprisa: se renuevan cada 3 días y con más búsquedas por ejecución
@@ -975,11 +985,11 @@ def fetch_live(w):
 
 
 def serp_used(conn, today):
-    return conn.execute("SELECT COALESCE(SUM(n), 0) FROM serp_usage WHERE day LIKE ?", (today[:7] + "%",)).fetchone()[0]
+    return conn.execute("SELECT COALESCE(SUM(n), 0) FROM serp_usage WHERE day >= ? AND day <= ?", (period_start(today), today)).fetchone()[0]
 
 
 def flex_used(conn, today):
-    return conn.execute("SELECT COALESCE(SUM(n), 0) FROM serp_flex WHERE day LIKE ?", (today[:7] + "%",)).fetchone()[0]
+    return conn.execute("SELECT COALESCE(SUM(n), 0) FROM serp_flex WHERE day >= ? AND day <= ?", (period_start(today), today)).fetchone()[0]
 
 
 def flex_summary(conn, fwatch, today):
@@ -1039,7 +1049,7 @@ def run_live(conn, watch, today, every=None, run_cap=None, flex_cap=None, cap_ta
         return 0
     every, run_cap = every or LIVE_EVERY_DAYS, run_cap or SERP_RUN_CAP
     used, sent, t0 = serp_used(conn, today), 0, time.monotonic()
-    fused = conn.execute(f"SELECT COALESCE(SUM(n), 0) FROM {cap_table} WHERE day LIKE ?", (today[:7] + "%",)).fetchone()[0] if flex_cap is not None else 0   # cap_table es siempre una constante interna
+    fused = conn.execute(f"SELECT COALESCE(SUM(n), 0) FROM {cap_table} WHERE day >= ? AND day <= ?", (period_start(today), today)).fetchone()[0] if flex_cap is not None else 0   # cap_table es siempre una constante interna
     for w in watch:
         recent = (_date.fromisoformat(today) - timedelta(days=every - 1)).isoformat()
         orow = conn.execute("SELECT day, options, rdate FROM live_options WHERE day >= ? AND id = ?", (recent, w["id"])).fetchone()

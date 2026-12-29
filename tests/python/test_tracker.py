@@ -1036,7 +1036,7 @@ class LiveTests(InDir):
         with mock.patch.object(tracker, "SERPAPI_KEY", "K"), mock.patch.object(tracker, "fetch_live", side_effect=lambda x: (calls.append(x["date"]) or None, False)), contextlib.redirect_stdout(io.StringIO()):
             n = tracker.run_live(conn, w, today, every=10, run_cap=tracker.FLEX_RUN_CAP, flex_cap=tracker.FLEX_MONTHLY_CAP)
             self.assertEqual(n, tracker.FLEX_RUN_CAP)                                        # tope por ejecución
-            conn.execute("INSERT OR REPLACE INTO serp_flex (day, n) VALUES (?, ?)", ("2026-12-01", 104)); conn.commit()
+            conn.execute("INSERT OR REPLACE INTO serp_flex (day, n) VALUES (?, ?)", ("2026-12-18", 104)); conn.commit()
             before = len(calls); n2 = tracker.run_live(conn, w, "2026-12-20", every=10, run_cap=6, flex_cap=tracker.FLEX_MONTHLY_CAP)
         self.assertLessEqual(len(calls) - before, 0 if tracker.flex_used(conn, today) >= 105 else 1)   # con 104/105 solo cabe una más
         self.assertEqual(tracker.serp_used(conn, today), 6)   # lo gastado en fechas cercanas cuenta también en el tope total
@@ -1216,3 +1216,12 @@ class HubBacksTest(unittest.TestCase):
         w = tracker.hub_watch(cfg, set(), "2026-12-29")
         self.assertEqual(sorted((x["origin"], x["dest"], x["date"]) for x in w if x["date"] == "2027-01-29"), [("MAD", "BCN", "2027-01-29"), ("RES", "MAD", "2027-01-29")])
         self.assertEqual(len(w), 6)
+
+
+class PeriodoSerpApiTest(unittest.TestCase):
+    def test_periodo_de_facturacion_empieza_el_dia_de_renovacion(self):
+        self.assertEqual(tracker.period_start("2026-12-29", 17), "2026-12-17")
+        self.assertEqual(tracker.period_start("2027-01-01", 17), "2026-12-17")     # el 1 de enero NO reinicia el contador
+        self.assertEqual(tracker.period_start("2027-01-17", 17), "2027-01-17")
+        self.assertEqual(tracker.period_start("2027-01-16", 17), "2026-12-17")
+        self.assertEqual(tracker.period_start("2027-02-03", 17), "2027-01-17")
